@@ -13,7 +13,7 @@ class ProductSubscriptionObserver
 
     private function generateUniqueTrxId(): string
     {
-        $prefix = 'SEABWA';
+        $prefix = 'PKB';
         do {
             $randomString = $prefix . mt_rand(1000, 9999);
         } while (ProductSubscription::where('booking_trx_id', $randomString)->exists());
