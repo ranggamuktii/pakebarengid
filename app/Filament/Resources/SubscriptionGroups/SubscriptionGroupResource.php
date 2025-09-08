@@ -15,6 +15,8 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\SubscriptionGroups\RelationManagers\GroupMessagesRelationManager;
+use App\Filament\Resources\SubscriptionGroups\RelationManagers\GroupParticipantsRelationManager;
 
 class SubscriptionGroupResource extends Resource
 {
@@ -36,6 +38,8 @@ class SubscriptionGroupResource extends Resource
     {
         return [
             //
+            GroupMessagesRelationManager::class,
+            GroupParticipantsRelationManager::class,
         ];
     }
 
