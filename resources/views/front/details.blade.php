@@ -26,7 +26,7 @@
                         <div>
                             <h2 class="font-bold text-xl leading-[25px]">{{ $product->name }}</h2>
                             <div class="flex items-center gap-[2px] mt-[2px]">
-                                <img src="{{asset('assets/images/icons/Star.svg') }}" class="w-6 flex shrink-0" alt="icon">
+                                <img src="{{assets('assets/images/icons/Star.svg') }}" class="w-6 flex shrink-0" alt="icon">
                                 <p class="font-bold text-lg leading-[22px]">4.9</p>
                                 <p class="font-semibold leading-[20px] text-patungan-grey">(2120 Reviews)</p>
                             </div>
@@ -36,13 +36,13 @@
                         <div class="flex items-center justify-between">
                             <p class="font-extrabold text-2xl leading-[30px]">Rp {{ number_format($product->price_per_person, 0, ',', '.') }}<span class="font-semibold text-lg leading-[22px] text-patungan-grey">/person</span></p>
                             <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                                <img src="{{asset('assets/images/icons/clock-red.svg') }}" class="w-6 flex shrink-0" alt="icon">
+                                <img src="{{assets('assets/images/icons/clock-red.svg') }}" class="w-6 flex shrink-0" alt="icon">
                                 <p class="font-bold leading-5 text-patungan-red">{{ $product->duration }} Bulan</p>
                             </div>
                         </div>
                         <hr class="border-patungan-border">
                         <div class="flex items-center gap-2">
-                            <img src="{{asset('assets/images/icons/verify-green.svg') }}" class="w-[18px] flex shrink-0" alt="icon">
+                            <img src="{{assets('assets/images/icons/verify-green.svg') }}" class="w-[18px] flex shrink-0" alt="icon">
                             <p class="font-medium text-lg leading-[22px] text-patungan-grey">Garansi akun</p>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
 
                             @foreach ($product->keypoints as $k)
                             <div class="flex items-center gap-2">
-                                <img src="{{asset('assets/images/icons/verify-green.svg') }}" class="w-6 flex shrink-0" alt="icon">
+                                <img src="{{assets('assets/images/icons/verify-green.svg') }}" class="w-6 flex shrink-0" alt="icon">
                                 <p class="font-semibold text-lg leading-[22px] text-patungan-grey">{{ $k->name }}</p>
                             </div>
                             @endforeach
@@ -64,7 +64,7 @@
                     </div>
                     <hr class="border-patungan-border">
                     <div class="flex items-center gap-3">
-                        <img src="{{asset('assets/images/photos/Profiles.png') }}" class="h-9 flex shrink-0" alt="icon">
+                        <img src="{{assets('assets/images/photos/Profiles.png') }}" class="h-9 flex shrink-0" alt="icon">
                         <p class="font-semibold leading-5">5219+ <span class="text-patungan-grey">Users Has Joined 🔥</span> </p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                             <li>Accounts are shared with ONLY 4 members in 1 group</li>
                         </ol>
                         <div class="flex items-center rounded-xl p-4 gap-3 bg-patungan-red/10">
-                            <img src="{{asset('assets/images/icons/notification-box-red.svg') }}" class="w-[52px] h-[52px] flex shrink-0" alt="icon">
+                            <img src="{{assets('assets/images/icons/notification-box-red.svg') }}" class="w-[52px] h-[52px] flex shrink-0" alt="icon">
                             <p class="font-semibold leading-[25px] text-patungan-red">The balance will be refunded if the required number of people is not met within the specified time.</p>
                         </div>
                     </div>
