@@ -77,6 +77,7 @@ class BookingController extends Controller
         $validated = $request->validated();
 
         $bookingData = $this->bookingService->getBookingDetailsWithGroupAndCapacity($validated);
+        // dd($bookingData);
 
         if ($bookingData) {
             return view('booking.check_booking_details', $bookingData);
