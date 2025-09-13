@@ -27,7 +27,7 @@
                     <div>
                         <p class="font-bold text-xl leading-[25px]">{{ $product->name }}</p>
                         <div class="flex items-center gap-[2px] mt-[2px]">
-                            <img src="{{assets('assets/images/icons/Star.svg')}}" class="w-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/Star.svg')}}" class="w-6 flex shrink-0" alt="icon">
                             <p class="font-bold text-lg leading-[22px]">4.9</p>
                             <p class="font-semibold leading-[20px] text-patungan-grey">(2120 Reviews)</p>
                         </div>
@@ -37,13 +37,13 @@
                     <div class="flex items-center justify-between">
                         <p class="font-extrabold text-2xl leading-[30px]">Rp {{ number_format($product->price_per_person, 0, ',', '.') }}</p>
                         <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                            <img src="{{assets('assets/images/icons/clock-red.svg')}}" class="w-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/clock-red.svg')}}" class="w-6 flex shrink-0" alt="icon">
                             <p class="font-bold leading-5 text-patungan-red">{{ $product->duration }} Bulan</p>
                         </div>
                     </div>
                     <hr class="border-patungan-border">
                     <div class="flex items-center gap-2">
-                        <img src="{{assets('assets/images/icons/verify-green.svg')}}" class="w-[18px] flex shrink-0" alt="icon">
+                        <img src="{{asset('assets/images/icons/verify-green.svg')}}" class="w-[18px] flex shrink-0" alt="icon">
                         <p class="font-medium text-lg leading-[22px] text-patungan-grey">Garansi akun</p>
                     </div>
                 </div>
@@ -61,7 +61,7 @@
                     <label class="flex flex-col gap-4">
                         <p class="font-bold text-xl leading-[25px] text-patungan-grey">Full Name</p>
                         <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
-                            <img src="{{assets('assets/images/icons/profile-circle-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/profile-circle-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                             <div class="flex h-6 border border-patungan-border"></div>
                             <input type="text" name="name" id="" class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" placeholder="Enter your name">
                         </div>
@@ -69,7 +69,7 @@
                     <label class="flex flex-col gap-4">
                         <p class="font-bold text-xl leading-[25px] text-patungan-grey">WhatsApp Number</p>
                         <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
-                            <img src="{{assets('assets/images/icons/whatsapp-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/whatsapp-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                             <div class="flex h-6 border border-patungan-border"></div>
                             <input type="tel" name="phone" id="phone-number" class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" placeholder="+62 Enter your whatsapp number">
                         </div>
@@ -77,7 +77,7 @@
                     <label class="flex flex-col gap-4">
                         <p class="font-bold text-xl leading-[25px] text-patungan-grey">Email Address</p>
                         <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
-                            <img src="{{assets('assets/images/icons/sms-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/sms-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                             <div class="flex h-6 border border-patungan-border"></div>
                             <input type="email" name="email" id="" class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" placeholder="Enter your email address">
                         </div>

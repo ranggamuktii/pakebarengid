@@ -112,10 +112,17 @@ class BookingService
 
         $productCapacity = $bookingDetails->product->capacity ?? 0;
 
+
+        $totalparticipants = $subscriptionGroup->groupParticipants->count();
+        $remainingSlots = $productCapacity - $totalparticipants;
+
+
         return [
             'bookingDetails' => $bookingDetails,
             'subscriptionGroup' => $subscriptionGroup,
             'productCapacity' => $productCapacity,
+            'totalparticipants' => $totalparticipants,
+            'remainingSlots' => $remainingSlots,
         ];
     }
 }

@@ -16,5 +16,6 @@
 <body>
     @yield('content')
 
+
     @stack('after-scripts')
 </body>

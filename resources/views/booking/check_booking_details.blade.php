@@ -1,5 +1,6 @@
 @extends('layouts.master')
 
+
 @section('content')
 @if($bookingDetails->is_paid)
 <X-navbar />
@@ -56,8 +57,11 @@
                         <div class="flex flex-col gap-6">
                             <div class="flex items-center justify-between">
                                 <h2 class="font-bold text-xl leading-[25px]">Broadcast Massage</h2>
+                                @if($remainingSlots == 0)
                                 <p id="Badge" class="w-fit p-[12px_24px] rounded-full bg-[#3D7452] font-bold text-lg leading-[22px] text-white">Delivery</p>
+                                @else
                                 <p id="Badge" class="w-fit p-[12px_24px] rounded-full bg-[#007B9D] font-bold text-lg leading-[22px] text-white">Success</p>
+                                @endif
                             </div>
                             @foreach ($subscriptionGroup->groupMessages as $message)
                             <div class="message-card flex gap-4">
@@ -86,57 +90,60 @@
                         <div id="Order-Summary" class="flex flex-col gap-6">
                             <div class="flex items-center justify-between">
                                 <h2 class="font-bold text-xl leading-[25px]">Order Summary</h2>
+                                @if($remainingSlots == 0)
                                 <p id="Badge" class="w-fit p-[12px_24px] rounded-full bg-[#3D7452] font-bold text-lg leading-[22px] text-white">Delivery</p>
+                                @else
                                 <p id="Badge" class="w-fit p-[12px_24px] rounded-full bg-[#007B9D] font-bold text-lg leading-[22px] text-white">Success</p>
+                                @endif
                             </div>
                             <div class="flex flex-col justify-between rounded-3xl border border-patungan-border p-6 gap-6">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-4">
                                         <div class="flex w-[62px] h-[62px] shrink-0 rounded-xl overflow-hidden">
-                                            <img src="{{asset('assets/images/logos/netflix.png')}}" class="w-full h-full object-contain" alt="logo">
+                                            <img src="{{ Storage::url($bookingDetails->product->photo) }}" class="w-full h-full object-contain" alt="logo">
                                         </div>
                                         <div>
-                                            <p class="font-bold text-xl leading-[25px]">Netflix</p>
+                                            <p class="font-bold text-xl leading-[25px]">{{ $bookingDetails->product->name }}</p>
                                             <p class="text-patungan-grey">
-                                                <span class="font-semibold text-xl leading-[25px]">Rp46.500</span>
+                                                <span class="font-semibold text-xl leading-[25px]">Rp {{ number_format($bookingDetails->product->price_per_person, 0, ',', '.') }}</span>
                                                 <span class="font-bold leading-5">/person</span>
                                             </p>
                                         </div>
                                     </div>
                                     <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
                                         <img src="{{asset('assets/images/icons/clock-red.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                                        <p class="font-bold leading-5 text-patungan-red">1 month</p>
+                                        <p class="font-bold leading-5 text-patungan-red">{{ $bookingDetails->product->duration }} Bulan</p>
                                     </div>
                                 </div>
                                 <div class="flex flex-col gap-4">
                                     <hr class="border-patungan-border">
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Date</p>
-                                        <p class="font-bold text-xl leading-[25px]">Sun, 15 Sep 2024</p>
+                                        <p class="font-bold text-xl leading-[25px]">{{ $bookingDetails->created_at->format('D, d M Y') }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Original Price</p>
-                                        <p class="font-bold text-xl leading-[25px]">Rp186.000</p>
+                                        <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($bookingDetails->product->price, 0, ',', '.') }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Harga Patungan</p>
-                                        <p class="font-bold text-xl leading-[25px]">Rp46.500</p>
+                                        <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($bookingDetails->product->price_per_person, 0, ',', '.') }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Durasi</p>
-                                        <p class="font-bold text-xl leading-[25px]">1 Month</p>
+                                        <p class="font-bold text-xl leading-[25px]">{{ $bookingDetails->product->duration }} Bulan</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Group Capacity</p>
-                                        <p class="font-bold text-xl leading-[25px]">4</p>
+                                        <p class="font-bold text-xl leading-[25px]">{{ $bookingDetails->product->capacity }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">PPN 11%</p>
-                                        <p class="font-bold text-xl leading-[25px]">Rp10.000</p>
+                                        <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($bookingDetails->total_tax_amount, 0, ',', '.') }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Total Price</p>
-                                        <p class="font-bold text-xl leading-[25px] text-patungan-red">Rp56.500</p>
+                                        <p class="font-bold text-xl leading-[25px] text-patungan-red">Rp {{ number_format($bookingDetails->total_amount, 0, ',', '.') }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -149,7 +156,7 @@
                                 <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
                                     <img src="{{asset('assets/images/icons/profile-circle-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border"></div>
-                                    <input type="text" value="Bimore Atreides" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
+                                    <input type="text" value="{{ $bookingDetails->name }}" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
                                 </div>
                             </label>
                             <label class="flex flex-col gap-4">
@@ -157,7 +164,7 @@
                                 <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
                                     <img src="{{asset('assets/images/icons/whatsapp-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border"></div>
-                                    <input type="tel" value="+6281292930923" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
+                                    <input type="tel" value="{{ $bookingDetails->phone }}" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
                                 </div>
                             </label>
                             <label class="flex flex-col gap-4">
@@ -165,7 +172,7 @@
                                 <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
                                     <img src="{{asset('assets/images/icons/sms-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border"></div>
-                                    <input type="email" value="Bimore@Shaynakit.com" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
+                                    <input type="email" value="{{ $bookingDetails->email }}" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black">
                                 </div>
                             </label>
                         </div>
@@ -197,7 +204,7 @@
                                     <img src="{{asset('assets/images/icons/bank-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border -mr-4"></div>
                                     <select class="px-4 appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black pointer-events-none">
-                                        <option value="" selected>Bank Syariah</option>
+                                        <option value="{{ $bookingDetails->customer_bank_name }}" selected>{{ $bookingDetails->customer_bank_name }}</option>
                                     </select>
                                 </div>
                             </label>
@@ -206,7 +213,7 @@
                                 <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
                                     <img src="{{asset('assets/images/icons/user-octagon-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border"></div>
-                                    <input type="text" value="Shadam Bimo" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" placeholder="Atas Nama Siapa?">
+                                    <input type="text" value="{{ $bookingDetails->customer_bank_account }}" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" placeholder="Atas Nama Siapa?">
                                 </div>
                             </label>
                             <label class="flex flex-col gap-4">
@@ -214,18 +221,46 @@
                                 <div class="flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
                                     <img src="{{asset('assets/images/icons/blend-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                     <div class="flex h-6 border border-patungan-border"></div>
-                                    <input type="text" value="5000 2000 3000" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" pattern="[0-9 ]*" title="Only numbers and spaces are allowed" placeholder="Nomor Rekening Kamu?">
+                                    <input type="text" value="5{{ $bookingDetails->customer_bank_number }}" readonly class="appearance-none outline-none bg-patungan-bg-grey w-full font-bold text-xl leading-[25px] placeholder:text-patungan-black" pattern="[0-9 ]*" title="Only numbers and spaces are allowed" placeholder="Nomor Rekening Kamu?">
                                 </div>
                             </label>
                         </div>
                         <div id="Payment-Proof" class="flex flex-col gap-4">
+                            @php
+                            $proofUrl = Storage::url($bookingDetails->proof ?? '');
+                            $proofFile = basename($bookingDetails->proof ?? '');
+                            $previewId = 'proof-preview-'.($bookingDetails->booking_trx_id ?? uniqid());
+                            @endphp
+
                             <h2 class="font-bold text-xl leading-[25px]">Payment Proof</h2>
-                            <div class="relative flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey focus-within:border-patungan-orange transition-all duration-300">
+                            <div class="relative flex items-center rounded-3xl border border-patungan-border p-6 gap-4 bg-patungan-bg-grey">
                                 <img src="{{asset('assets/images/icons/gallery-import-black.svg')}}" class="w-6 h-6 flex shrink-0" alt="icon">
                                 <div class="flex h-6 border border-patungan-border"></div>
-                                <p id="File-Name" class="w-full font-bold text-xl leading-[25px]">screenshot.png</p>
-                                <a href="#" class="font-semibold text-lg leading-[22px] text-patungan-orange text-nowrap">View Image</a>
+
+                                {{-- tampilkan nama file ringkas --}}
+                                <p id="File-Name" class="w-full font-bold text-xl leading-[25px]">
+                                    {{ \Illuminate\Support\Str::limit($proofFile, 30) }}
+                                </p>
+
+                                {{-- tombol view -> tampilkan preview di bawah --}}
+                                <a href="#"
+                                    class="font-semibold text-lg leading-[22px] text-patungan-orange text-nowrap"
+                                    onclick="toggleInlineImage('{{ $previewId }}', '{{ $proofUrl }}', this); return false;"
+                                    aria-expanded="false"
+                                    data-open-text="Hide Image"
+                                    data-close-text="View Image">
+                                    View Image
+                                </a>
                             </div>
+
+                            <div id="{{ $previewId }}" class="hidden w-full mt-4">
+                                <div class="rounded-2xl border border-patungan-border p-3 bg-white">
+                                    <img src=""
+                                        alt="Payment Proof"
+                                        class="block w-full max-h-[72vh] object-contain rounded-xl">
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -240,10 +275,6 @@
                 </div>
             </div>
             <div class="relative flex flex-col rounded-[32px] p-8 gap-6 bg-white">
-                @php
-                $totalparticipants = $subscriptionGroup->groupParticipants->count();
-                $remainingSlots = $productCapacity - $totalparticipants;
-                @endphp
                 <h2 class="font-bold text-xl leading-[25px]">Group Member {{ $remainingSlots }}/{{ $bookingDetails->product->capacity }}</h2>
                 <hr class="border-patungan-border">
                 <div class="flex flex-col gap-6">
@@ -302,10 +333,14 @@
     </div>
 </main>
 @endif
+
+
+
 @endsection
 
 @push('after-scripts')
 <script src="{{asset('js/nav-tab.js')}}"></script>
 <script src="{{asset('js/copy.js')}}"></script>
 <script src="{{asset('js/file-upload.js')}}"></script>
+<script src="{{ asset('js/inline-preview.js') }}" defer></script>
 @endpush
