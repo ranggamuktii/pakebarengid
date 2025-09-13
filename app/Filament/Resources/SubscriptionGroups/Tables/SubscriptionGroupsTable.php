@@ -19,7 +19,8 @@ class SubscriptionGroupsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('product.thumbnail')
+                ImageColumn::make('product.photo')
+                    ->disk('public')
                     ->label('Photo'),
 
                 TextColumn::make('productSubscription.booking_trx_id')

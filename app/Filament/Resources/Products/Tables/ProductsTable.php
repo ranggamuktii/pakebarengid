@@ -20,7 +20,9 @@ class ProductsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('thumbnail'),
+                ImageColumn::make('photo')
+                    ->disk('public')
+                    ->label('Photo'),
                 TextColumn::make('name')
                     ->searchable(),
                 IconColumn::make('is_popular')

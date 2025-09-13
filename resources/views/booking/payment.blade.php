@@ -29,7 +29,7 @@
                     <div>
                         <p class="font-bold text-xl leading-[25px]">{{ $product->name }}</p>
                         <div class="flex items-center gap-[2px] mt-[2px]">
-                            <img src="{{asset('assets/imagesicons/Star.svg')}}" class="w-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/Star.svg')}}" class="w-6 flex shrink-0" alt="icon">
                             <p class="font-bold text-lg leading-[22px]">4.9</p>
                             <p class="font-semibold leading-[20px] text-patungan-grey">(2120 Reviews)</p>
                         </div>
@@ -39,13 +39,13 @@
                     <div class="flex items-center justify-between">
                         <p class="font-extrabold text-2xl leading-[30px]">Rp {{ number_format($product->price_per_person, 0, ',', '.') }}</p>
                         <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                            <img src="{{asset('assets/imagesicons/clock-red.svg')}}" class="w-6 flex shrink-0" alt="icon">
+                            <img src="{{asset('assets/images/icons/clock-red.svg')}}" class="w-6 flex shrink-0" alt="icon">
                             <p class="font-bold leading-5 text-patungan-red">{{ $product->duration }} Bulan</p>
                         </div>
                     </div>
                     <hr class="border-patungan-border">
                     <div class="flex items-center gap-2">
-                        <img src="{{asset('assets/imagesicons/verify-green.svg')}}" class="w-[18px] flex shrink-0" alt="icon">
+                        <img src="{{asset('assets/images/icons/verify-green.svg')}}" class="w-[18px] flex shrink-0" alt="icon">
                         <p class="font-medium text-lg leading-[22px] text-patungan-grey">Garansi akun</p>
                     </div>
                 </div>

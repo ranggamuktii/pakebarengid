@@ -29,10 +29,14 @@ class ProductForm
 
                         FileUpload::make('thumbnail')
                             ->image()
+                            ->disk('public')
+                            ->directory('products')
                             ->required(),
 
                         FileUpload::make('photo')
                             ->image()
+                            ->disk('public')
+                            ->directory('products')
                             ->required(),
 
                         TextInput::make('price')

@@ -78,11 +78,12 @@ class BookingController extends Controller
 
         $bookingData = $this->bookingService->getBookingDetailsWithGroupAndCapacity($validated);
         // dd($bookingData);
+        // echo "<script>console.log('Booking Details:', " . json_encode($bookingData) . ");</script>";
 
         if ($bookingData) {
             return view('booking.check_booking_details', $bookingData);
         }
 
-        return redirect()->route('booking.check_booking')->withErrors(['error' => 'Transaction not found']);
+        return redirect()->route('front.check_booking')->withErrors(['error' => 'Transaction not found']);
     }
 }
