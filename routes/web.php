@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Webhooks\DokuWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
@@ -18,3 +20,10 @@ Route::get('/booking/{product:slug}', [BookingController::class, 'booking'])->na
 Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'])->name('front.booking_store');
 
 Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
+
+Route::post('/payments/{productSubscription}/create', [PaymentController::class, 'create'])->name('payments.create');
+
+
+Route::get('/payments/return', [PaymentController::class, 'return'])->name('payments.return');
+
+Route::post('/webhooks/doku', DokuWebhookController::class)->name('webhooks.doku');

@@ -8,6 +8,7 @@ use App\Models\ProductSubscription;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use App\Models\SubscriptionGroup;
 
 class BookingService
 {
@@ -124,5 +125,46 @@ class BookingService
             'totalparticipants' => $totalparticipants,
             'remainingSlots' => $remainingSlots,
         ];
+    }
+
+    public function assignToGroupByProductSubscriptionId(int $productSubscriptionId): void
+    {
+        DB::transaction(function () use ($productSubscriptionId) {
+            $ps = ProductSubscription::with('product')->findOrFail($productSubscriptionId);
+
+            $capacity = (int) ($ps->product->capacity ?? 0);
+            if ($capacity <= 0) {
+                Log::warning('Capacity not set for product', ['product_id' => $ps->product_id]);
+                return;
+            }
+
+            // Cari grup aktif produk yang belum penuh (lock untuk hindari race)
+            $group = SubscriptionGroup::where('product_id', $ps->product_id)
+                ->whereColumn('participant_count', '<', 'max_capacity')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->first();
+
+            // Jika tidak ada, buat grup baru
+            if (! $group) {
+                $group = SubscriptionGroup::create([
+                    'product_id' => $ps->product_id,
+                    'product_subscription_id' => $ps->id,
+                    'max_capacity' => $capacity,
+                    'participant_count' => 0,
+                ]);
+            }
+
+            // Tambah participant
+            GroupParticipant::create([
+                'subscription_group_id' => $group->id,
+                'name' => $ps->name,
+                'email' => $ps->email,
+                'booking_trx_id' => $ps->booking_trx_id,
+            ]);
+
+            // Update counter
+            $group->increment('participant_count');
+        });
     }
 }
