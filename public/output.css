@@ -1736,3 +1736,142 @@ body {
 .group:has(:checked) .group-has-\[\:checked\]\:opacity-100 {
   opacity: 1;
 }
+
+/* === Pakebareng Navbar Overrides === */
+.navbar-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: saturate(180%) blur(6px);
+}
+
+.nav-card {
+  border-radius: 18px;
+  border: 1px solid var(--patungan-border, #E6E7EB);
+  background: #fff;
+  box-shadow: 0px 23px 35px 0px #0C0F2405;
+}
+
+.nav-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--patungan-border, #E6E7EB);
+}
+
+.nav-dropdown {
+  display: none;
+}
+
+.nav-dropdown[data-open="true"] {
+  display: block;
+}
+
+.nav-desktop {
+  display: flex;
+}
+.nav-mobile {
+  display: none;
+}
+
+/* Profile Dropdown States */
+#profile-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95) translateY(-10px);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#profile-menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+
+/* Mobile Menu States */
+#mobile-menu {
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#mobile-menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+#mobile-menu[data-open="true"] > div > div {
+  transform: translateY(0);
+}
+
+/* Responsive Visibility */
+@media (max-width: 1024px) {
+  .lg\:hidden {
+    display: flex !important;
+  }
+  .lg\:flex {
+    display: none !important;
+  }
+  .lg\:block {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .lg\:hidden {
+    display: none !important;
+  }
+  .lg\:flex {
+    display: flex !important;
+  }
+  .lg\:block {
+    display: block !important;
+  }
+}
+
+/* Custom scrollbar for mobile menu if needed */
+#mobile-menu .space-y-1 {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+#mobile-menu .space-y-1::-webkit-scrollbar {
+  width: 4px;
+}
+
+#mobile-menu .space-y-1::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 2px;
+}
+
+#mobile-menu .space-y-1::-webkit-scrollbar-thumb {
+  background: #cccccc;
+  border-radius: 2px;
+}
+
+#mobile-menu .space-y-1::-webkit-scrollbar-thumb:hover {
+  background: #999999;
+}
+
+/* Ensure proper stacking */
+#mobile-menu {
+  z-index: 50;
+}
+
+/* Avatar hover effects */
+.nav-avatar-hover:hover {
+  border-color: var(--patungan-orange, #4EBD77);
+  transform: scale(1.05);
+  transition: all 0.2s ease;
+}
+
+/* Button focus states */
+button:focus-visible {
+  outline: 2px solid var(--patungan-orange, #4EBD77);
+  outline-offset: 2px;
+}
+
