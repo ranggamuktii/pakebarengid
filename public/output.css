@@ -1,4 +1,6 @@
-*, ::before, ::after {
+*,
+::before,
+::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
   --tw-translate-x: 0;
@@ -8,19 +10,19 @@
   --tw-skew-y: 0;
   --tw-scale-x: 1;
   --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
+  --tw-pan-x: ;
+  --tw-pan-y: ;
+  --tw-pinch-zoom: ;
   --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
+  --tw-gradient-from-position: ;
+  --tw-gradient-via-position: ;
+  --tw-gradient-to-position: ;
+  --tw-ordinal: ;
+  --tw-slashed-zero: ;
+  --tw-numeric-figure: ;
+  --tw-numeric-spacing: ;
+  --tw-numeric-fraction: ;
+  --tw-ring-inset: ;
   --tw-ring-offset-width: 0px;
   --tw-ring-offset-color: #fff;
   --tw-ring-color: rgb(59 130 246 / 0.5);
@@ -28,28 +30,28 @@
   --tw-ring-shadow: 0 0 #0000;
   --tw-shadow: 0 0 #0000;
   --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:  ;
+  --tw-blur: ;
+  --tw-brightness: ;
+  --tw-contrast: ;
+  --tw-grayscale: ;
+  --tw-hue-rotate: ;
+  --tw-invert: ;
+  --tw-saturate: ;
+  --tw-sepia: ;
+  --tw-drop-shadow: ;
+  --tw-backdrop-blur: ;
+  --tw-backdrop-brightness: ;
+  --tw-backdrop-contrast: ;
+  --tw-backdrop-grayscale: ;
+  --tw-backdrop-hue-rotate: ;
+  --tw-backdrop-invert: ;
+  --tw-backdrop-opacity: ;
+  --tw-backdrop-saturate: ;
+  --tw-backdrop-sepia: ;
+  --tw-contain-size: ;
+  --tw-contain-layout: ;
+  --tw-contain-paint: ;
+  --tw-contain-style: ;
 }
 
 ::backdrop {
@@ -62,19 +64,19 @@
   --tw-skew-y: 0;
   --tw-scale-x: 1;
   --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
+  --tw-pan-x: ;
+  --tw-pan-y: ;
+  --tw-pinch-zoom: ;
   --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
+  --tw-gradient-from-position: ;
+  --tw-gradient-via-position: ;
+  --tw-gradient-to-position: ;
+  --tw-ordinal: ;
+  --tw-slashed-zero: ;
+  --tw-numeric-figure: ;
+  --tw-numeric-spacing: ;
+  --tw-numeric-fraction: ;
+  --tw-ring-inset: ;
   --tw-ring-offset-width: 0px;
   --tw-ring-offset-color: #fff;
   --tw-ring-color: rgb(59 130 246 / 0.5);
@@ -82,28 +84,28 @@
   --tw-ring-shadow: 0 0 #0000;
   --tw-shadow: 0 0 #0000;
   --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:  ;
+  --tw-blur: ;
+  --tw-brightness: ;
+  --tw-contrast: ;
+  --tw-grayscale: ;
+  --tw-hue-rotate: ;
+  --tw-invert: ;
+  --tw-saturate: ;
+  --tw-sepia: ;
+  --tw-drop-shadow: ;
+  --tw-backdrop-blur: ;
+  --tw-backdrop-brightness: ;
+  --tw-backdrop-contrast: ;
+  --tw-backdrop-grayscale: ;
+  --tw-backdrop-hue-rotate: ;
+  --tw-backdrop-invert: ;
+  --tw-backdrop-opacity: ;
+  --tw-backdrop-saturate: ;
+  --tw-backdrop-sepia: ;
+  --tw-contain-size: ;
+  --tw-contain-layout: ;
+  --tw-contain-paint: ;
+  --tw-contain-style: ;
 }
 
 /*
@@ -130,7 +132,7 @@
 
 ::before,
 ::after {
-  --tw-content: '';
+  --tw-content: "";
 }
 
 /*
@@ -152,9 +154,10 @@ html,
   -moz-tab-size: 4;
   /* 3 */
   -o-tab-size: 4;
-     tab-size: 4;
+  tab-size: 4;
   /* 3 */
-  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   /* 4 */
   font-feature-settings: normal;
   /* 5 */
@@ -197,7 +200,7 @@ Add the correct text decoration in Chrome, Edge, and Safari.
 
 abbr:where([title]) {
   -webkit-text-decoration: underline dotted;
-          text-decoration: underline dotted;
+  text-decoration: underline dotted;
 }
 
 /*
@@ -243,7 +246,8 @@ code,
 kbd,
 samp,
 pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
   /* 1 */
   font-feature-settings: normal;
   /* 2 */
@@ -344,9 +348,9 @@ select {
 */
 
 button,
-input:where([type='button']),
-input:where([type='reset']),
-input:where([type='submit']) {
+input:where([type="button"]),
+input:where([type="reset"]),
+input:where([type="submit"]) {
   -webkit-appearance: button;
   /* 1 */
   background-color: transparent;
@@ -393,7 +397,7 @@ Correct the cursor style of increment and decrement buttons in Safari.
 2. Correct the outline style in Safari.
 */
 
-[type='search'] {
+[type="search"] {
   -webkit-appearance: textfield;
   /* 1 */
   outline-offset: -2px;
@@ -486,7 +490,8 @@ textarea {
 2. Set the default placeholder color to the user's configured gray 400 color.
 */
 
-input::-moz-placeholder, textarea::-moz-placeholder {
+input::-moz-placeholder,
+textarea::-moz-placeholder {
   opacity: 1;
   /* 1 */
   color: #9ca3af;
@@ -959,8 +964,8 @@ video {
 
 .appearance-none {
   -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
 
 .grid-cols-2 {
@@ -1168,11 +1173,11 @@ video {
 
 .bg-patungan-orange {
   --tw-bg-opacity: 1;
-  background-color: rgb(226 85 32 / var(--tw-bg-opacity));
+  background-color: rgb(78 189 119 / var(--tw-bg-opacity));
 }
 
 .bg-patungan-orange\/10 {
-  background-color: rgb(226 85 32 / 0.1);
+  background-color: rgb(78 189 119 / 0.1);
 }
 
 .bg-patungan-red\/10 {
@@ -1195,56 +1200,64 @@ video {
 }
 
 .bg-\[linear-gradient\(113\.19deg\2c \#E25520_0\%\2c \#A83279_100\.41\%\)\] {
-  background-image: linear-gradient(113.19deg,#E25520 0%,#A83279 100.41%);
+  background-image: linear-gradient(113.19deg, #e25520 0%, #a83279 100.41%);
 }
 
 .bg-\[linear-gradient\(180deg\2c rgba\(245\2c 243\2c 246\2c 0\)_0\%\2c \#F5F3F6_100\%\)\] {
-  background-image: linear-gradient(180deg,rgba(245,243,246,0) 0%,#F5F3F6 100%);
+  background-image: linear-gradient(180deg,
+      rgba(245, 243, 246, 0) 0%,
+      #f5f3f6 100%);
 }
 
 .bg-\[linear-gradient\(180deg\2c rgba\(255\2c 255\2c 255\2c 0\.5\)_50\%\2c rgba\(243\2c 239\2c 245\2c 0\)_100\%\)\] {
-  background-image: linear-gradient(180deg,rgba(255,255,255,0.5) 50%,rgba(243,239,245,0) 100%);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(243, 239, 245, 0) 100%);
 }
 
 .bg-\[linear-gradient\(270deg\2c rgba\(255\2c 255\2c 255\2c 0\.5\)_50\%\2c rgba\(243\2c 239\2c 245\2c 0\)_100\%\)\] {
-  background-image: linear-gradient(270deg,rgba(255,255,255,0.5) 50%,rgba(243,239,245,0) 100%);
+  background-image: linear-gradient(270deg,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(243, 239, 245, 0) 100%);
 }
 
 .bg-\[linear-gradient\(277\.6deg\2c \#FFFFFF_0\.22\%\2c \#F5F3F6_21\.18\%\)\] {
-  background-image: linear-gradient(277.6deg,#FFFFFF 0.22%,#F5F3F6 21.18%);
+  background-image: linear-gradient(277.6deg, #ffffff 0.22%, #f5f3f6 21.18%);
 }
 
 .bg-\[linear-gradient\(69\.16deg\2c \#FFFFFF_0\.82\%\2c rgba\(255\2c 255\2c 255\2c 0\)_52\.97\%\)\] {
-  background-image: linear-gradient(69.16deg,#FFFFFF 0.82%,rgba(255,255,255,0) 52.97%);
+  background-image: linear-gradient(69.16deg,
+      #ffffff 0.82%,
+      rgba(255, 255, 255, 0) 52.97%);
 }
 
 .bg-\[linear-gradient\(90deg\2c \#E25520_0\%\2c \#E45687_100\%\)\] {
-  background-image: linear-gradient(90deg,#E25520 0%,#E45687 100%);
+  background-image: linear-gradient(90deg, #e25520 0%, #e45687 100%);
 }
 
 .bg-clip-text {
   -webkit-background-clip: text;
-          background-clip: text;
+  background-clip: text;
 }
 
 .object-contain {
   -o-object-fit: contain;
-     object-fit: contain;
+  object-fit: contain;
 }
 
 .object-cover {
   -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .object-center {
   -o-object-position: center;
-     object-position: center;
+  object-position: center;
 }
 
 .object-top {
   -o-object-position: top;
-     object-position: top;
+  object-position: top;
 }
 
 .p-2 {
@@ -1386,7 +1399,7 @@ video {
 }
 
 .font-\[\'Poppins\'\] {
-  font-family: 'Poppins';
+  font-family: "Poppins";
 }
 
 .text-2xl {
@@ -1526,7 +1539,7 @@ video {
 
 .text-patungan-orange {
   --tw-text-opacity: 1;
-  color: rgb(226 85 32 / var(--tw-text-opacity));
+  color: rgb(78 189 119 / var(--tw-text-opacity));
 }
 
 .text-patungan-red {
@@ -1557,9 +1570,10 @@ video {
 }
 
 .shadow-\[0px_23px_35px_0px_\#0C0F2405\] {
-  --tw-shadow: 0px 23px 35px 0px #0C0F2405;
+  --tw-shadow: 0px 23px 35px 0px #0c0f2405;
   --tw-shadow-colored: 0px 23px 35px 0px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 .outline-none {
@@ -1570,7 +1584,8 @@ video {
 .ring-\[1\.5px\] {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1.5px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+    var(--tw-shadow, 0 0 #0000);
 }
 
 .ring-patungan-border {
@@ -1579,9 +1594,15 @@ video {
 }
 
 .transition {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform,
+    filter, -webkit-backdrop-filter;
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform,
+    filter, backdrop-filter;
+  transition-property: color, background-color, border-color,
+    text-decoration-color, fill, stroke, opacity, box-shadow, transform,
+    filter, backdrop-filter, -webkit-backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -1606,13 +1627,13 @@ video {
   src: url("assets/fonts/Grifter/grifterbold.otf") format("opentype");
 }
 
-body{
-  background-color: #F5F3F6;
+body {
+  background-color: #f5f3f6;
   font-family: "Plus Jakarta Sans";
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  color: #170C36;
+  color: #170c36;
 }
 
 .slider-container {
@@ -1649,17 +1670,17 @@ body{
 
 .checked\:bg-patungan-orange:checked {
   --tw-bg-opacity: 1;
-  background-color: rgb(226 85 32 / var(--tw-bg-opacity));
+  background-color: rgb(78 189 119/ var(--tw-bg-opacity));
 }
 
 .checked\:ring-patungan-orange:checked {
   --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(226 85 32 / var(--tw-ring-opacity));
+  --tw-ring-color: rgb(78 189 119 / var(--tw-ring-opacity));
 }
 
 .focus-within\:border-patungan-orange:focus-within {
   --tw-border-opacity: 1;
-  border-color: rgb(226 85 32 / var(--tw-border-opacity));
+  border-color: rgb(78 189 119 / var(--tw-border-opacity));
 }
 
 .hover\:text-patungan-black:hover {
@@ -1672,7 +1693,7 @@ body{
 }
 
 .has-\[\:checked\]\:border-patungan-orange\/10:has(:checked) {
-  border-color: rgb(226 85 32 / 0.1);
+  border-color: rgb(78 189 119 / 0.1);
 }
 
 .has-\[\:checked\]\:bg-patungan-black:has(:checked) {
@@ -1681,12 +1702,12 @@ body{
 }
 
 .has-\[\:checked\]\:bg-patungan-orange\/10:has(:checked) {
-  background-color: rgb(226 85 32 / 0.1);
+  background-color: rgb(78 189 119 / 0.1);
 }
 
 .has-\[\:checked\]\:text-patungan-orange:has(:checked) {
   --tw-text-opacity: 1;
-  color: rgb(226 85 32 / var(--tw-text-opacity));
+  color: rgb(78 189 119 / var(--tw-text-opacity));
 }
 
 .has-\[\:checked\]\:text-white:has(:checked) {
@@ -1715,5 +1736,3 @@ body{
 .group:has(:checked) .group-has-\[\:checked\]\:opacity-100 {
   opacity: 1;
 }
- 
-
