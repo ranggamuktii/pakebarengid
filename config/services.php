@@ -14,14 +14,6 @@ return [
     |
     */
 
-    'doku' => [
-        'enabled' => env('DOKU_ENABLED', false),
-        'client_id' => env('DOKU_CLIENT_ID'),
-        'secret_key' => env('DOKU_SECRET_KEY'),
-        'merchant_id' => env('DOKU_MERCHANT_ID'),
-        'base_url' => env('DOKU_BASE_URL', 'https://api-sandbox.doku.com'),
-    ],
-
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
