@@ -24,6 +24,12 @@
                     @include('profile.partials.delete-user-form')
                 </div>
             </div>
+
+            <div class="py-12">
+                <div class="mx-auto px-6">
+                    @include('profile.partials.settings-content', ['user' => auth()->user()])
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>

@@ -83,7 +83,7 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                             </a>
 
                             <!-- Pesanan Saya -->
-                            <a href="{{ route('front.check_booking') }}" class="flex items-center px-4 py-3 text-[#161616] rounded-lg menu-item mt-[2px]">
+                            <a href="{{ route('subscriptions.index') }}" class="flex items-center px-4 py-3 text-[#161616] rounded-lg menu-item mt-[2px]">
                                 <svg class="w-[18px] h-[18px] text-patungan-grey" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                 </svg>

@@ -29,6 +29,8 @@ class UserDashboardController extends Controller
                 'products.name as product_name',
             ]);
 
-        return view('front.dashboard', compact('total', 'paid', 'unpaid', 'groups', 'recent'));
+        $tab = 'dashboard';
+
+        return view('profile.menu', compact('tab', 'total', 'paid', 'unpaid', 'groups', 'recent'));
     }
 }

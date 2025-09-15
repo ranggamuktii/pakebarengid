@@ -26,6 +26,11 @@ class UserSubscriptionsController extends Controller
             ])
             ->paginate(10);
 
-        return view('front.subscriptions', compact('subscriptions'));
+        $tab = 'subscriptions';
+
+        return view('profile.menu', compact(
+            'tab',
+            'subscriptions'
+        ));
     }
 }

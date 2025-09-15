@@ -6,6 +6,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FrontController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserSubscriptionsController;
+use App\Http\Controllers\ProfileMenuController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -23,12 +24,17 @@ Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'
 Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
+
     Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
     Route::get('/subscriptions', [UserSubscriptionsController::class, 'index'])->name('subscriptions.index');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::prefix('settings/profile')->name('profile.')->group(function () {
+        Route::get('/',   [ProfileController::class, 'edit'])->name('edit');
+        Route::patch('/', [ProfileController::class, 'update'])->name('update');
+        Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
+    });
 });
 
 require __DIR__ . '/auth.php';
