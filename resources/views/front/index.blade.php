@@ -3,10 +3,6 @@
 @section('content')
 <x-navbar />
 <header class="flex flex-col items-center py-[100px] w-full max-w-[1280px] mx-auto px-16">
-    <div id="Badge" class="flex items-center w-fit rounded-full p-2 pr-6 gap-3 bg-patungan-black">
-        <img src="{{ asset('assets/images/photos/Profiles.png') }}" class="h-9 flex shrink-0" alt="icon">
-        <p class="font-semibold leading-5 text-white"><span class="font-extrabold">16.500+</span> Users Has Joined 🔥 </p>
-    </div>
     <h1 class="font-Grifter text-[62px] text-center mt-[42px] flex justify-center flex-wrap">
         <span class="!block">Patungan Akun</span>
         <!-- animation from javascript -->
@@ -1273,9 +1269,7 @@
             <div class="flex flex-col gap-6 w-full max-w-[349px] items-start">
                 <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-10 flex shrink-0"
                     alt="logo">
-                <p class="font-medium leading-[25px] text-patungan-grey">Lorem Ipsum is simply dummy text of the
-                    printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever
-                    since the 1500s,</p>
+                <p class="font-medium leading-[25px] text-patungan-grey">Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner untuk menghemat pengeluaranmu!</p>
             </div>
             <div class="flex gap-[52px]">
                 <ul class="flex flex-col gap-4 min-w-[165px]">
@@ -1315,7 +1309,7 @@
             </div>
         </div>
         <div class="flex items-center">
-            <p class="w-full font-medium leading-5 text-patungan-grey">©2024 Patungan. All Rights Reserved</p>
+            <p class="w-full font-medium leading-5 text-patungan-grey">©2025 Pakebareng. All Rights Reserved</p>
             <div class="flex items-center gap-4 mx-auto shrink-0">
                 <a href="#">
                     <img src="{{ asset('assets/images/icons/instagram.svg') }}" class="w-6 flex shrink-0"
@@ -1326,7 +1320,7 @@
                         alt="icon">
                 </a>
                 <a href="#">
-                    <img src="{{ asset('assets/images/icons/facebook.svg') }}" class="w-6 flex shrink-0"
+                    <img src="{{ asset('assets/images/icons/tiktok.svg') }}" class="w-6 flex shrink-0"
                         alt="icon">
                 </a>
             </div>
