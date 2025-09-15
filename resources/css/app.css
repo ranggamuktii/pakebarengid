@@ -86,6 +86,30 @@
         backdrop-filter: saturate(180%) blur(6px);
     }
 
+    @keyframes marquee-x {
+        0% {
+            transform: translateX(0%);
+        }
+        100% {
+            transform: translateX(-50%);
+        } /* geser persis panjang 1 set */
+    }
+    @keyframes marquee-x-rtl {
+        0% {
+            transform: translateX(-50%);
+        }
+        100% {
+            transform: translateX(0%);
+        }
+    }
+
+    .animate-marquee-x {
+        animation: marquee-x 50s linear infinite;
+    }
+    .animate-marquee-x-rtl {
+        animation: marquee-x-rtl 50s linear infinite;
+    }
+
     .font-Grifter {
         font-weight: 700;
     }
