@@ -3,8 +3,8 @@
 @section('content')
 <x-navbar />
 <header class="flex flex-col items-center py-[100px] w-full max-w-[1280px] mx-auto px-16">
-    <h1 class="font-Grifter text-[62px] text-center mt-[42px] flex justify-center flex-wrap">
-        <span class="!block">Patungan Akun</span>
+    <h1 class="font-Grifter text-[20px] md:text-6xl text-center mt-[42px] flex justify-center flex-wrap max-w-[900px]">
+        <span class="!block">Nikmatin Layanan</span>
         <!-- animation from javascript -->
         <span id="slider-container" class="text-nowrap !block overflow-hidden ml-6 relative z-10">
             <span id="slider" class="absolute flex transition-all duration-500 z-10">
@@ -13,12 +13,8 @@
                 <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Music,</span>
             </span>
         </span>
-        <span class="!block w-full">Hemat Tanpa Batas</span>
+        <span class="!block w-full">Bersama, Hemat Biaya, Tanpa Berduka</span>
     </h1>
-    <p class="font-medium text-lg text-center text-patungan-grey">
-        Collective premium subscription purchases for affordability. <br>
-        Group subscription for discounted premium access
-    </p>
     <div class="flex items-center justify-center gap-6 mt-16">
         <a href="#" class="flex items-center rounded-full h-[60px] w-fit px-9 gap-[6px] bg-patungan-orange">
             <span class="font-bold text-lg leading-5 text-white">Pesan Sekarang</span>

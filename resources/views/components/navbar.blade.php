@@ -50,11 +50,11 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                 <!-- Desktop: hanya Login & Register -->
                 <div class="hidden lg:flex items-center gap-6">
                     @if (Route::has('login'))
-                    <a href="{{ route('login') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-black transition-colors">Login</a>
+                    <a href="{{ route('login') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-black transition-colors">Masuk</a>
                     @endif
                     @if (Route::has('register'))
                     <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
-                        <span class="font-bold text-[#161616]">Register</span>
+                        <span class="font-bold text-[#161616]">Daftar</span>
                     </a>
                     @endif
                 </div>
