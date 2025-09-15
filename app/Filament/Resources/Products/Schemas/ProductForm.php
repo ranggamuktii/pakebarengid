@@ -8,7 +8,9 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
+
 
 class ProductForm
 {
@@ -108,6 +110,15 @@ class ProductForm
                                 false => 'Not Popular',
                             ])
                             ->required(),
+                    ]),
+
+                Fieldset::make('Paket Opsional')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('enable_patungan')
+                            ->label('Aktifkan Paket Patungan')->default(true),
+                        Toggle::make('enable_private')
+                            ->label('Aktifkan Paket Private')->default(true),
                     ]),
 
 

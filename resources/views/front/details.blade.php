@@ -101,6 +101,44 @@
                 </div>
             </div>
         </div>
+        @if(isset($packages) && $packages->isNotEmpty())
+        <div class="rounded-[18px] border border-patungan-border bg-white p-6 mt-6">
+            <h3 class="text-lg font-semibold text-[#161616] mb-4">Pilih Paket</h3>
+
+            <form method="GET" action="{{ route('front.booking', $product->slug) }}" class="grid md:grid-cols-2 gap-4">
+                @foreach ($packages as $pkg)
+                @php
+                $active = $defaultPackage && $defaultPackage->id === $pkg->id;
+                $price = $pkg->type === 'patungan' ? ($pkg->price_per_seat ?? 0) : ($pkg->price_total ?? 0);
+                $label = $pkg->type === 'private'
+                ? ($pkg->seats && $pkg->seats > 1 ? "Private {$pkg->seats}U" : "Private")
+                : $pkg->name;
+                @endphp
+                <label class="flex items-center justify-between rounded-[18px] border {{ $active ? 'border-[#007B9D]' : 'border-patungan-border' }} bg-white p-4 cursor-pointer">
+                    <div>
+                        <p class="text-[#161616] font-medium">{{ $label }}</p>
+                        <p class="text-patungan-grey text-sm">{{ $pkg->duration_value }} {{ $pkg->duration_unit }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[#161616] font-semibold">Rp {{ number_format($price,0,',','.') }}</p>
+                        <input type="radio" name="package_id" value="{{ $pkg->id }}" {{ $active ? 'checked' : '' }} class="sr-only">
+                        <span class="inline-block w-5 h-5 rounded-full ring-[1.5px] ring-patungan-border {{ $active ? 'bg-[#007B9D]' : 'bg-white' }}"></span>
+                    </div>
+                </label>
+                @endforeach
+
+                <div class="md:col-span-2 mt-2">
+                    <button type="submit" class="flex items-center rounded-full h-[60px] px-9 w-full gap-[6px] bg-patungan-orange justify-center">
+                        <span class="font-bold text-lg leading-5 text-white">Pesan Sekarang</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        @else
+        <div class="rounded-[18px] border border-patungan-border bg-white p-4 mt-6">
+            <p class="text-patungan-grey">Paket belum tersedia.</p>
+        </div>
+        @endif
         <div id="Price-Details" class="flex flex-col w-full h-fit rounded-[32px] p-8 gap-8 bg-white overflow-hidden">
             <h2 class="font-bold text-xl leading-[25px]">Price Details</h2>
             <div class="flex flex-col rounded-3xl border border-patungan-border p-6 gap-6">

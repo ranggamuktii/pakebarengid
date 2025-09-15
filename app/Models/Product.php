@@ -24,6 +24,8 @@ class Product extends Model
         'capacity',
         'is_popular',
         'price_per_person',
+        'enable_patungan',
+        'enable_private',
     ];
 
     protected function name(): Attribute
@@ -44,5 +46,10 @@ class Product extends Model
     public function keypoints()
     {
         return $this->hasMany(ProductKeypoint::class);
+    }
+
+    public function packages()
+    {
+        return $this->hasMany(\App\Models\ProductPackage::class)->orderBy('sort_order');
     }
 }
