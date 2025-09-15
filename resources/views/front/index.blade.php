@@ -2,156 +2,187 @@
 
 @section('content')
 <x-navbar />
-<header class="flex flex-col items-center py-[100px] w-full max-w-[1280px] mx-auto px-16">
-    <h1 class="font-Grifter text-[20px] md:text-6xl text-center mt-[42px] flex justify-center flex-wrap max-w-[900px]">
-        <span class="!block">Nikmatin Layanan</span>
-        <!-- animation from javascript -->
-        <span id="slider-container" class="text-nowrap !block overflow-hidden ml-6 relative z-10">
-            <span id="slider" class="absolute flex transition-all duration-500 z-10">
-                <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Streaming,</span>
-                <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Education,</span>
-                <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Music,</span>
-            </span>
-        </span>
-        <span class="!block w-full">Bersama, Hemat Biaya, Tanpa Berduka</span>
-    </h1>
-    <div class="flex items-center justify-center gap-6 mt-16">
-        <a href="#" class="flex items-center rounded-full h-[60px] w-fit px-9 gap-[6px] bg-patungan-orange">
-            <span class="font-bold text-lg leading-5 text-white">Pesan Sekarang</span>
-            <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-6 flex shrink-0"
-                alt="icon">
-        </a>
-        <a href="#"
-            class="flex items-center rounded-full h-[60px] w-fit px-9 gap-[6px] bg-white border border-patungan-border">
-            <span class="font-bold text-lg leading-5">Lihat Cara Pesan</span>
-        </a>
-    </div>
+<header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 py-12 md:px-16 md:py-[100px]">
+  <h1 class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">
+    <span class="!block">Nikmatin Layanan</span>
+
+    <!-- animation from javascript -->
+    <span id="slider-container" class="!block relative overflow-hidden text-nowrap md:ml-6 z-10 h-[1.2em]">
+      <span id="slider" class="absolute flex transition-all duration-500 z-10">
+        <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Streaming,</span>
+        <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Education,</span>
+        <span class="bg-clip-text text-transparent bg-patungan-orange whitespace-nowrap">Music,</span>
+      </span>
+    </span>
+
+    <span class="!block w-full">Bersama, Hemat Biaya, Tanpa Berduka</span>
+  </h1>
+
+  <div class="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-3 md:gap-6 mt-8 md:mt-16 w-full md:w-auto">
+    <a href="#"
+       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
+      <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
+      <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+    </a>
+
+    <a href="#"
+       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
+      <span class="font-bold text-base md:text-lg leading-5">Lihat Cara Pesan</span>
+    </a>
+  </div>
 </header>
+
 <section id="Stats" class="w-full flex justify-center bg-patungan-black">
-    <div class="flex items-center gap-8 w-full max-w-[1280px] px-16 py-[42px]">
-        <div class="flex flex-col w-[222px] gap-[6px] text-center">
-            <p class="font-Grifter font-bold text-[42px] leading-[44px] text-white">2.209+</p>
-            <p class="font-medium text-xl leading-[25px] text-patungan-violet">Total User</p>
-        </div>
-        <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}" class="w-6 flex shrink-0" alt="icon">
-        <div class="flex flex-col w-[222px] gap-[6px] text-center">
-            <p class="font-Grifter font-bold text-[42px] leading-[44px] text-white">9/10</p>
-            <p class="font-medium text-xl leading-[25px] text-patungan-violet">Happy Client</p>
-        </div>
-        <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}" class="w-6 flex shrink-0" alt="icon">
-        <div class="flex flex-col w-[222px] gap-[6px] text-center">
-            <p class="font-Grifter font-bold text-[42px] leading-[44px] text-white">12</p>
-            <p class="font-medium text-xl leading-[25px] text-patungan-violet">Total Services</p>
-        </div>
-        <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}" class="w-6 flex shrink-0" alt="icon">
-        <div class="flex flex-col w-[222px] gap-[6px] text-center">
-            <p class="font-Grifter font-bold text-[42px] leading-[44px] text-white">4.920+</p>
-            <p class="font-medium text-xl leading-[25px] text-patungan-violet">Total Transactions</p>
-        </div>
+  <div class="w-full max-w-[1280px] px-6 py-10 md:px-16 md:py-[42px]">
+    <div class="grid grid-cols-2 gap-6 md:flex md:items-center md:justify-center md:gap-8">
+      <!-- Item 1 -->
+      <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
+        <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">2.209+</p>
+        <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total User</p>
+      </div>
+
+      <!-- Divider (desktop only) -->
+      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+           class="hidden md:flex w-6 shrink-0" alt="icon">
+
+      <!-- Item 2 -->
+      <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
+        <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">9/10</p>
+        <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Happy Client</p>
+      </div>
+
+      <!-- Divider (desktop only) -->
+      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+           class="hidden md:flex w-6 shrink-0" alt="icon">
+
+      <!-- Item 3 -->
+      <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
+        <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">12</p>
+        <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total Services</p>
+      </div>
+
+      <!-- Divider (desktop only) -->
+      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+           class="hidden md:flex w-6 shrink-0" alt="icon">
+
+      <!-- Item 4 -->
+      <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
+        <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">4.920+</p>
+        <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total Transactions</p>
+      </div>
     </div>
+  </div>
 </section>
+
 <section id="Products" class="relative w-full overflow-hidden">
-    <div class="Background-Effect absolute w-full h-full overflow-hidden">
-        <img src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="absolute top-0 -right-[337px] z-0"
-            alt="eclipse bg">
-        <img src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}"
-            class="absolute bottom-0 -left-[283px] z-0" alt="eclipse bg">
+  <!-- Background, non-interactive & disembunyikan di mobile -->
+  <div class="Background-Effect pointer-events-none absolute inset-0 overflow-hidden">
+    <img src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="hidden md:block absolute top-0 -right-[220px] lg:-right-[337px] z-0" alt="eclipse bg">
+    <img src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}" class="hidden md:block absolute bottom-0 -left-[180px] lg:-left-[283px] z-0" alt="eclipse bg">
+  </div>
+
+  <section class="Content relative z-10 flex flex-col w-full max-w-[1280px] mx-auto gap-8 px-6 md:px-10 lg:px-16 py-12 md:py-[100px]">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
+      <div class="flex flex-col gap-3 md:gap-5">
+        <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">Our Services</h2>
+        <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
+          Beragam Account bisa kamu nikmati 🥳
+        </p>
+      </div>
+
+      <a href="#"
+         class="flex items-center justify-center rounded-full h-11 md:h-[60px] w-full md:w-fit py-2 md:py-3 px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
+        <span class="font-bold text-base md:text-lg leading-5">Semua Product</span>
+        <img src="{{ asset('assets/images/icons/arrow-circle-down-black.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="">
+      </a>
     </div>
-    <section class="Content relative flex flex-col w-full max-w-[1280px] px-16 mx-auto gap-8 py-[100px]">
-        <div class="flex items-center justify-between">
-            <div class="flex flex-col gap-5">
-                <h2 class="font-bold text-xl leading-[25px] text-patungan-red">Our Services</h2>
-                <p class="font-Grifter font-bold text-4xl leading-[37px]">Beragam Account bisa kamu nikmati 🥳 </p>
-            </div>
-            <a href="#"
-                class="flex items-center rounded-full h-[60px] w-fit py-3 px-9 gap-[6px] bg-white border border-patungan-border">
-                <span class="font-bold text-lg leading-5">Semua Product</span>
-                <img src="{{ asset('assets/images/icons/arrow-circle-down-black.svg') }}" class="w-6 flex shrink-0"
-                    alt="">
-            </a>
-        </div>
-        <div class="grid grid-cols-3 gap-6">
 
-            @forelse($newProducts as $itemNewProduct)
-            <div class="product-card flex flex-col rounded-[32px] overflow-hidden bg-white">
-                <div class="w-full h-[180px] flex shrink-0 bg-[#D9D9D9]">
-                    <img src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover"
-                        alt="thumbnails">
+    <!-- Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+      @forelse($newProducts as $itemNewProduct)
+        <div class="product-card flex flex-col rounded-[24px] md:rounded-[32px] overflow-hidden bg-white">
+          <div class="w-full h-40 md:h-[180px] flex shrink-0 bg-[#D9D9D9]">
+            <img src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover" alt="thumbnails">
+          </div>
+
+          <div class="flex flex-col p-5 md:p-6 gap-5 md:gap-6">
+            <!-- Title + rating -->
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 md:w-[62px] md:h-[62px] flex shrink-0 rounded-xl overflow-hidden">
+                <img src="{{ Storage::url($itemNewProduct->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
+              </div>
+              <div>
+                <p class="font-bold text-lg md:text-xl leading-6 md:leading-[25px]">{{ $itemNewProduct->name }}</p>
+                <div class="flex items-center gap-[2px] mt-1">
+                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                  <p class="font-bold text-base md:text-lg leading-[22px]">4.9</p>
+                  <p class="font-semibold text-sm md:text-base leading-[20px] text-patungan-grey">(2120 Reviews)</p>
                 </div>
-                <div class="flex flex-col p-6 gap-6">
-                    <div class="flex items-center gap-3">
-                        <div class="w-[62px] h-[62px] flex shrink-0 rounded-xl overflow-hidden">
-                            <img src="{{ Storage::url($itemNewProduct->photo) }}"
-                                class="w-full h-full object-contain object-center" alt="icon">
-                        </div>
-                        <div>
-                            <p class="font-bold text-xl leading-[25px]">{{ $itemNewProduct->name }}</p>
-                            <div class="flex items-center gap-[2px] mt-[2px]">
-                                <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-6 flex shrink-0"
-                                    alt="icon">
-                                <p class="font-bold text-lg leading-[22px]">4.9</p>
-                                <p class="font-semibold leading-[20px] text-patungan-grey">(2120 Reviews)</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex flex-col rounded-3xl border border-patungan-border p-4 gap-4">
-                        <div class="flex items-center justify-between">
-                            <p class="font-extrabold text-2xl leading-[30px]">Rp
-                                {{ number_format($itemNewProduct->price_per_person, 0, ',', '.') }}
-                            </p>
-                            <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                                <img src="{{ asset('assets/images/icons/clock-red.svg') }}"
-                                    class="w-6 flex shrink-0" alt="icon">
-                                <p class="font-bold leading-5 text-patungan-red">{{ $itemNewProduct->duration }}
-                                    Bulan</p>
-                            </div>
-                        </div>
-                        <hr class="border-patungan-border">
-                        <div class="flex items-center gap-2">
-                            <img src="{{ asset('assets/images/icons/verify-green.svg') }}"
-                                class="w-[18px] flex shrink-0" alt="icon">
-                            <p class="font-medium text-lg leading-[22px] text-patungan-grey">Garansi Akun</p>
-                        </div>
-                    </div>
-                    <a href="{{ route('front.details', $itemNewProduct->slug) }}"
-                        class="flex items-center rounded-full h-[60px] px-9 w-full gap-[6px] bg-patungan-orange justify-center">
-                        <span class="font-bold text-lg leading-5 text-white">Pesan Sekarang</span>
-                    </a>
-                </div>
-            </div>
-            @empty
-        </div>
-        <div class="product-card col-span-3 flex flex-col items-center justify-center py-16 px-8 rounded-[32px] border border-gray-200 overflow-hidden gap-6">
-            <!-- Animated Icon with more attractive design -->
-            <div class="w-24 h-24 mb-6 relative flex items-center justify-center">
-                <div class="absolute inset-0 rounded-full animate-pulse"></div>
-                <div class="absolute inset-2 rounded-full flex items-center justify-center shadow-sm">
-                    <svg class="w-10 h-10 text-patungan-grey opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                </div>
+              </div>
             </div>
 
-            <div class="text-center">
-                <h3 class="font-bold text-xl leading-[25px] text-patungan-grey opacity-80 mb-3">
-                    Belum Ada Produk Tersedia
-                </h3>
-                <p class="text-patungan-grey opacity-50 leading-relaxed max-w-sm mx-auto">
-                    Produk sedang dalam tahap persiapan. Silakan cek kembali nanti atau jelajahi kategori lainnya.
+            <!-- Price box -->
+            <div class="flex flex-col rounded-2xl md:rounded-3xl border border-patungan-border p-4 gap-4">
+              <div class="flex items-center justify-between">
+                <p class="font-extrabold text-xl md:text-2xl leading-6 md:leading-[30px]">
+                  Rp {{ number_format($itemNewProduct->price_per_person, 0, ',', '.') }}
                 </p>
+                <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
+                  <img src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                  <p class="font-bold text-sm md:text-base leading-5 text-patungan-red">
+                    {{ $itemNewProduct->duration }} Bulan
+                  </p>
+                </div>
+              </div>
+
+              <hr class="border-patungan-border">
+
+              <div class="flex items-center gap-2">
+                <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+                <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Garansi Akun</p>
+              </div>
             </div>
+
+            <!-- CTA -->
+            <a href="{{ route('front.details', $itemNewProduct->slug) }}"
+               class="flex items-center rounded-full h-11 md:h-[60px] px-6 md:px-9 w-full gap-[6px] bg-patungan-orange justify-center">
+              <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
+            </a>
+          </div>
         </div>
-        <div class="hidden">
-            @endforelse
+      @empty
+        <!-- Empty state: span full grid -->
+        <div class="product-card col-span-1 sm:col-span-2 lg:col-span-3 flex flex-col items-center justify-center py-12 md:py-16 px-6 md:px-8 rounded-[24px] md:rounded-[32px] border border-gray-200 overflow-hidden gap-5 md:gap-6 bg-white">
+          <div class="w-20 h-20 md:w-24 md:h-24 mb-4 md:mb-6 relative flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full animate-pulse"></div>
+            <div class="absolute inset-2 rounded-full flex items-center justify-center shadow-sm">
+              <svg class="w-8 h-8 md:w-10 md:h-10 text-patungan-grey opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <h3 class="font-bold text-lg md:text-xl leading-[25px] text-patungan-grey opacity-80 mb-2 md:mb-3">
+              Belum Ada Produk Tersedia
+            </h3>
+            <p class="text-sm md:text-base text-patungan-grey opacity-60 leading-relaxed max-w-sm mx-auto">
+              Produk sedang dalam tahap persiapan. Silakan cek kembali nanti atau jelajahi kategori lainnya.
+            </p>
+          </div>
         </div>
-        <button
-            class="flex items-center rounded-full border border-patungan-orange/10 bg-patungan-orange/10 h-[60px] px-9 gap-2 justify-center">
-            <span class="font-bold leading-5 text-patungan-green">Lihat Semua</span>
-            <img src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-6 flex shrink-0"
-                alt="icon">
-        </button>
-    </section>
+      @endforelse
+    </div>
+
+    <!-- Lihat Semua -->
+    <button class="mt-2 flex items-center rounded-full border border-patungan-orange/10 bg-patungan-orange/10 h-11 md:h-[60px] px-6 md:px-9 gap-2 justify-center w-full md:w-auto">
+      <span class="font-bold text-patungan-green">Lihat Semua</span>
+      <img src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+    </button>
+  </section>
 </section>
+
 <section id="How-It-Works" class="flex py-[100px] w-full max-w-[1280px] mx-auto px-16 gap-6 justify-between">
     <div class="relative flex w-full h-[inherit]">
         <div class="sticky top-10 flex flex-col w-full max-w-[510px] gap-[54px] h-fit">

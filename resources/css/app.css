@@ -37,8 +37,8 @@
     --color-patungan-violet: #7a7291;
 
     /* Di proyekmu, “orange” sering dipakai sebagai hijau brand */
-    --color-patungan-orange: #4ebd77;
-    --color-patungan-green: #4ebd77;
+    --color-patungan-orange: #298c47;
+    --color-patungan-green: #298c47;
 
     --color-patungan-red: #ff0c81;
     --color-patungan-yellow: #fed049;
@@ -189,7 +189,7 @@
         background-color: rgb(78 189 119 / 0.1);
     }
     .menu-item:hover svg {
-        color: rgb(78 189 119);
+        color: rgb(41 140 71);
     }
     .menu-logout:hover {
         background-color: rgb(255 12 129 / 0.1);
