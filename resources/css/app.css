@@ -1,3 +1,242 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* plugin opsional yang kamu pakai */
+@plugin "@tailwindcss/forms";
+
+/* beritahu Tailwind di mana harus scan kelas */
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.{js,ts,vue,jsx,tsx}";
+
+/* ===========================
+   THEME TOKENS & FONTS
+   =========================== */
+
+@font-face {
+    font-family: "Grifter";
+    src: url("../fonts/Grifter/grifterbold.otf") format("opentype");
+    font-weight: 700; /* karena ini file “Bold” */
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    /* Font family stack */
+    --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+    /* pakai nama family "Grifter" yang kamu definisikan di @font-face */
+    --font-Grifter: "Grifter", var(--font-sans);
+
+    /* Brand colors (gunakan di class: bg-*, text-*, border-*, ring-* ) */
+    --color-patungan-black: #170c36;
+    --color-patungan-bg-grey: #f6f7f9;
+    --color-patungan-grey: #757c98;
+    --color-patungan-violet: #7a7291;
+
+    /* Di proyekmu, “orange” sering dipakai sebagai hijau brand */
+    --color-patungan-orange: #4ebd77;
+    --color-patungan-green: #4ebd77;
+
+    --color-patungan-red: #ff0c81;
+    --color-patungan-yellow: #fed049;
+    --color-patungan-border: #dcdfe6;
+}
+
+/* ===========================
+   KEYFRAMES (untuk animate-[…])
+   =========================== */
+
+@keyframes slideToR {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(0%);
+    }
+}
+@keyframes slide {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* Contoh pakai di HTML:
+   <span class="animate-[slide_50s_linear_infinite]">…</span>
+   <span class="animate-[slideToR_50s_linear_infinite]">…</span>
+*/
+
+/* ===========================
+   CUSTOM UTILITIES / COMPONENTS
+   Hanya yang tidak bisa diganti utilitas Tailwind biasa
+   =========================== */
+
+@layer utilities {
+    /* Navbar sticky dengan blur */
+    .navbar-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: saturate(180%) blur(6px);
+    }
+
+    .font-Grifter {
+        font-weight: 700;
+    }
+
+    /* Kartu navigasi / container putih dengan border & shadow halus */
+    .nav-card {
+        border-radius: 18px;
+        border: 1px solid var(--color-patungan-border);
+        background: #fff;
+        box-shadow: 0px 23px 35px 0px #0c0f2405;
+    }
+
+    /* Avatar bundar dengan border tipis */
+    .nav-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid var(--color-patungan-border);
+    }
+    .nav-avatar-hover:hover {
+        border-color: var(--color-patungan-orange);
+        transform: scale(1.05);
+        transition: all 0.2s ease;
+    }
+
+    /* Dropdown visibility via data attribute (tanpa ubah HTML) */
+    .nav-dropdown {
+        display: none;
+    }
+    .nav-dropdown[data-open="true"] {
+        display: block;
+    }
+
+    /* Profile menu transitions (pakai id yang ada di layout-mu) */
+    #profile-menu {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.95) translateY(-10px);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #profile-menu[data-open="true"] {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1) translateY(0);
+    }
+
+    /* Mobile menu overlay + scroll styling */
+    #mobile-menu {
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 50;
+    }
+    #mobile-menu[data-open="true"] {
+        opacity: 1;
+        visibility: visible;
+    }
+    #mobile-menu[data-open="true"] > div > div {
+        transform: translateY(0);
+    }
+    #mobile-menu .space-y-1 {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    #mobile-menu .space-y-1::-webkit-scrollbar {
+        width: 4px;
+    }
+    #mobile-menu .space-y-1::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 2px;
+    }
+    #mobile-menu .space-y-1::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 2px;
+    }
+    #mobile-menu .space-y-1::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    /* Helper desktop/mobile tanpa menyentuh kelas Tailwind bawaan */
+    .nav-desktop {
+        display: flex;
+    }
+    .nav-mobile {
+        display: none;
+    }
+    @media (max-width: 1024px) {
+        .nav-desktop {
+            display: none;
+        }
+        .nav-mobile {
+            display: block;
+        }
+    }
+
+    /* Menu hover states sesuai brand */
+    .menu-item:hover {
+        background-color: rgb(78 189 119 / 0.1);
+    }
+    .menu-item:hover svg {
+        color: rgb(78 189 119);
+    }
+    .menu-logout:hover {
+        background-color: rgb(255 12 129 / 0.1);
+        color: rgb(255 12 129);
+    }
+    .menu-logout:hover svg {
+        color: rgb(255 12 129);
+    }
+
+    /* Slider helpers untuk hero */
+    .slider-container {
+        width: 100%;
+        overflow: hidden;
+    }
+    .slider {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+    }
+    .slide {
+        flex-shrink: 0;
+        padding: 0 1rem;
+    }
+
+    /* Focus ring aksesibilitas di tombol */
+    button:focus-visible {
+        outline: 2px solid var(--color-patungan-orange);
+        outline-offset: 2px;
+    }
+
+    /* Utility kecil non-Tailwind */
+    .text-nowrap {
+        white-space: nowrap;
+    }
+}
+
+/* Utility khusus untuk border warna oranye transparan 10%
+   (dipertahankan sesuai output lama yang pakai #E25520) */
+@layer utilities {
+    .border-patungan-orange\/10 {
+        border-color: rgb(226 85 32 / 0.1);
+    }
+}
+
+/* ===========================
+   CATATAN PENGGUNAAN
+   - Gunakan token: bg-patungan-*, text-patungan-*, border-patungan-*, ring-patungan-*
+   - Font brand: class "font-Grifter"
+   - Nilai unik lain gunakan arbitrary value Tailwind di HTML:
+     contoh: px-[12px], border-[1.3px], bg-[linear-gradient(...)]
+   =========================== */
