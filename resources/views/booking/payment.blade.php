@@ -57,11 +57,11 @@
                 <div class="flex flex-col gap-5">
                     <h2 class="font-bold text-xl leading-[25px]">Select Bank Account</h2>
                     <div class="flex items-center rounded-full bg-patungan-bg-grey">
-                        <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-orange has-[:checked]:border-patungan-orange/10" data-target-tab="#Popular-Payment-Tab">
+                        <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-green has-[:checked]:border-patungan-orange/10" data-target-tab="#Popular-Payment-Tab">
                             <span class="font-bold text-lg leading-[22px]">Popular Payment</span>
                             <input type="radio" name="tab" class="hidden" checked>
                         </label>
-                        <label type="button" class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-orange has-[:checked]:border-patungan-orange/10" data-target-tab="#Other-Tab">
+                        <label type="button" class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-green has-[:checked]:border-patungan-orange/10" data-target-tab="#Other-Tab">
                             <span class="font-bold text-lg leading-[22px]">Other Payment</span>
                             <input type="radio" name="tab" class="hidden">
                         </label>
@@ -83,7 +83,7 @@
                                         </div>
                                         <button type="button" class="copy-btn flex items-center gap-[6px]" onclick="copyTransferTo(this)">
                                             <img src="{{asset('assets/images/icons/copy-orange.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                                            <span class="font-semibold text-lg leading-[22px] text-patungan-orange">Copy</span>
+                                            <span class="font-semibold text-lg leading-[22px] text-patungan-green">Copy</span>
                                         </button>
                                     </div>
                                 </div>
@@ -103,7 +103,7 @@
                                         </div>
                                         <button type="button" class="copy-btn flex items-center gap-[6px]" onclick="copyTransferTo(this)">
                                             <img src="{{asset('assets/images/icons/copy-orange.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                                            <span class="font-semibold text-lg leading-[22px] text-patungan-orange">Copy</span>
+                                            <span class="font-semibold text-lg leading-[22px] text-patungan-green">Copy</span>
                                         </button>
                                     </div>
                                 </div>
@@ -123,7 +123,7 @@
                                         </div>
                                         <button type="button" class="copy-btn flex items-center gap-[6px]" onclick="copyTransferTo(this)">
                                             <img src="{{asset('assets/images/icons/copy-orange.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                                            <span class="font-semibold text-lg leading-[22px] text-patungan-orange">Copy</span>
+                                            <span class="font-semibold text-lg leading-[22px] text-patungan-green">Copy</span>
                                         </button>
                                     </div>
                                 </div>

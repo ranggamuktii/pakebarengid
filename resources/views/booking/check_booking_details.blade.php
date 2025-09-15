@@ -193,7 +193,7 @@
                                         </div>
                                         <button type="button" class="copy-btn flex items-center gap-[6px]" onclick="copyTransferTo(this)">
                                             <img src="{{asset('assets/images/icons/copy-orange.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                                            <span class="font-semibold text-lg leading-[22px] text-patungan-orange">Copy</span>
+                                            <span class="font-semibold text-lg leading-[22px] text-patungan-green">Copy</span>
                                         </button>
                                     </div>
                                 </div>
@@ -244,7 +244,7 @@
 
                                 {{-- tombol view -> tampilkan preview di bawah --}}
                                 <a href="#"
-                                    class="font-semibold text-lg leading-[22px] text-patungan-orange text-nowrap"
+                                    class="font-semibold text-lg leading-[22px] text-patungan-green text-nowrap"
                                     onclick="toggleInlineImage('{{ $previewId }}', '{{ $proofUrl }}', this); return false;"
                                     aria-expanded="false"
                                     data-open-text="Hide Image"

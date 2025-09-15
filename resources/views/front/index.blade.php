@@ -154,7 +154,7 @@
         </div>
         <button
             class="flex items-center rounded-full border border-patungan-orange/10 bg-patungan-orange/10 h-[60px] px-9 gap-2 justify-center">
-            <span class="font-bold leading-5 text-patungan-orange">Lihat Semua</span>
+            <span class="font-bold leading-5 text-patungan-green">Lihat Semua</span>
             <img src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-6 flex shrink-0"
                 alt="icon">
         </button>
@@ -215,7 +215,7 @@
             <div class="flex flex-col gap-6 p-6">
                 <div class="flex items-center gap-4">
                     <span
-                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-orange">
+                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-green">
                         1
                     </span>
                     <p class="font-Grifter font-bold text-2xl leading-[25px]">Select Product</p>
@@ -233,7 +233,7 @@
             <div class="flex flex-col gap-6 p-6">
                 <div class="flex items-center gap-4">
                     <span
-                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-orange">
+                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-green">
                         2
                     </span>
                     <p class="font-Grifter font-bold text-2xl leading-[25px]">Payment Procces</p>
@@ -250,7 +250,7 @@
             <div class="flex flex-col gap-6 p-6">
                 <div class="flex items-center gap-4">
                     <span
-                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-orange">
+                        class="flex w-11 shrink-0 rounded-[100px] h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-[32px] leading-[40px] text-patungan-green">
                         3
                     </span>
                     <p class="font-Grifter font-bold text-2xl leading-[25px]">Join Group</p>

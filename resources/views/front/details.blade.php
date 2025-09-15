@@ -71,11 +71,11 @@
             </div>
             <div class="flex flex-col rounded-[32px] p-8 gap-6 bg-white">
                 <div class="flex items-center rounded-full bg-patungan-bg-grey">
-                    <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-orange has-[:checked]:border-patungan-orange/10" data-target-tab="#How-It-Works-Tab">
+                    <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300 has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-green has-[:checked]:border-patungan-orange/10" data-target-tab="#How-It-Works-Tab">
                         <span class="font-bold text-lg leading-[22px]">How it Works</span>
                         <input type="radio" name="tab" class="hidden" checked>
                     </label>
-                    <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300  has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-orange has-[:checked]:border-patungan-orange/10" data-target-tab="#Reviews-Tab">
+                    <label class="tab-link flex justify-center items-center w-full rounded-full border border-transparent py-4 px-8 text-patungan-grey transition-all duration-300  has-[:checked]:bg-patungan-orange/10 has-[:checked]:text-patungan-green has-[:checked]:border-patungan-orange/10" data-target-tab="#Reviews-Tab">
                         <span class="font-bold text-lg leading-[22px]">Reviews</span>
                         <input type="radio" name="tab" class="hidden">
                     </label>
