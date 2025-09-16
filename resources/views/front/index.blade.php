@@ -2,7 +2,17 @@
 
 @section('content')
 <x-navbar />
-<header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 py-12 md:px-16 md:py-[100px]">
+<header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 py-12 md:px-16 md:pb-[50px] md:pt-[25px] relative ">
+
+  <!-- Pastikan parent dibungkus elemen ber-class "relative" agar posisi absolute bekerja -->
+<img src="{{ Vite::asset('resources/images/logo/canva.webp') }}"       alt="canva"      class="w-[20px] absolute left-6 top-[94px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
+<img src="{{ Vite::asset('resources/images/logo/claude.webp') }}"      alt="claude"     class="w-[20px] absolute left-10 top-[197px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
+<img src="{{ Vite::asset('resources/images/logo/netflix.webp') }}"     alt="netflix"    class="w-[20px] absolute left-4 top-[280px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
+<img src="{{ Vite::asset('resources/images/logo/chatgpt.webp') }}"     alt="chatgpt"    class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
+<img src="{{ Vite::asset('resources/images/logo/perplexity.webp') }}"  alt="perplexity" class="w-[20px] absolute right-[75px] top-[210px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
+<img src="{{ Vite::asset('resources/images/logo/capcut.webp') }}"      alt="capcut"     class="w-[20px] absolute right-[21px] top-[281px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
+
+  
   <h1 class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">
     <span class="!block">Nikmatin Layanan</span>
 
@@ -15,8 +25,9 @@
       </span>
     </span>
 
-    <span class="!block w-full">Bersama, Hemat Biaya, Tanpa Berduka</span>
+    <span class="!block w-full"> Hemat Biaya, Tanpa Berduka</span>
   </h1>
+  <p class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[50%] text-patungan-grey font-medium">Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner untuk menghemat pengeluaranmu!</p>
 
   <div class="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-3 md:gap-6 mt-8 md:mt-16 w-full md:w-auto">
     <a href="#"
@@ -591,7 +602,7 @@
 </section>
 
 
-<img src="{{ Vite::asset('resources/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] md:mx-auto -mb-6">
+<img src="{{ Vite::asset('resources/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
 <footer class="py-12 md:py-[52px] bg-[linear-gradient(277.6deg,#FFFFFF_0.22%,#F5F3F6_21.18%)]">
   <div class="w-full max-w-[1280px] mx-auto px-6 md:px-[52px] flex flex-col items-center gap-6 md:gap-8">
 
