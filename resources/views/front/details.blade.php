@@ -110,61 +110,37 @@
                 <div class="rounded-[18px] border border-patungan-border bg-white p-4">
                     <div class="flex items-center justify-between mb-3">
                         <p class="text-[#161616] font-medium">
-                            {{ $pkg->is_private ? 'Private' : $pkg->name }}
+                            {{ $pkg->type === 'private' ? 'Private' : ($pkg->name . ($pkg->seats ? " ({$pkg->seats}U)" : '')) }}
                             @if($pkg->is_popular)
                             <span class="ml-2 text-xs px-2 py-1 rounded-full bg-patungan-orange/10 text-patungan-orange">Popular</span>
                             @endif
                         </p>
-                        <span class="text-patungan-grey text-sm">
-                            {{ $pkg->details->count() }} varian
-                        </span>
+                        <span class="text-patungan-grey text-sm">{{ $pkg->details->where('is_active', true)->count() }} varian</span>
                     </div>
 
-                    @php
-                    $variants = $pkg->details->where('is_active', true);
-                    @endphp
-
-                    @if($variants->isNotEmpty())
                     <div class="grid md:grid-cols-2 gap-3">
-                        @foreach ($variants as $det)
-                        @php
-                        $labelDur = $det->duration_value.' '.$det->duration_unit;
-                        $labelPkg = $pkg->is_private
-                        ? (($pkg->seats && $pkg->seats>1) ? "Private {$pkg->seats}U" : 'Private')
-                        : $pkg->name;
-                        @endphp
+                        @foreach ($pkg->details->where('is_active', true) as $det)
                         <label class="flex items-center justify-between rounded-[18px] border border-patungan-border bg-white p-4 cursor-pointer">
                             <div>
-                                <p class="text-[#161616] font-medium">{{ $labelPkg }}</p>
-                                <p class="text-patungan-grey text-sm">{{ $labelDur }}</p>
+                                <p class="text-[#161616] font-medium">
+                                    {{ $pkg->type === 'private' ? 'Private' : $pkg->name }}
+                                </p>
+                                <p class="text-patungan-grey text-sm">{{ $det->duration_value }} {{ $det->duration_unit }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-[#161616] font-semibold">Rp {{ number_format($det->price,0,',','.') }}</p>
+                                <p class="text-[#161616] font-semibold">
+                                    Rp {{ number_format($det->price,0,',','.') }}
+                                    @if($pkg->type === 'patungan') <span class="text-xs text-patungan-grey">/orang</span> @endif
+                                </p>
                                 <input type="radio" name="package_detail_id" value="{{ $det->id }}" class="sr-only">
                                 <span class="inline-block w-5 h-5 rounded-full ring-[1.5px] ring-patungan-border"></span>
                             </div>
                         </label>
                         @endforeach
                     </div>
-                    @else
-                    @php
-                    $fallbackPrice = $pkg->is_private ? (int)($pkg->price_total ?? 0) : (int)($pkg->price_per_seat ?? 0);
-                    $fallbackDurV = (int)($pkg->duration_value ?? 1);
-                    $fallbackDurU = $pkg->duration_unit ?? 'month';
-                    @endphp
-                    <label class="flex items-center justify-between rounded-[18px] border border-patungan-border bg-white p-4 cursor-pointer">
-                        <div>
-                            <p class="text-[#161616] font-medium">{{ $pkg->is_private ? 'Private' : $pkg->name }}</p>
-                            <p class="text-patungan-grey text-sm">{{ $fallbackDurV }} {{ $fallbackDurU }}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[#161616] font-semibold">Rp {{ number_format($fallbackPrice,0,',','.') }}</p>
-                            <input type="hidden" name="fallback_package_id" value="{{ $pkg->id }}">
-                        </div>
-                    </label>
-                    @endif
                 </div>
                 @endforeach
+
 
                 <div class="mt-2">
                     <button type="submit" class="flex items-center rounded-full h-[60px] px-9 w-full gap-[6px] bg-patungan-orange justify-center">

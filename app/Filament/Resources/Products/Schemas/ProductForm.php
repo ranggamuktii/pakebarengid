@@ -11,7 +11,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 
-
 class ProductForm
 {
     public static function configure(Schema $schema): Schema
@@ -19,16 +18,8 @@ class ProductForm
         return $schema
             ->columns(1)
             ->components([
-                Fieldset::make('Paket Opsional')
-                    ->columns(2)
-                    ->schema([
-                        Toggle::make('enable_patungan')->label('Aktifkan Paket Patungan')->default(true)->live(),
-                        Toggle::make('enable_private')->label('Aktifkan Paket Private')->default(true),
-                    ]),
-
                 Fieldset::make('Details')
                     ->schema([
-
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255),
@@ -41,92 +32,109 @@ class ProductForm
                             ->image()
                             ->disk('public')
                             ->directory('products')
-                            ->required(),
+                            ->required()
+                            ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
 
                         FileUpload::make('photo')
                             ->image()
                             ->disk('public')
                             ->directory('products')
-                            ->required(),
-
-                        TextInput::make('price')
                             ->required()
-                            ->numeric()
-                            ->prefix('IDR')
-                            ->live() // Enables real-time updates
-                            ->numeric()->minValue(0)
-                            ->visible(fn($record) => $record?->packages()->count() === 0)
-                            ->afterStateUpdated(function (callable $get, callable $set) {
-                                $price = $get('price');
-                                $capacity = $get('capacity');
-                                if ($capacity > 0) {
-                                    $set('price_per_person', $price / $capacity);
-                                } else {
-                                    $set('price_per_person', null);
-                                }
-                            }),
-
-                        TextInput::make('capacity')
-                            ->live() // Enables real-time updates
-                            ->required()
-                            ->numeric()->minValue(2)
-                            ->prefix('People')
-                            ->visible(fn($get) => $get('enable_patungan') === true)
-                            ->helperText('Wajib > 1 untuk paket Patungan')
-                            ->afterStateUpdated(function (callable $get, callable $set) {
-                                $price = $get('price');
-                                $capacity = $get('capacity');
-                                if ($capacity > 0) {
-                                    $set('price_per_person', $price / $capacity);
-                                } else {
-                                    $set('price_per_person', null);
-                                }
-                            }),
-
-                        TextInput::make('price_per_person')
-                            ->numeric()
-                            ->readOnly()
-                            ->prefix('IDR')
-                            ->numeric()->minValue(0)
-                            ->visible(fn($get) => $get('enable_patungan') === true)
-                            ->afterStateHydrated(function (callable $get, callable $set) {
-                                $price = $get('price');
-                                $capacity = $get('capacity');
-                                if ($capacity > 0) {
-                                    $set('price_per_person', $price / $capacity);
-                                } else {
-                                    $set('price_per_person', null);
-                                }
-                            }),
-
-                        TextInput::make('duration')
-                            ->required()
-                            ->numeric()
-                            ->numeric()->minValue(1)
-                            ->visible(fn($get) => $get('enable_patungan') === true)
-                            ->prefix('Month'),
+                            ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
                     ]),
 
                 Fieldset::make('Additional')
                     ->schema([
-
                         Textarea::make('about')
                             ->required(),
 
                         Repeater::make('keypoints')
                             ->relationship('keypoints')
                             ->schema([
-                                TextInput::make('name')
-                                    ->required(),
+                                TextInput::make('name')->required(),
                             ]),
 
-                        Select::make('is_popular')
-                            ->options([
-                                true => 'Popular',
-                                false => 'Not Popular',
-                            ])
+                        Toggle::make('is_popular')
+                            ->label('Popular')
+                            ->default(false)
                             ->required(),
                     ]),
+
+                Fieldset::make('Paket Produk')
+                    ->columnSpanFull()
+                    ->schema([
+                        Repeater::make('packages')
+                            ->relationship('packages')
+                            ->label('Daftar Paket')
+                            ->minItems(1)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Nama Paket')
+                                    ->required(),
+
+
+                                Toggle::make('is_enabled')
+                                    ->label('Aktif')
+                                    ->default(true),
+
+                                Toggle::make('is_popular')
+                                    ->label('Popular')
+                                    ->default(false),
+
+
+                                Repeater::make('details')
+                                    ->relationship('details')
+                                    ->label('Detail Paket & Harga')
+                                    ->minItems(1)
+                                    ->columns(3)
+                                    ->schema([
+                                        TextInput::make('duration_value')
+                                            ->label('Durasi')
+                                            ->numeric()->minValue(1)
+                                            ->required(),
+
+                                        Select::make('duration_unit')
+                                            ->label('Satuan')
+                                            ->required()
+                                            ->options([
+                                                'hour' => 'Hour',
+                                                'day' => 'Day',
+                                                'week' => 'Week',
+                                                'month' => 'Month',
+                                                'cycle' => 'Cycle',
+                                                'lifetime' => 'Lifetime',
+                                            ]),
+
+                                        TextInput::make('price')
+                                            ->label(fn($get) => $get('../../type') === 'patungan'
+                                                ? 'Harga per Orang' : 'Harga (Total)')
+                                            ->numeric()->minValue(0)
+                                            ->required(),
+
+                                        Toggle::make('is_active')
+                                            ->label('Aktif')
+                                            ->default(true)
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+                            ])
+                            ->rules([
+                                fn() => function (string $attribute, $value, \Closure $fail) {
+                                    foreach ((array) $value as $row) {
+                                        if (($row['type'] ?? null) === 'patungan') {
+                                            $seats = (int) ($row['seats'] ?? 0);
+                                            if ($seats < 2) {
+                                                $fail('Kapasitas paket patungan minimal 2.');
+                                            }
+                                        }
+                                    }
+                                },
+                            ]),
+                    ]),
+
 
             ]);
     }

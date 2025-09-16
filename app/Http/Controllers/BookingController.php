@@ -26,9 +26,9 @@ class BookingController extends Controller
 
     public function booking(Product $product, Request $request)
     {
-        // $tax = 0.11;
-        // $totalTaxAmount = $tax * $product->price_per_person;
-        // $grandTotalAmount = $product->price_per_person + $totalTaxAmount;
+        $tax = 0.11;
+        $totalTaxAmount = $tax * $product->price_per_person;
+        $grandTotalAmount = $product->price_per_person + $totalTaxAmount;
         $grandTotalAmount = $product->price_per_person;
 
         $package = null;

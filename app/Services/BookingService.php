@@ -181,6 +181,7 @@ class BookingService
     public function placeToGroup(int $subscriptionId, ProductPackage $package): void
     {
         $sub = ProductSubscription::findOrFail($subscriptionId);
+        $cap = max((int)($package->seats ?? 1), 1);
 
         if ($package->is_private) {
             $group = SubscriptionGroup::create([
@@ -190,10 +191,6 @@ class BookingService
                 'status'             => 'active',
             ]);
         } else {
-            // kapasitas patungan ambil dari product.capacity
-            $product = Product::find($sub->product_id);
-            $cap     = max((int)($product->capacity ?? 2), 2);
-
             $group = SubscriptionGroup::where('product_id', $sub->product_id)
                 ->where('product_package_id', $package->id)
                 ->whereColumn('current_capacity', '<', 'max_capacity')
