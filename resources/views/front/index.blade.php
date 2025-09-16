@@ -5,14 +5,14 @@
 <header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
   <!-- Pastikan parent dibungkus elemen ber-class "relative" agar posisi absolute bekerja -->
-<img src="{{ Vite::asset('resources/images/logo/canva.webp') }}"       alt="canva"      class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
-<img src="{{ Vite::asset('resources/images/logo/claude.webp') }}"      alt="claude"     class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
-<img src="{{ Vite::asset('resources/images/logo/netflix.webp') }}"     alt="netflix"    class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
-<img src="{{ Vite::asset('resources/images/logo/chatgpt.webp') }}"     alt="chatgpt"    class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
-<img src="{{ Vite::asset('resources/images/logo/perplexity.webp') }}"  alt="perplexity" class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
-<img src="{{ Vite::asset('resources/images/logo/capcut.webp') }}"      alt="capcut"     class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
+  <img src="{{asset('assets/images/icons/canva.webp') }}" alt="canva" class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
+  <img src="{{asset('assets/images/icons/claude.webp') }}" alt="claude" class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
+  <img src="{{asset('assets/images/icons/netflix.webp') }}" alt="netflix" class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
+  <img src="{{asset('assets/images/icons/chatgpt.webp') }}" alt="chatgpt" class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
+  <img src="{{asset('assets/images/icons/perplexity.webp') }}" alt="perplexity" class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
+  <img src="{{asset('assets/images/icons/capcut.webp') }}" alt="capcut" class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
 
-  
+
   <h1 class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">
     <span class="!block">Nikmatin Layanan</span>
 
@@ -43,7 +43,7 @@
   </div>
 </header>
 
-<img src="{{ Vite::asset('resources/images/photos/orang-pakebareng.svg') }}" alt="tes" class="md:w-[80%] md:mx-auto">
+<img src="{{asset('assets/images/photos/orang-pakebareng.svg') }}" alt="tes" class="md:w-[80%] md:mx-auto">
 
 
 <section id="Stats" class="w-full flex justify-center bg-patungan-black">
@@ -358,12 +358,11 @@
 
   <!-- Slider wrapper (FULL-BLEED) -->
   <div id="Card-Slider"
-<<<<<<< HEAD
-       class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
-=======
+    <<<<<<< HEAD
     class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
->>>>>>> 0a010d174c8a32b0232ee8fbd924fa57a989d18e
-              w-full ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
+=======
+    class=" relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden>>>>>>> 0a010d174c8a32b0232ee8fbd924fa57a989d18e
+    w-full ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
 
     {{-- TOP SLIDER (kiri → kanan mulus / geser ke kiri) --}}
     <div id="Top-Slider" class="overflow-hidden">
@@ -606,13 +605,13 @@
 </section>
 
 
-<img src="{{ Vite::asset('resources/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
+<img src="{{asset('assets/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
 <footer class="py-12 md:py-[52px] bg-[linear-gradient(277.6deg,#FFFFFF_0.22%,#F5F3F6_21.18%)]">
   <div class="w-full max-w-[1280px] mx-auto px-6 md:px-[52px] flex flex-col items-center gap-6 md:gap-8">
 
     <!-- Logo -->
     <a href="#" class="inline-flex">
-      <img src="{{ Vite::asset('resources/images/logo/logo.svg') }}"  class="h-9 md:h-10" alt="Pakebareng.id logo">
+      <img src="{{asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10" alt="Pakebareng.id logo">
     </a>
 
     <!-- Nav (center, horizontal, wrap on mobile) -->

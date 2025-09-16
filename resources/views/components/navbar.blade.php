@@ -20,7 +20,7 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
         <div class="flex items-center w-full max-w-[1280px] md:h-[100px] mx-auto rounded-lg md:rounded-full py-2 px-4 md:p-5 justify-between bg-white shadow-[0px_23px_35px_0px_#0C0F2405] md:pl-9">
             <!-- Logo -->
             <a href="{{ route('front.index') }}">
-                <img src="{{asset('assets/images/logo/logo.svg') }}" class="md:h-10 flex shrink-0 h-[18px]" alt="logo">
+                <img src="{{asset('assets/images/logos/logo.svg') }}" class="md:h-10 flex shrink-0 h-[18px]" alt="logo">
             </a>
 
             <!-- Center menu -->
