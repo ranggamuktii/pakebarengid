@@ -18,9 +18,26 @@ return Application::configure(basePath: dirname(__DIR__))
     })->create();
 
 if (env('APP_IS_SERVERLESS')) {
-    $app->useStoragePath('/tmp/storage');
-    $app->useBootstrapPath('/tmp/bootstrap/cache');
+    $bootstrapCachePath = '/tmp/bootstrap/cache';
+    if (!is_dir($bootstrapCachePath)) {
+        mkdir($bootstrapCachePath, 0755, true);
+    }
+    $app->useBootstrapPath($bootstrapCachePath);
+
+    $storagePath = '/tmp/storage';
+    if (!is_dir($storagePath)) {
+        mkdir($storagePath, 0755, true);
+    }
+
+    $storageSubDirs = ['app', 'framework/cache', 'framework/sessions', 'framework/views', 'logs'];
+    foreach ($storageSubDirs as $dir) {
+        $path = $storagePath . '/' . $dir;
+        if (!is_dir($path)) {
+            mkdir($path, 0755, true);
+        }
+    }
+
+    $app->useStoragePath($storagePath);
 }
-// AKHIR DARI KODE TAMBAHAN
 
 return $app;
