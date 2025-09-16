@@ -28,19 +28,19 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
             <!-- Center menu -->
             <ul class="flex items-center gap-8">
                 <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Layanan</a>
+                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey hover:text-patungan-green">Layanan</a>
                 </li>
                 <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
                 <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Cara Pesan</a>
+                    <a href="#How-It-Works" class="font-semibold text-lg leading-[22.68px] text-patungan-grey hover:text-patungan-green">Cara Pesan</a>
                 </li>
                 <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
                 <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Testimoni</a>
+                    <a href="#Happy-Customer" class="font-semibold text-lg leading-[22.68px] text-patungan-grey hover:text-patungan-green">Testimoni</a>
                 </li>
                 <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
                 <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">FAQ</a>
+                    <a href="#FAQ" class="font-semibold text-lg leading-[22.68px] text-patungan-grey hover:text-patungan-green">FAQ</a>
                 </li>
             </ul>
 
@@ -152,9 +152,9 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                     <!-- Navigation Links -->
                     <div class="space-y-1 mb-6">
                         <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Layanan</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
+                        <a href="#How-It-Works" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
+                        <a href="#Happy-Customer" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
+                        <a href="#FAQ" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
                     </div>
 
                     <div class="border-t border-patungan-border/30 my-4"></div>
@@ -163,7 +163,7 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                     <!-- Auth Links for Guest -->
                     <div class="space-y-3">
                         @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="block py-3 px-3 font-semibold text-lg text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Login</a>
+                        <a href="{{ route('login') }}" class="block py-3 px-3 font-semibold text-lg text-[#161616] hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Login</a>
                         @endif
                         @if (Route::has('register'))
                         <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[56px] px-9 font-bold text-[#161616] hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
@@ -176,9 +176,9 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                     @auth
                     <!-- Auth Links for Authenticated User -->
                     <div class="space-y-1">
-                        <a href="{{ route('dashboard') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Dashboard</a>
-                        <a href="{{ route('front.check_booking') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Pesanan Saya</a>
-                        <a href="{{ route('profile.edit') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Profil</a>
+                        <a href="{{ route('dashboard') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Dashboard</a>
+                        <a href="{{ route('front.check_booking') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Pesanan Saya</a>
+                        <a href="{{ route('profile.edit') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Profil</a>
                         <div class="border-t border-patungan-border/30 my-2"></div>
                         <form method="POST" action="{{ route('logout') }}" class="block">
                             @csrf

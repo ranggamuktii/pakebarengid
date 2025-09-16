@@ -348,7 +348,7 @@
   <!-- Slider wrapper (FULL-BLEED) -->
   <div id="Card-Slider"
        class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
-              w-screen ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
+              w-full ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
 
     {{-- TOP SLIDER (kiri → kanan mulus / geser ke kiri) --}}
     <div id="Top-Slider" class="overflow-hidden">
