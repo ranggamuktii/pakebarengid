@@ -53,7 +53,6 @@ class BookingService
             ];
         }
 
-        // Fallback: paket lama tanpa detail
         $pkg = ProductPackage::where('product_id', $product->id)
             ->where('is_enabled', true)
             ->findOrFail((int)($validatedData['fallback_package_id'] ?? 0));
