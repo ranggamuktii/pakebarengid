@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Vite;
 use App\Models\ProductSubscription;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\ProductSubscriptionObserver;
@@ -22,5 +23,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ProductSubscription::observe(ProductSubscriptionObserver::class);
+
+        if ($this->app->environment('production')) {
+            Vite::useBuildDirectory('build');
+        }
     }
 }
