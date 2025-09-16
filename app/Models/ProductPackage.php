@@ -17,11 +17,18 @@ class ProductPackage extends Model
         'price_total',
         'seats',
         'duration_value',
-        'duration_unit'
+        'duration_unit',
+        'is_popular',
+        'is_private'
     ];
 
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function details()
+    {
+        return $this->hasMany(\App\Models\ProductPackageDetail::class);
     }
 }

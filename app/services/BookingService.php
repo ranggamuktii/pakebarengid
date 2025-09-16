@@ -6,6 +6,7 @@ use App\Models\GroupParticipant;
 use App\Models\Product;
 use App\Models\ProductSubscription;
 use App\Models\ProductPackage;
+use App\Models\ProductPackageDetail;
 use App\Models\SubscriptionGroup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -28,28 +29,49 @@ class BookingService
         $totalPpn = $ppn * $price;
         $totalAmount = $price + $totalPpn;
 
-        $packageId = (int) ($validatedData['package_id'] ?? 0);
-        $package   = ProductPackage::where('product_id', $product->id)
-            ->where('is_enabled', true)
-            ->findOrFail($packageId);
+        if (!empty($validatedData['package_detail_id'])) {
+            $detail = ProductPackageDetail::with('package')
+                ->where('is_active', true)
+                ->findOrFail((int)$validatedData['package_detail_id']);
 
-        $price = $package->type === 'patungan'
-            ? (int) ($package->price_per_seat ?? 0)
-            : (int) ($package->price_total ?? 0);
+            $pkg    = $detail->package;
+            $price  = (int)$detail->price; // TANPA PPN
+            $durVal = (int)$detail->duration_value;
+
+            return [
+                'product_id'                 => $product->id,
+                'product_package_id'         => $pkg->id,
+                'product_package_detail_id'  => $detail->id,
+                'name'                       => $validatedData['name'],
+                'email'                      => $validatedData['email'],
+                'phone'                      => $validatedData['phone'],
+                'duration'                   => $durVal,
+                'price_per_person'           => $price,
+                'sub_total'                  => $price,
+                'total_ppn'                  => 0,
+                'total_amount'               => $price,
+            ];
+        }
+
+        // Fallback: paket lama tanpa detail
+        $pkg = ProductPackage::where('product_id', $product->id)
+            ->where('is_enabled', true)
+            ->findOrFail((int)($validatedData['fallback_package_id'] ?? 0));
+
+        $price = $pkg->is_private ? (int)($pkg->price_total ?? 0) : (int)($pkg->price_per_seat ?? 0);
 
         return [
-            'product_id'         => $product->id,
-            'product_package_id' => $package->id,
-            'name'               => $validatedData['name'],
-            'email'              => $validatedData['email'],
-            'phone'              => $validatedData['phone'],
-
-            // snapshot dari paket
-            'duration'           => (int) $package->duration_value,
-            'price_per_person'   => $price,        // untuk kompatibilitas field lama
-            'sub_total'          => $price,
-            'total_ppn'          => $totalPpn,            // TANPA PPN
-            'total_amount'       => $totalAmount,
+            'product_id'                 => $product->id,
+            'product_package_id'         => $pkg->id,
+            'product_package_detail_id'  => null,
+            'name'                       => $validatedData['name'],
+            'email'                      => $validatedData['email'],
+            'phone'                      => $validatedData['phone'],
+            'duration'                   => (int)($pkg->duration_value ?? 1),
+            'price_per_person'           => $price,
+            'sub_total'                  => $price,
+            'total_ppn'                  => $totalPpn,
+            'total_amount'               => $totalAmount,
         ];
     }
 
@@ -68,12 +90,10 @@ class BookingService
         }
 
         $product = Product::find($booking['product_id']);
-        $package = null;
-        if (!empty($booking['product_package_id'])) {
-            $package = ProductPackage::find($booking['product_package_id']);
-        }
+        $package = !empty($booking['product_package_id']) ? ProductPackage::find($booking['product_package_id']) : null;
+        $detail  = !empty($booking['product_package_detail_id']) ? ProductPackageDetail::find($booking['product_package_detail_id']) : null;
 
-        return compact('booking', 'product', 'package');
+        return compact('booking', 'product', 'package', 'detail');
     }
 
     public function paymentStore(array $validated): ?int
@@ -99,6 +119,7 @@ class BookingService
 
                 'product_id'          => $bookingData['product_id'],
                 'product_package_id'  => $bookingData['product_package_id'] ?? null,
+                'product_package_detail_id'  => $bookingData['product_package_detail_id'] ?? null,
 
                 'duration'            => $bookingData['duration'],
                 'price'               => $bookingData['price_per_person'],
@@ -162,8 +183,7 @@ class BookingService
     {
         $sub = ProductSubscription::findOrFail($subscriptionId);
 
-        if ($package->type === 'private') {
-            // Selalu buat grup baru khusus user
+        if ($package->is_private) {
             $group = SubscriptionGroup::create([
                 'product_id'         => $sub->product_id,
                 'product_package_id' => $package->id,
@@ -171,11 +191,13 @@ class BookingService
                 'status'             => 'active',
             ]);
         } else {
-            // Cari grup patungan yang belum penuh (paket sama)
+            // kapasitas patungan ambil dari product.capacity
+            $product = Product::find($sub->product_id);
+            $cap     = max((int)($product->capacity ?? 2), 2);
+
             $group = SubscriptionGroup::where('product_id', $sub->product_id)
                 ->where('product_package_id', $package->id)
                 ->whereColumn('current_capacity', '<', 'max_capacity')
-                ->orderBy('id')
                 ->lockForUpdate()
                 ->first();
 
@@ -183,7 +205,7 @@ class BookingService
                 $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
                     'product_package_id' => $package->id,
-                    'max_capacity'       => $package->seats ?? 1,
+                    'max_capacity'       => $cap,
                     'status'             => 'active',
                 ]);
             }
@@ -195,7 +217,6 @@ class BookingService
             'email'                   => $sub->email,
         ]);
 
-        // Jika ada kolom counter
         $group->increment('current_capacity');
     }
 

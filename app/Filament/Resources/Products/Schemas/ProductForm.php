@@ -19,8 +19,16 @@ class ProductForm
         return $schema
             ->columns(1)
             ->components([
+                Fieldset::make('Paket Opsional')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('enable_patungan')->label('Aktifkan Paket Patungan')->default(true)->live(),
+                        Toggle::make('enable_private')->label('Aktifkan Paket Private')->default(true),
+                    ]),
+
                 Fieldset::make('Details')
                     ->schema([
+
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255),
@@ -46,6 +54,8 @@ class ProductForm
                             ->numeric()
                             ->prefix('IDR')
                             ->live() // Enables real-time updates
+                            ->numeric()->minValue(0)
+                            ->visible(fn($record) => $record?->packages()->count() === 0)
                             ->afterStateUpdated(function (callable $get, callable $set) {
                                 $price = $get('price');
                                 $capacity = $get('capacity');
@@ -57,10 +67,12 @@ class ProductForm
                             }),
 
                         TextInput::make('capacity')
-                            ->required()
-                            ->numeric()
-                            ->prefix('People')
                             ->live() // Enables real-time updates
+                            ->required()
+                            ->numeric()->minValue(2)
+                            ->prefix('People')
+                            ->visible(fn($get) => $get('enable_patungan') === true)
+                            ->helperText('Wajib > 1 untuk paket Patungan')
                             ->afterStateUpdated(function (callable $get, callable $set) {
                                 $price = $get('price');
                                 $capacity = $get('capacity');
@@ -75,6 +87,8 @@ class ProductForm
                             ->numeric()
                             ->readOnly()
                             ->prefix('IDR')
+                            ->numeric()->minValue(0)
+                            ->visible(fn($get) => $get('enable_patungan') === true)
                             ->afterStateHydrated(function (callable $get, callable $set) {
                                 $price = $get('price');
                                 $capacity = $get('capacity');
@@ -88,6 +102,8 @@ class ProductForm
                         TextInput::make('duration')
                             ->required()
                             ->numeric()
+                            ->numeric()->minValue(1)
+                            ->visible(fn($get) => $get('enable_patungan') === true)
                             ->prefix('Month'),
                     ]),
 
@@ -111,16 +127,6 @@ class ProductForm
                             ])
                             ->required(),
                     ]),
-
-                Fieldset::make('Paket Opsional')
-                    ->columns(2)
-                    ->schema([
-                        Toggle::make('enable_patungan')
-                            ->label('Aktifkan Paket Patungan')->default(true),
-                        Toggle::make('enable_private')
-                            ->label('Aktifkan Paket Private')->default(true),
-                    ]),
-
 
             ]);
     }
