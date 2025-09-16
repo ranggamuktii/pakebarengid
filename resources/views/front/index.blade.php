@@ -591,80 +591,50 @@
 </section>
 
 
+<img src="{{ Vite::asset('resources/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] md:mx-auto -mb-6">
 <footer class="py-12 md:py-[52px] bg-[linear-gradient(277.6deg,#FFFFFF_0.22%,#F5F3F6_21.18%)]">
-  <div class="flex flex-col w-full max-w-[1280px] mx-auto gap-10 md:gap-[52px] px-6 md:px-[52px]">
+  <div class="w-full max-w-[1280px] mx-auto px-6 md:px-[52px] flex flex-col items-center gap-6 md:gap-8">
 
-    <!-- Top -->
-    <div class="flex flex-col md:flex-row gap-8 md:gap-[72px]">
-      <!-- Brand -->
-      <div class="flex flex-col gap-4 md:gap-6 w-full md:max-w-[349px] items-start">
-        <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10 flex shrink-0" alt="logo">
-        <p class="font-medium leading-[25px] text-patungan-grey">
-          Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner untuk menghemat pengeluaranmu!
-        </p>
-      </div>
+    <!-- Logo -->
+    <a href="#" class="inline-flex">
+      <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10" alt="Pakebareng.id logo">
+    </a>
 
-      <!-- Links -->
-      <div class="w-full md:w-auto grid grid-cols-2 gap-8 md:flex md:gap-[52px]">
-        <ul class="flex flex-col gap-3 md:gap-4 md:min-w-[165px]">
-          <p class="font-semibold leading-5">Popular Services</p>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Home</a>
-          </li>
-        </ul>
-        <ul class="flex flex-col gap-3 md:gap-4 md:min-w-[165px]">
-          <p class="font-semibold leading-5">Company</p>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">About Us</a>
-          </li>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Our Contact</a>
-          </li>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Term Policy</a>
-          </li>
-        </ul>
+    <!-- Nav (center, horizontal, wrap on mobile) -->
+    <ul class="flex flex-wrap items-center justify-center gap-4 md:gap-6 text-sm md:text-base font-medium">
+      <li><a href="#" class="text-patungan-grey hover:text-patungan-black transition-all duration-300">Beranda</a></li>
+      <li><a href="#" class="text-patungan-grey hover:text-patungan-black transition-all duration-300">Tentang Kami</a></li>
+      <li><a href="#" class="text-patungan-grey hover:text-patungan-black transition-all duration-300">Produk</a></li>
+      <li><a href="#" class="text-patungan-grey hover:text-patungan-black transition-all duration-300">Testimoni</a></li>
+      <li><a href="#" class="text-patungan-grey hover:text-patungan-black transition-all duration-300">FAQ</a></li>
+    </ul>
 
-        <!-- pindahkan sisa item Popular Services ke kolom yang sama (tetap ada, hanya dipindah agar grid 2 kolom rapi di mobile) -->
-        <ul class="hidden md:flex flex-col gap-4 md:min-w-[165px]">
-          <p class="font-semibold leading-5 invisible h-0 md:h-auto md:visible">Popular Services</p>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Layanan</a>
-          </li>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Cara Pesan</a>
-          </li>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">Testimoni</a>
-          </li>
-          <li class="font-medium leading-5 text-patungan-grey">
-            <a href="#" class="hover:text-patungan-black transition-all duration-300">FAQ</a>
-          </li>
-        </ul>
-      </div>
+    <!-- Social -->
+    <div class="flex items-center justify-center gap-4 md:gap-5">
+      <a href="#" aria-label="Instagram" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
+        <img src="{{ asset('assets/images/icons/instagram.svg') }}" class="w-5 md:w-6" alt="instagram icon">
+      </a>
+      <a href="#" aria-label="WhatsApp" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
+        <img src="{{ asset('assets/images/icons/whatsapp.svg') }}" class="w-5 md:w-6" alt="whatsapp icon">
+      </a>
+      <a href="#" aria-label="Tiktok" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
+        <img src="{{ asset('assets/images/icons/tiktok.svg') }}" class="w-5 md:w-6" alt="tiktok icon">
+      </a>
     </div>
 
-    <!-- Divider (mobile only for clarity) -->
-    <div class="border-t border-patungan-border/30 md:hidden"></div>
+    <!-- Description -->
+    <p class="max-w-[740px] text-center font-medium leading-[25px] text-patungan-grey">
+      Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada
+      platform tertentu. Temukan partner untuk menghemat pengeluaranmu!
+    </p>
 
-    <!-- Bottom -->
-    <div class="flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-0">
-      <p class="w-full text-center md:text-left font-medium leading-5 text-patungan-grey">
-        ©2025 Pakebareng. All Rights Reserved
-      </p>
-
-      <div class="flex items-center justify-center gap-4 mx-auto md:mx-0 shrink-0">
-        <a href="#"><img src="{{ asset('assets/images/icons/instagram.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon"></a>
-        <a href="#"><img src="{{ asset('assets/images/icons/whatsapp.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon"></a>
-        <a href="#"><img src="{{ asset('assets/images/icons/tiktok.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon"></a>
-      </div>
-
-      <div class="w-full flex justify-center md:justify-end">
-        <a href="#" class="font-medium leading-5 text-patungan-grey text-nowrap">Terms &amp; Conditions</a>
-      </div>
-    </div>
+    <!-- Copyright -->
+    <p class="text-center font-medium leading-5 text-patungan-grey">
+      ©2025 Pakebareng.id
+    </p>
   </div>
 </footer>
+
 
 @endsection
 
