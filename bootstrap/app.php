@@ -22,7 +22,7 @@ if (env('APP_IS_SERVERLESS')) {
     if (!is_dir($bootstrapCachePath)) {
         mkdir($bootstrapCachePath, 0755, true);
     }
-    $app->useBootstrapPath($bootstrapCachePath);
+    $app->useBootstrapPath('/tmp/bootstrap');
 
     $storagePath = '/tmp/storage';
     if (!is_dir($storagePath)) {
