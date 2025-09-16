@@ -1,7 +1,6 @@
 @php
 $isAuth = auth()->check();
 $user = auth()->user();
-// Inisial nama (fallback huruf email)
 $initials = '';
 if ($isAuth) {
 $name = trim($user->name ?? '');
@@ -12,7 +11,6 @@ $initials = strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ??
 $initials = strtoupper(mb_substr($user->email ?? 'U', 0, 1));
 }
 }
-// Warna avatar stabil dari hash email
 $palette = ['#007B9D','#FF7A00','#4F46E5','#059669','#EF4444','#0EA5E9'];
 $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
 @endphp
@@ -67,7 +65,7 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
                         class="w-12 h-12 rounded-full p-3 border-2 border-patungan-border bg-white flex items-center justify-center hover:border-patungan-orange transition-colors duration-200"
                         aria-haspopup="menu"
                         aria-expanded="false"
-                        style="background-color: {{ $color }};">
+                        style="background-color: {{ $color }}">
                         <span class="text-white font-bold text-sm select-none">{{ $initials }}</span>
                     </button>
                     <!-- Profile Menu -->
