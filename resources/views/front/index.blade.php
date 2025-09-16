@@ -189,8 +189,8 @@
 <section id="How-It-Works" class="flex flex-col md:flex-row py-12 md:py-[100px] w-full max-w-[1280px] mx-auto px-6 md:px-16 gap-6 md:justify-between">
   <!-- Left -->
   <div class="relative flex w-full">
-    <div class="flex flex-col w-full md:max-w-[510px] gap-6 md:gap-[54px] h-fit md:sticky md:top-10">
-      <div class="flex flex-col gap-6 md:gap-8">
+    <div class="flex flex-col w-full md:max-w-[510px] gap-6 md:gap-[54px] h-fit md:sticky md:top-20">
+      <div class="flex flex-col gap-6 md:gap-8 md:mt-20">
         <div class="flex flex-col gap-3 md:gap-5">
           <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">How it Works</h2>
           <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
