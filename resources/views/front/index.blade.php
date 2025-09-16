@@ -2,15 +2,15 @@
 
 @section('content')
 <x-navbar />
-<header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 py-12 md:px-16 md:pb-[50px] md:pt-[25px] relative ">
+<header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
   <!-- Pastikan parent dibungkus elemen ber-class "relative" agar posisi absolute bekerja -->
-<img src="{{ Vite::asset('resources/images/logo/canva.webp') }}"       alt="canva"      class="w-[20px] absolute left-6 top-[94px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
-<img src="{{ Vite::asset('resources/images/logo/claude.webp') }}"      alt="claude"     class="w-[20px] absolute left-10 top-[197px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
-<img src="{{ Vite::asset('resources/images/logo/netflix.webp') }}"     alt="netflix"    class="w-[20px] absolute left-4 top-[280px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
+<img src="{{ Vite::asset('resources/images/logo/canva.webp') }}"       alt="canva"      class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
+<img src="{{ Vite::asset('resources/images/logo/claude.webp') }}"      alt="claude"     class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
+<img src="{{ Vite::asset('resources/images/logo/netflix.webp') }}"     alt="netflix"    class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
 <img src="{{ Vite::asset('resources/images/logo/chatgpt.webp') }}"     alt="chatgpt"    class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
-<img src="{{ Vite::asset('resources/images/logo/perplexity.webp') }}"  alt="perplexity" class="w-[20px] absolute right-[75px] top-[210px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
-<img src="{{ Vite::asset('resources/images/logo/capcut.webp') }}"      alt="capcut"     class="w-[20px] absolute right-[21px] top-[281px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
+<img src="{{ Vite::asset('resources/images/logo/perplexity.webp') }}"  alt="perplexity" class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
+<img src="{{ Vite::asset('resources/images/logo/capcut.webp') }}"      alt="capcut"     class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
 
   
   <h1 class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">

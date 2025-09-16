@@ -17,16 +17,16 @@ $palette = ['#007B9D','#FF7A00','#4F46E5','#059669','#EF4444','#0EA5E9'];
 $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
 @endphp
 
-<nav class="relative w-full max-w-[1280px] mx-auto h-[140px]">
-    <div class="fixed top-10 w-full max-w-[1280px] px-16 z-20">
-        <div class="flex items-center w-full max-w-[1280px] h-[100px] mx-auto rounded-full p-5 pl-9 justify-between bg-white shadow-[0px_23px_35px_0px_#0C0F2405]">
+<nav class="relative w-full max-w-[1280px] mx-auto h-auto  md:h-[140px]">
+    <div class="fixed top-10 w-full max-w-[1280px] md:px-16 px-4 z-20">
+        <div class="flex items-center w-full max-w-[1280px] md:h-[100px] mx-auto rounded-lg md:rounded-full py-2 px-4 md:p-5 justify-between bg-white shadow-[0px_23px_35px_0px_#0C0F2405]">
             <!-- Logo -->
             <a href="{{ route('front.index') }}">
-                <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-10 flex shrink-0" alt="logo">
+                <img src="{{ asset('assets/images/logos/logo.svg') }}" class="md:h-10 flex shrink-0 h-[18px]" alt="logo">
             </a>
 
             <!-- Center menu -->
-            <ul class="flex items-center gap-8">
+            <ul class="items-center gap-8 hidden lg:flex">
                 <li>
                     <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey hover:text-patungan-green">Layanan</a>
                 </li>
@@ -117,7 +117,7 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
 
                     <!-- Hamburger (selalu render, aktif hanya di mobile) -->
                     <button id="nav-hamburger" type="button"
-                        class="lg:hidden w-12 h-12 rounded-full border-[1.5px] border-patungan-border bg-white flex items-center justify-center hover:border-patungan-orange transition-colors duration-200"
+                        class="lg:hidden w-12 h-12 rounded-full bg-white flex items-center justify-center hover:border-patungan-orange transition-colors duration-200"
                         aria-controls="mobile-menu"
                         aria-expanded="false">
                         <span class="sr-only">Open menu</span>
