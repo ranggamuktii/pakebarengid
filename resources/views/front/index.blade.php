@@ -612,7 +612,7 @@
 
     <!-- Logo -->
     <a href="#" class="inline-flex">
-      <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10" alt="Pakebareng.id logo">
+      <img src="{{ Vite::asset('resources/images/logo/logo.svg') }}"  class="h-9 md:h-10" alt="Pakebareng.id logo">
     </a>
 
     <!-- Nav (center, horizontal, wrap on mobile) -->

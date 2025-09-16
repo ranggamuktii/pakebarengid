@@ -15,7 +15,7 @@
     </head>
     <!-- Updated body with brand colors -->
     <body class="font-sans text-patungan-black antialiased bg-patungan-bg-grey">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center md:py-14">
 
             <!-- Enhanced card design with brand colors -->
             <div class="w-full sm:max-w-md px-8 py-8 bg-white shadow-xl border border-patungan-border overflow-hidden sm:rounded-2xl">
