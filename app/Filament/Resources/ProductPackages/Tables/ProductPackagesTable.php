@@ -22,30 +22,10 @@ class ProductPackagesTable
                     ->searchable(),
                 TextColumn::make('name')
                     ->searchable(),
-                // 1. BadgeColumn diganti dengan TextColumn + ->badge()
-                TextColumn::make('type')
-                    ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'patungan' => 'primary',
-                        'private' => 'warning',
-                        default => 'gray',
-                    }),
-                TextColumn::make('seats')
-                    ->label('Seats'),
-                TextColumn::make('price_per_seat')
-                    ->label('Rp/Seat')
-                    ->numeric(), // Tambahkan numeric untuk format angka
-                TextColumn::make('price_total')
-                    ->label('Rp Total')
-                    ->numeric(), // Tambahkan numeric untuk format angka
-                IconColumn::make('is_default')
-                    ->boolean(),
-                IconColumn::make('is_enabled')
-                    ->boolean(),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable() // Sebaiknya kolom tanggal bisa di-sort
-                    ->toggleable(isToggledHiddenByDefault: true), // Sembunyikan by default
+                IconColumn::make('is_enabled')->boolean()->label('Aktif'),
+                IconColumn::make('is_popular')->boolean()->label('Popular'),
+                TextColumn::make('details_count')->counts('details')->label('Varian')->sortable(),
+                TextColumn::make('updated_at')->dateTime(),
             ])
             ->actions([
                 EditAction::make(),

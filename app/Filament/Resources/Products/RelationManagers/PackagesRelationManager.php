@@ -7,10 +7,12 @@ use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Actions\CreateAction;
@@ -33,47 +35,62 @@ class PackagesRelationManager extends RelationManager
                             ->required()
                             ->columnSpanFull(),
 
-                        Select::make('type')
-                            ->options(['patungan' => 'Patungan', 'private' => 'Private'])
-                            ->required()
-                            ->live(),
-
-                        TextInput::make('seats')
-                            ->numeric()
-                            ->minValue(1)
-                            ->nullable(),
-
                         Toggle::make('is_enabled')
                             ->label('Aktif')
                             ->default(true),
+
                         Toggle::make('is_default')
                             ->label('Default')
-                            ->default(false)
-                            ->helperText('Hanya satu default per produk'),
+                            ->helperText('Hanya satu default per produk.'),
 
-                        TextInput::make('sort_order')
-                            ->label('Urutan')
-                            ->numeric()
-                            ->default(0),
+                        Toggle::make('is_popular')
+                            ->label('Popular')
+                            ->default(false),
+
                     ]),
 
-                Fieldset::make('Harga dan Durasi')
+                Repeater::make('details')
+                    ->label('Detail Paket & Harga')
+                    ->relationship('details')
+                    ->label('Detail Paket & Harga')
+                    ->relationship('details')
                     ->schema([
-                        TextInput::make('price_per_seat')->numeric()->minValue(0)
-                            ->visible(fn($get) => $get('type') === 'patungan')->nullable(),
-                        TextInput::make('price_total')->numeric()->minValue(0)
-                            ->visible(fn($get) => $get('type') === 'private')->nullable(),
+                        TextInput::make('duration_value')
+                            ->label('Durasi')
+                            ->numeric()->minValue(1)
+                            ->required(),
+                        Select::make('duration_unit')
+                            ->label('Satuan')
+                            ->options([
+                                'hour' => 'Hour',
+                                'day' => 'Day',
+                                'week' => 'Week',
+                                'month' => 'Month',
+                                'cycle' => 'Cycle',
+                                'lifetime' => 'Lifetime',
+                            ])->required(),
+                        TextInput::make('price')
+                            ->label('Harga')
+                            ->numeric()->minValue(0)
+                            ->required(),
+                        Toggle::make('is_active')
+                            ->label('Aktif')
+                            ->default(true),
+                    ]),
 
-                        TextInput::make('duration_value')->numeric()->minValue(1)->required(),
-                        Select::make('duration_unit')->required()->options([
-                            'hour' => 'Hour',
-                            'day' => 'Day',
-                            'week' => 'Week',
-                            'month' => 'Month',
-                            'cycle' => 'Cycle',
-                            'lifetime' => 'Lifetime'
-                        ]),
-                    ])
+                Fieldset::make('Advanced')
+                    ->schema([
+                        Toggle::make('is_private')
+                            ->label('Paket Private')
+                            ->helperText('Jika aktif, paket ini diperlakukan sebagai Private.'),
+                        TextInput::make('seats')
+                            ->label('Seats (opsional)')
+                            ->numeric()->minValue(1)
+                            ->helperText('Patungan gunakan PRODUCT.capacity. Private default 1.'),
+                        TextInput::make('sort_order')
+                            ->label('Urutan (opsional)')
+                            ->numeric()->default(0),
+                    ]),
             ]);
     }
 
@@ -83,24 +100,36 @@ class PackagesRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')->sortable()->searchable(),
                 // 1. BadgeColumn diganti dengan TextColumn + ->badge()
-                TextColumn::make('type')
-                    ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'patungan' => 'primary',
-                        'private' => 'warning',
-                        default => 'gray',
-                    }),
-                TextColumn::make('seats'),
-                TextColumn::make('price_per_seat')->label('Rp/Seat'),
-                TextColumn::make('price_total')->label('Rp Total'),
-                IconColumn::make('is_default')->boolean(),
-                IconColumn::make('is_enabled')->boolean(),
+                IconColumn::make('is_default')
+                    ->label('Default')->boolean(),
+
+                IconColumn::make('is_enabled')
+                    ->label('Aktif')->boolean(),
+
+                IconColumn::make('is_popular')
+                    ->label('Popular')->boolean(),
+
+                BadgeColumn::make('is_private')
+                    ->label('Jenis')
+                    ->colors(['warning' => true])
+                    ->formatStateUsing(fn($state) => $state ? 'Private' : 'Patungan'),
+
+                TextColumn::make('details_count')
+                    ->label('Varian')->counts('details')->sortable(),
+
+                TextColumn::make('updated_at')
+                    ->label('Update')->dateTime()->sortable(),
             ])
             ->headerActions([
                 CreateAction::make()
                     ->mutateFormDataUsing(function (array $data): array {
+                        // Satu default per produk
                         if (!empty($data['is_default'])) {
                             $this->getOwnerRecord()->packages()->update(['is_default' => false]);
+                        }
+                        // Private: seat null → default 1
+                        if (!empty($data['is_private']) && empty($data['seats'])) {
+                            $data['seats'] = 1;
                         }
                         return $data;
                     }),
@@ -108,11 +137,14 @@ class PackagesRelationManager extends RelationManager
             ->recordActions([
                 // 2. Perbaikan pada EditAction
                 EditAction::make()
-                    ->mutateFormDataUsing(function (Model $record, array $data): array {
+                    ->mutateFormDataUsing(function (array $data): array {
                         if (!empty($data['is_default'])) {
                             $this->getOwnerRecord()->packages()
-                                ->whereKeyNot($record->getKey())
+                                ->whereKeyNot($this->record->getKey())
                                 ->update(['is_default' => false]);
+                        }
+                        if (!empty($data['is_private']) && empty($data['seats'])) {
+                            $data['seats'] = 1;
                         }
                         return $data;
                     }),

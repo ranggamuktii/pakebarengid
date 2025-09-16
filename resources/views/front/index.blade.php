@@ -20,13 +20,13 @@
 
   <div class="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-3 md:gap-6 mt-8 md:mt-16 w-full md:w-auto">
     <a href="#"
-       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
+      class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
       <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
       <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
     </a>
 
     <a href="#"
-       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
+      class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
       <span class="font-bold text-base md:text-lg leading-5">Lihat Cara Pesan</span>
     </a>
   </div>
@@ -46,7 +46,7 @@
 
       <!-- Divider (desktop only) -->
       <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
-           class="hidden md:flex w-6 shrink-0" alt="icon">
+        class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 2 -->
       <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
@@ -56,7 +56,7 @@
 
       <!-- Divider (desktop only) -->
       <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
-           class="hidden md:flex w-6 shrink-0" alt="icon">
+        class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 3 -->
       <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
@@ -66,7 +66,7 @@
 
       <!-- Divider (desktop only) -->
       <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
-           class="hidden md:flex w-6 shrink-0" alt="icon">
+        class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 4 -->
       <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
@@ -95,7 +95,7 @@
       </div>
 
       <a href="#"
-         class="flex items-center justify-center rounded-full h-11 md:h-[60px] w-full md:w-fit py-2 md:py-3 px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
+        class="flex items-center justify-center rounded-full h-11 md:h-[60px] w-full md:w-fit py-2 md:py-3 px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
         <span class="font-bold text-base md:text-lg leading-5">Semua Product</span>
         <img src="{{ asset('assets/images/icons/arrow-circle-down-black.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="">
       </a>
@@ -104,77 +104,77 @@
     <!-- Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       @forelse($newProducts as $itemNewProduct)
-        <div class="product-card flex flex-col rounded-[24px] md:rounded-[32px] overflow-hidden bg-white">
-          <div class="w-full h-40 md:h-[180px] flex shrink-0 bg-[#D9D9D9]">
-            <img src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover" alt="thumbnails">
-          </div>
+      <div class="product-card flex flex-col rounded-[24px] md:rounded-[32px] overflow-hidden bg-white">
+        <div class="w-full h-40 md:h-[180px] flex shrink-0 bg-[#D9D9D9]">
+          <img src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover" alt="thumbnails">
+        </div>
 
-          <div class="flex flex-col p-5 md:p-6 gap-5 md:gap-6">
-            <!-- Title + rating -->
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 md:w-[62px] md:h-[62px] flex shrink-0 rounded-xl overflow-hidden">
-                <img src="{{ Storage::url($itemNewProduct->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
-              </div>
-              <div>
-                <p class="font-bold text-lg md:text-xl leading-6 md:leading-[25px]">{{ $itemNewProduct->name }}</p>
-                <div class="flex items-center gap-[2px] mt-1">
-                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
-                  <p class="font-bold text-base md:text-lg leading-[22px]">4.9</p>
-                  <p class="font-semibold text-sm md:text-base leading-[20px] text-patungan-grey">(2120 Reviews)</p>
-                </div>
+        <div class="flex flex-col p-5 md:p-6 gap-5 md:gap-6">
+          <!-- Title + rating -->
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 md:w-[62px] md:h-[62px] flex shrink-0 rounded-xl overflow-hidden">
+              <img src="{{ Storage::url($itemNewProduct->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
+            </div>
+            <div>
+              <p class="font-bold text-lg md:text-xl leading-6 md:leading-[25px]">{{ $itemNewProduct->name }}</p>
+              <div class="flex items-center gap-[2px] mt-1">
+                <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                <p class="font-bold text-base md:text-lg leading-[22px]">4.9</p>
+                <p class="font-semibold text-sm md:text-base leading-[20px] text-patungan-grey">(2120 Reviews)</p>
               </div>
             </div>
+          </div>
 
-            <!-- Price box -->
-            <div class="flex flex-col rounded-2xl md:rounded-3xl border border-patungan-border p-4 gap-4">
-              <div class="flex items-center justify-between">
-                <p class="font-extrabold text-xl md:text-2xl leading-6 md:leading-[30px]">
-                  Rp {{ number_format($itemNewProduct->price_per_person, 0, ',', '.') }}
+          <!-- Price box -->
+          <div class="flex flex-col rounded-2xl md:rounded-3xl border border-patungan-border p-4 gap-4">
+            <div class="flex items-center justify-between">
+              <p class="font-extrabold text-xl md:text-2xl leading-6 md:leading-[30px]">
+                Rp {{ number_format($itemNewProduct->price_per_person, 0, ',', '.') }}
+              </p>
+              <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
+                <img src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                <p class="font-bold text-sm md:text-base leading-5 text-patungan-red">
+                  {{ $itemNewProduct->duration }} Bulan
                 </p>
-                <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                  <img src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
-                  <p class="font-bold text-sm md:text-base leading-5 text-patungan-red">
-                    {{ $itemNewProduct->duration }} Bulan
-                  </p>
-                </div>
-              </div>
-
-              <hr class="border-patungan-border">
-
-              <div class="flex items-center gap-2">
-                <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Garansi Akun</p>
               </div>
             </div>
 
-            <!-- CTA -->
-            <a href="{{ route('front.details', $itemNewProduct->slug) }}"
-               class="flex items-center rounded-full h-11 md:h-[60px] px-6 md:px-9 w-full gap-[6px] bg-patungan-orange justify-center">
-              <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
-            </a>
+            <hr class="border-patungan-border">
+
+            <div class="flex items-center gap-2">
+              <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+              <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Garansi Akun</p>
+            </div>
           </div>
+
+          <!-- CTA -->
+          <a href="{{ route('front.details', $itemNewProduct->slug) }}"
+            class="flex items-center rounded-full h-11 md:h-[60px] px-6 md:px-9 w-full gap-[6px] bg-patungan-orange justify-center">
+            <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
+          </a>
         </div>
+      </div>
       @empty
-        <!-- Empty state: span full grid -->
-        <div class="product-card col-span-1 sm:col-span-2 lg:col-span-3 flex flex-col items-center justify-center py-12 md:py-16 px-6 md:px-8 rounded-[24px] md:rounded-[32px] border border-gray-200 overflow-hidden gap-5 md:gap-6 bg-white">
-          <div class="w-20 h-20 md:w-24 md:h-24 mb-4 md:mb-6 relative flex items-center justify-center">
-            <div class="absolute inset-0 rounded-full animate-pulse"></div>
-            <div class="absolute inset-2 rounded-full flex items-center justify-center shadow-sm">
-              <svg class="w-8 h-8 md:w-10 md:h-10 text-patungan-grey opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-          </div>
-
-          <div class="text-center">
-            <h3 class="font-bold text-lg md:text-xl leading-[25px] text-patungan-grey opacity-80 mb-2 md:mb-3">
-              Belum Ada Produk Tersedia
-            </h3>
-            <p class="text-sm md:text-base text-patungan-grey opacity-60 leading-relaxed max-w-sm mx-auto">
-              Produk sedang dalam tahap persiapan. Silakan cek kembali nanti atau jelajahi kategori lainnya.
-            </p>
+      <!-- Empty state: span full grid -->
+      <div class="product-card col-span-1 sm:col-span-2 lg:col-span-3 flex flex-col items-center justify-center py-12 md:py-16 px-6 md:px-8 rounded-[24px] md:rounded-[32px] border border-gray-200 overflow-hidden gap-5 md:gap-6 bg-white">
+        <div class="w-20 h-20 md:w-24 md:h-24 mb-4 md:mb-6 relative flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full animate-pulse"></div>
+          <div class="absolute inset-2 rounded-full flex items-center justify-center shadow-sm">
+            <svg class="w-8 h-8 md:w-10 md:h-10 text-patungan-grey opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
           </div>
         </div>
+
+        <div class="text-center">
+          <h3 class="font-bold text-lg md:text-xl leading-[25px] text-patungan-grey opacity-80 mb-2 md:mb-3">
+            Belum Ada Produk Tersedia
+          </h3>
+          <p class="text-sm md:text-base text-patungan-grey opacity-60 leading-relaxed max-w-sm mx-auto">
+            Produk sedang dalam tahap persiapan. Silakan cek kembali nanti atau jelajahi kategori lainnya.
+          </p>
+        </div>
+      </div>
       @endforelse
     </div>
 
@@ -334,51 +334,51 @@
   </div>
 
   @php
-    $items = [
-      ['name' => 'Nabila Reyna',     'subtitle' => 'Netflix Subscription', 'photo' => 'photo-1.png', 'text' => 'Patungan akun di sini terpercaya, gak nyesel! Netflix dan Disney+ lancar jaya, harga terjangkau pula!'],
-      ['name' => 'Bapak Budi',       'subtitle' => 'Netflix Subscription', 'photo' => 'photo-2.png', 'text' => 'Hemat banget patungan akun di sini! Nonton Netflix dan Spotify jadi lebih terjangkau. Proses cepat dan tanpa ribet!'],
-      ['name' => 'Ibu Budi',         'subtitle' => 'Netflix Subscription', 'photo' => 'photo-3.png', 'text' => 'Layanan patungan akun terbaik! Bisa langganan Netflix dan Disney+ jadi lebih murah. Proses mudah dan aman, rekomendasi banget!'],
-      ['name' => 'Murayiki Bazz',    'subtitle' => 'Netflix Subscription', 'photo' => 'photo-4.png', 'text' => 'Website ini bikin langganan lebih ringan di kantong. Langsung bisa akses Disney+, Netflix, dan lainnya. Top deh!'],
-      ['name' => 'Bimore Atreidess', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-5.png', 'text' => 'Layanan top! Dulu nonton Netflix mahal, sekarang lebih hemat dengan patungan akun. Proses gampang dan cepat!'],
-      ['name' => 'Unil Utami',       'subtitle' => 'Netflix Subscription', 'photo' => 'photo-6.png', 'text' => 'Bisa nikmatin Spotify dan Disney+ murah banget! Patungan di sini bikin semua jadi mudah dan terpercaya.'],
-      ['name' => 'Allison Suzu',     'subtitle' => 'Netflix Subscription', 'photo' => 'photo-7.png', 'text' => 'Solusi buat yang mau langganan akun premium murah. Proses cepat dan aman, Netflix dan Disney+ lancar!'],
-    ];
+  $items = [
+  ['name' => 'Nabila Reyna', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-1.png', 'text' => 'Patungan akun di sini terpercaya, gak nyesel! Netflix dan Disney+ lancar jaya, harga terjangkau pula!'],
+  ['name' => 'Bapak Budi', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-2.png', 'text' => 'Hemat banget patungan akun di sini! Nonton Netflix dan Spotify jadi lebih terjangkau. Proses cepat dan tanpa ribet!'],
+  ['name' => 'Ibu Budi', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-3.png', 'text' => 'Layanan patungan akun terbaik! Bisa langganan Netflix dan Disney+ jadi lebih murah. Proses mudah dan aman, rekomendasi banget!'],
+  ['name' => 'Murayiki Bazz', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-4.png', 'text' => 'Website ini bikin langganan lebih ringan di kantong. Langsung bisa akses Disney+, Netflix, dan lainnya. Top deh!'],
+  ['name' => 'Bimore Atreidess', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-5.png', 'text' => 'Layanan top! Dulu nonton Netflix mahal, sekarang lebih hemat dengan patungan akun. Proses gampang dan cepat!'],
+  ['name' => 'Unil Utami', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-6.png', 'text' => 'Bisa nikmatin Spotify dan Disney+ murah banget! Patungan di sini bikin semua jadi mudah dan terpercaya.'],
+  ['name' => 'Allison Suzu', 'subtitle' => 'Netflix Subscription', 'photo' => 'photo-7.png', 'text' => 'Solusi buat yang mau langganan akun premium murah. Proses cepat dan aman, Netflix dan Disney+ lancar!'],
+  ];
   @endphp
 
   <!-- Slider wrapper (FULL-BLEED) -->
   <div id="Card-Slider"
-       class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
-              w-screen ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
+    class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
+              w-full ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
 
     {{-- TOP SLIDER (kiri → kanan mulus / geser ke kiri) --}}
     <div id="Top-Slider" class="overflow-hidden">
       <div class="track flex w-max gap-4 md:gap-6 animate-marquee-x pl-2 md:pl-6">
         @foreach ([1,2] as $dup)
-          <div class="set flex w-max gap-4 md:gap-6" @if($dup===2) aria-hidden="true" @endif>
-            @foreach ($items as $it)
-              <div class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
+        <div class="set flex w-max gap-4 md:gap-6" @if($dup===2) aria-hidden="true" @endif>
+          @foreach ($items as $it)
+          <div class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
-                <div class="flex items-center gap-3">
-                  <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
-                    <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
-                  </div>
-                  <div>
-                    <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
-                    <p class="font-semibold text-sm md:text-base leading-5 text-patungan-grey">{{ $it['subtitle'] }}</p>
-                  </div>
-                </div>
-                <hr class="border-patungan-border">
-                <div class="flex flex-col gap-5 md:gap-6 justify-between h-full">
-                  <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
-                  <div class="flex items-center gap-[2px]">
-                    @for ($i=0; $i<5; $i++)
-                      <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
-                    @endfor
-                  </div>
-                </div>
+            <div class="flex items-center gap-3">
+              <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
+                <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
               </div>
-            @endforeach
+              <div>
+                <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
+                <p class="font-semibold text-sm md:text-base leading-5 text-patungan-grey">{{ $it['subtitle'] }}</p>
+              </div>
+            </div>
+            <hr class="border-patungan-border">
+            <div class="flex flex-col gap-5 md:gap-6 justify-between h-full">
+              <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
+              <div class="flex items-center gap-[2px]">
+                @for ($i=0; $i<5; $i++)
+                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
+                  @endfor
+              </div>
+            </div>
           </div>
+          @endforeach
+        </div>
         @endforeach
       </div>
     </div>
@@ -387,31 +387,31 @@
     <div id="Bottom-Slider" class="overflow-hidden">
       <div class="track flex w-max gap-4 md:gap-6 animate-marquee-x-rtl pr-2 md:pr-6">
         @foreach ([1,2] as $dup)
-          <div class="set flex w-max gap-4 md:gap-6" @if($dup===2) aria-hidden="true" @endif>
-            @foreach ($items as $it)
-              <div class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
+        <div class="set flex w-max gap-4 md:gap-6" @if($dup===2) aria-hidden="true" @endif>
+          @foreach ($items as $it)
+          <div class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
-                <div class="flex items-center gap-3">
-                  <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
-                    <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
-                  </div>
-                  <div>
-                    <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
-                    <p class="font-semibold text-sm md:text-base leading-5 text-patungan-grey">{{ $it['subtitle'] }}</p>
-                  </div>
-                </div>
-                <hr class="border-patungan-border">
-                <div class="flex flex-col gap-5 md:gap-6 justify-between h-full">
-                  <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
-                  <div class="flex items-center gap-[2px]">
-                    @for ($i=0; $i<5; $i++)
-                      <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
-                    @endfor
-                  </div>
-                </div>
+            <div class="flex items-center gap-3">
+              <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
+                <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
               </div>
-            @endforeach
+              <div>
+                <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
+                <p class="font-semibold text-sm md:text-base leading-5 text-patungan-grey">{{ $it['subtitle'] }}</p>
+              </div>
+            </div>
+            <hr class="border-patungan-border">
+            <div class="flex flex-col gap-5 md:gap-6 justify-between h-full">
+              <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
+              <div class="flex items-center gap-[2px]">
+                @for ($i=0; $i<5; $i++)
+                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
+                  @endfor
+              </div>
+            </div>
           </div>
+          @endforeach
+        </div>
         @endforeach
       </div>
     </div>
@@ -423,7 +423,7 @@
              h-40 md:h-[457px] flex items-end justify-center
              bg-[linear-gradient(180deg,rgba(245,243,246,0)_0%,#F5F3F6_100%)]">
       <a href="#"
-         class="pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-4 md:mb-0">
+        class="pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-4 md:mb-0">
         <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
         <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6" alt="icon">
       </a>
@@ -463,8 +463,8 @@
                 When does the subscription period at Patungan become active?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
 
             <!-- Konten: default tertutup, buka saat :checked -->
@@ -486,8 +486,8 @@
                 What payment methods are available on Patungan?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
@@ -507,8 +507,8 @@
                 What if there are difficulties during the payment process?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
@@ -531,8 +531,8 @@
                 How do I proceed with renewing my subscription on Patungan?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
@@ -552,8 +552,8 @@
                 What should be done if there are issues with the subscription account?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
@@ -573,8 +573,8 @@
                 How do I proceed with renewing my subscription on Patungan?
               </h3>
               <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
-                   class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
-                   alt="icon">
+                class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
+                alt="icon">
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
@@ -671,43 +671,43 @@
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
 <script>
-    const texts = document.querySelectorAll('#slider span');
-    const sliderContainer = document.getElementById('slider-container');
-    const slider = document.getElementById('slider');
-    let currentIndex = 0;
+  const texts = document.querySelectorAll('#slider span');
+  const sliderContainer = document.getElementById('slider-container');
+  const slider = document.getElementById('slider');
+  let currentIndex = 0;
 
-    function updateSlider() {
-        const currentText = texts[currentIndex];
-        const containerWidth = currentText.offsetWidth;
+  function updateSlider() {
+    const currentText = texts[currentIndex];
+    const containerWidth = currentText.offsetWidth;
 
-        // Smoothly update the container's width
-        sliderContainer.style.transition = 'width 300ms';
-        sliderContainer.style.width = containerWidth + 'px';
+    // Smoothly update the container's width
+    sliderContainer.style.transition = 'width 300ms';
+    sliderContainer.style.width = containerWidth + 'px';
 
-        // Calculate the correct offset based on each text width
-        let offset = 0;
-        for (let i = 0; i < currentIndex; i++) {
-            offset += texts[i].offsetWidth;
-        }
-
-        // Slide the text horizontally to the correct position
-        slider.style.transform = `translateX(-${offset}px)`;
-
-        // Move to the next text after 1s
-        currentIndex = (currentIndex + 1) % texts.length;
+    // Calculate the correct offset based on each text width
+    let offset = 0;
+    for (let i = 0; i < currentIndex; i++) {
+      offset += texts[i].offsetWidth;
     }
 
-    // Set initial width and position on page load
-    function setInitialWidth() {
-        const firstText = texts[0];
-        sliderContainer.style.width = firstText.offsetWidth + 'px';
-    }
+    // Slide the text horizontally to the correct position
+    slider.style.transform = `translateX(-${offset}px)`;
 
-    // Ensure the width is correct when the page loads
-    window.addEventListener('load', () => {
-        setInitialWidth();
-        // Start the slider interval after setting initial width
-        setInterval(updateSlider, 2000);
-    });
+    // Move to the next text after 1s
+    currentIndex = (currentIndex + 1) % texts.length;
+  }
+
+  // Set initial width and position on page load
+  function setInitialWidth() {
+    const firstText = texts[0];
+    sliderContainer.style.width = firstText.offsetWidth + 'px';
+  }
+
+  // Ensure the width is correct when the page loads
+  window.addEventListener('load', () => {
+    setInitialWidth();
+    // Start the slider interval after setting initial width
+    setInterval(updateSlider, 2000);
+  });
 </script>
 @endpush
