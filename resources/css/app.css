@@ -3,6 +3,7 @@
 /* plugin opsional yang kamu pakai */
 @plugin "@tailwindcss/forms";
 
+
 /* beritahu Tailwind di mana harus scan kelas */
 @source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
 @source "../../storage/framework/views/*.php";
