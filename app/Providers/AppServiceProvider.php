@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use App\Models\ProductSubscription;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
 
         if ($this->app->environment('production')) {
             Vite::useBuildDirectory('build');
+        }
+
+        if (config('app.env') === 'production') {
+            URL::forceScheme('https');
         }
     }
 }
