@@ -50,6 +50,6 @@ class Product extends Model
 
     public function packages()
     {
-        return $this->hasMany(\App\Models\ProductPackage::class)->orderBy('sort_order');
+        return $this->hasMany(\App\Models\ProductPackage::class);
     }
 }
