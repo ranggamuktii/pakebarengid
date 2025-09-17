@@ -3,9 +3,6 @@
 @extends('layouts.master')
 
 @section('content')
-    {{-- Komponen navbar (opsional, kalau memang dipakai di project kamu) --}}
-    <x-navbar />
-
     {{-- Muat konten dashboard dari partial --}}
-    @include('front.partials.dashboard-content')
+    @include('profile.partials.dashboard-content')
 @endsection
