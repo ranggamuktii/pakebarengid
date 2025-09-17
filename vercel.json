@@ -5,42 +5,14 @@
             "runtime": "vercel-php@0.7.4"
         }
     },
-    "builds": [
-        {
-            "src": "package.json",
-            "use": "@vercel/node",
-            "config": {
-                "includeFiles": ["artisan"]
-            }
-        },
-        {
-            "src": "api/index.php",
-            "use": "vercel-php@0.6.1"
-        },
-        {
-            "src": "public/**/*",
-            "use": "@vercel/static"
-        }
-    ],
     "routes": [
         {
-            "src": "/(css|js|img|assets)/(.*)",
-            "dest": "/public/$1/$2"
-        },
-        {
-            "src": "/build/(.*)",
-            "dest": "/public/build/$1"
-        },
-        {
-            "handle": "filesystem"
+            "src": "/(css|js|images|assets|favicon.ico)(.*)",
+            "dest": "/public/$1$2"
         },
         {
             "src": "/(.*)",
             "dest": "/api/index.php"
         }
-    ],
-    "outputDirectory": "public",
-    "installCommand": "npm install && composer install",
-    "devCommand": "php artisan serve",
-    "buildCommand": "npm run build && php artisan config:clear && php artisan route:clear && php artisan view:clear"
+    ]
 }
