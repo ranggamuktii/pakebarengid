@@ -1,3 +1,7 @@
+@extends('layouts.master')
+
+@section('content')
+
 @php
 $rawTab = $tab ?? request('tab');
 $tab = in_array($rawTab, ['dashboard','subscriptions','settings']) ? $rawTab : 'dashboard';

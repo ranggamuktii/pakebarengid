@@ -5,12 +5,12 @@
 <header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
   <!-- Pastikan parent dibungkus elemen ber-class "relative" agar posisi absolute bekerja -->
-  <img src="{{asset('assets/images/icons/canva.webp') }}" alt="canva" class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
-  <img src="{{asset('assets/images/icons/claude.webp') }}" alt="claude" class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
-  <img src="{{asset('assets/images/icons/netflix.webp') }}" alt="netflix" class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
-  <img src="{{asset('assets/images/icons/chatgpt.webp') }}" alt="chatgpt" class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
-  <img src="{{asset('assets/images/icons/perplexity.webp') }}" alt="perplexity" class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
-  <img src="{{asset('assets/images/icons/capcut.webp') }}" alt="capcut" class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/canva.webp') }}" alt="canva" class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/claude.webp') }}" alt="claude" class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/netflix.webp') }}" alt="netflix" class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/chatgpt.webp') }}" alt="chatgpt" class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/perplexity.webp') }}" alt="perplexity" class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
+  <img loading="lazy" src="{{asset('assets/images/icons/capcut.webp') }}" alt="capcut" class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
 
 
   <h1 class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">
@@ -33,7 +33,7 @@
     <a href="#"
       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
       <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
-      <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+      <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
     </a>
 
     <a href="#"
@@ -43,7 +43,7 @@
   </div>
 </header>
 
-<img src="{{asset('assets/images/photos/orang-pakebareng.svg') }}" alt="tes" class="md:w-[80%] md:mx-auto">
+<img loading="lazy" src="{{asset('assets/images/photos/orang-pakebareng.svg') }}" alt="tes" class="md:w-[80%] md:mx-auto">
 
 
 <section id="Stats" class="w-full flex justify-center bg-patungan-black">
@@ -56,7 +56,7 @@
       </div>
 
       <!-- Divider (desktop only) -->
-      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+      <img loading="lazy" src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
         class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 2 -->
@@ -66,7 +66,7 @@
       </div>
 
       <!-- Divider (desktop only) -->
-      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+      <img loading="lazy" src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
         class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 3 -->
@@ -76,7 +76,7 @@
       </div>
 
       <!-- Divider (desktop only) -->
-      <img src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
+      <img loading="lazy" src="{{ asset('assets/images/icons/star-divider-white.svg') }}"
         class="hidden md:flex w-6 shrink-0" alt="icon">
 
       <!-- Item 4 -->
@@ -91,8 +91,8 @@
 <section id="Products" class="relative w-full overflow-hidden">
   <!-- Background, non-interactive & disembunyikan di mobile -->
   <div class="Background-Effect pointer-events-none absolute inset-0 overflow-hidden">
-    <img src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="hidden md:block absolute top-0 -right-[220px] lg:-right-[337px] z-0" alt="eclipse bg">
-    <img src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}" class="hidden md:block absolute bottom-0 -left-[180px] lg:-left-[283px] z-0" alt="eclipse bg">
+    <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="hidden md:block absolute top-0 -right-[220px] lg:-right-[337px] z-0" alt="eclipse bg">
+    <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}" class="hidden md:block absolute bottom-0 -left-[180px] lg:-left-[283px] z-0" alt="eclipse bg">
   </div>
 
   <section class="Content relative z-10 flex flex-col w-full max-w-[1280px] mx-auto gap-8 px-6 md:px-10 lg:px-16 py-12 md:py-[100px]">
@@ -108,7 +108,7 @@
       <a href="#"
         class="flex items-center justify-center rounded-full h-11 md:h-[60px] w-full md:w-fit py-2 md:py-3 px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
         <span class="font-bold text-base md:text-lg leading-5">Semua Product</span>
-        <img src="{{ asset('assets/images/icons/arrow-circle-down-black.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="">
+        <img loading="lazy" src="{{ asset('assets/images/icons/arrow-circle-down-black.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="">
       </a>
     </div>
 
@@ -117,19 +117,19 @@
       @forelse($newProducts as $itemNewProduct)
       <div class="product-card flex flex-col rounded-[24px] md:rounded-[32px] overflow-hidden bg-white">
         <div class="w-full h-40 md:h-[180px] flex shrink-0 bg-[#D9D9D9]">
-          <img src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover" alt="thumbnails">
+          <img loading="lazy" src="{{ Storage::url($itemNewProduct->thumbnail) }}" class="w-full h-full object-cover" alt="thumbnails">
         </div>
 
         <div class="flex flex-col p-5 md:p-6 gap-5 md:gap-6">
           <!-- Title + rating -->
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 md:w-[62px] md:h-[62px] flex shrink-0 rounded-xl overflow-hidden">
-              <img src="{{ Storage::url($itemNewProduct->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
+              <img loading="lazy" src="{{ Storage::url($itemNewProduct->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
             </div>
             <div>
               <p class="font-bold text-lg md:text-xl leading-6 md:leading-[25px]">{{ $itemNewProduct->name }}</p>
               <div class="flex items-center gap-[2px] mt-1">
-                <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                <img loading="lazy" src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
                 <p class="font-bold text-base md:text-lg leading-[22px]">4.9</p>
                 <p class="font-semibold text-sm md:text-base leading-[20px] text-patungan-grey">(2120 Reviews)</p>
               </div>
@@ -143,7 +143,7 @@
                 Rp {{ number_format($itemNewProduct->price_per_person, 0, ',', '.') }}
               </p>
               <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                <img src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+                <img loading="lazy" src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
                 <p class="font-bold text-sm md:text-base leading-5 text-patungan-red">
                   {{ $itemNewProduct->duration }} Bulan
                 </p>
@@ -153,7 +153,7 @@
             <hr class="border-patungan-border">
 
             <div class="flex items-center gap-2">
-              <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+              <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
               <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Garansi Akun</p>
             </div>
           </div>
@@ -192,7 +192,7 @@
     <!-- Lihat Semua -->
     <button class="mt-2 flex items-center rounded-full border border-patungan-orange/10 bg-patungan-orange/10 h-11 md:h-[60px] px-6 md:px-9 gap-2 justify-center w-full md:w-auto">
       <span class="font-bold text-patungan-green">Lihat Semua</span>
-      <img src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+      <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
     </button>
   </section>
 </section>
@@ -215,27 +215,27 @@
         <!-- Benefits -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Data pribadi aman</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">beragam pembayaran</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Akun Resmi & legal</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">24/7 Customer services</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Lebih hemat 50%</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Dan masih banyak lainnya</p>
           </div>
         </div>
@@ -243,7 +243,7 @@
 
       <a href="#" class="flex items-center rounded-full h-11 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center">
         <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
-        <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
+        <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
       </a>
     </div>
   </div>
@@ -261,7 +261,7 @@
         </p>
       </div>
       <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
-        <img src="{{ asset('assets/images/thumbnails/select-product.png') }}" class="w-full h-full object-cover object-top" alt="icon">
+        <img loading="lazy" src="{{ asset('assets/images/thumbnails/select-product.png') }}" class="w-full h-full object-cover object-top" alt="icon">
       </div>
     </div>
 
@@ -276,7 +276,7 @@
         </p>
       </div>
       <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
-        <img src="{{ asset('assets/images/thumbnails/payment-process.png') }}" class="w-full h-full object-cover object-top" alt="icon">
+        <img loading="lazy" src="{{ asset('assets/images/thumbnails/payment-process.png') }}" class="w-full h-full object-cover object-top" alt="icon">
       </div>
     </div>
 
@@ -291,7 +291,7 @@
         </p>
       </div>
       <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
-        <img src="{{ asset('assets/images/thumbnails/join-group.png') }}" class="w-full h-full object-cover object-top" alt="icon">
+        <img loading="lazy" src="{{ asset('assets/images/thumbnails/join-group.png') }}" class="w-full h-full object-cover object-top" alt="icon">
       </div>
     </div>
   </div>
@@ -308,15 +308,15 @@
         <!-- Badges -->
         <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:gap-6">
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Bank Transfer</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Virtual Account</p>
           </div>
           <div class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
+            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-4 md:w-[18px] flex shrink-0" alt="icon">
             <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Digital Wallet</p>
           </div>
         </div>
@@ -325,7 +325,7 @@
 
     <!-- Image -->
     <div class="w-full max-w-[1000px] mx-auto overflow-hidden">
-      <img
+      <img loading="lazy"
         src="{{ asset('assets/images/thumbnails/supported-payments.png') }}"
         class="w-full h-auto object-contain object-center"
         alt="Supported payment methods">
@@ -358,13 +358,8 @@
 
   <!-- Slider wrapper (FULL-BLEED) -->
   <div id="Card-Slider"
-    <<<<<<< HEAD
-    class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden
-=======
-    class=" relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden>>>>>>> 0a010d174c8a32b0232ee8fbd924fa57a989d18e
-    w-full ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] px-0">
+   class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden">
 
-    {{-- TOP SLIDER (kiri → kanan mulus / geser ke kiri) --}}
     <div id="Top-Slider" class="overflow-hidden">
       <div class="track flex w-max gap-4 md:gap-6 animate-marquee-x pl-2 md:pl-6">
         @foreach ([1,2] as $dup)
@@ -374,7 +369,7 @@
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
             <div class="flex items-center gap-3">
               <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
-                <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
+                <img loading="lazy" src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
               </div>
               <div>
                 <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
@@ -386,7 +381,7 @@
               <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
               <div class="flex items-center gap-[2px]">
                 @for ($i=0; $i<5; $i++)
-                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
+                  <img loading="lazy" src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
                   @endfor
               </div>
             </div>
@@ -407,7 +402,7 @@
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
             <div class="flex items-center gap-3">
               <div class="flex w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0">
-                <img src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
+                <img loading="lazy" src="{{ asset('assets/images/photos/'.$it['photo']) }}" class="w-full h-full object-cover" alt="{{ $it['name'] }}">
               </div>
               <div>
                 <p class="font-semibold text-base md:text-lg leading-[22px]">{{ $it['name'] }}</p>
@@ -419,7 +414,7 @@
               <p class="font-semibold leading-7 md:leading-[28px]">“{{ $it['text'] }}”</p>
               <div class="flex items-center gap-[2px]">
                 @for ($i=0; $i<5; $i++)
-                  <img src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
+                  <img loading="lazy" src="{{ asset('assets/images/icons/Star.svg') }}" class="w-5 md:w-6" alt="star">
                   @endfor
               </div>
             </div>
@@ -439,7 +434,7 @@
       <a href="#"
         class="pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-4 md:mb-0">
         <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
-        <img src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6" alt="icon">
+        <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6" alt="icon">
       </a>
     </div>
   </div>
@@ -476,7 +471,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 When does the subscription period at Patungan become active?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -499,7 +494,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 What payment methods are available on Patungan?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -520,7 +515,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 What if there are difficulties during the payment process?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -544,7 +539,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 How do I proceed with renewing my subscription on Patungan?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -565,7 +560,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 What should be done if there are issues with the subscription account?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -586,7 +581,7 @@
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
                 How do I proceed with renewing my subscription on Patungan?
               </h3>
-              <img src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
+              <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
                 alt="icon">
             </label>
@@ -605,13 +600,13 @@
 </section>
 
 
-<img src="{{asset('assets/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
+<img loading="lazy" src="{{asset('assets/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
 <footer class="py-12 md:py-[52px] bg-[linear-gradient(277.6deg,#FFFFFF_0.22%,#F5F3F6_21.18%)]">
   <div class="w-full max-w-[1280px] mx-auto px-6 md:px-[52px] flex flex-col items-center gap-6 md:gap-8">
 
     <!-- Logo -->
     <a href="#" class="inline-flex">
-      <img src="{{asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10" alt="Pakebareng.id logo">
+      <img loading="lazy" src="{{asset('assets/images/logos/logo.svg') }}" class="h-9 md:h-10" alt="Pakebareng.id logo">
     </a>
 
     <!-- Nav (center, horizontal, wrap on mobile) -->
@@ -626,13 +621,13 @@
     <!-- Social -->
     <div class="flex items-center justify-center gap-4 md:gap-5">
       <a href="#" aria-label="Instagram" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
-        <img src="{{ asset('assets/images/icons/instagram.svg') }}" class="w-5 md:w-6" alt="instagram icon">
+        <img loading="lazy" src="{{ asset('assets/images/icons/instagram.svg') }}" class="w-5 md:w-6" alt="instagram icon">
       </a>
       <a href="#" aria-label="WhatsApp" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
-        <img src="{{ asset('assets/images/icons/whatsapp.svg') }}" class="w-5 md:w-6" alt="whatsapp icon">
+        <img loading="lazy" src="{{ asset('assets/images/icons/whatsapp.svg') }}" class="w-5 md:w-6" alt="whatsapp icon">
       </a>
       <a href="#" aria-label="Tiktok" class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-patungan-border/30 flex items-center justify-center">
-        <img src="{{ asset('assets/images/icons/tiktok.svg') }}" class="w-5 md:w-6" alt="tiktok icon">
+        <img loading="lazy" src="{{ asset('assets/images/icons/tiktok.svg') }}" class="w-5 md:w-6" alt="tiktok icon">
       </a>
     </div>
 
