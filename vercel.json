@@ -11,8 +11,7 @@
             "use": "@vercel/node",
             "config": {
                 "includeFiles": ["artisan"]
-            },
-            "dest": "api/_build_laravel.js"
+            }
         },
         {
             "src": "api/index.php",
