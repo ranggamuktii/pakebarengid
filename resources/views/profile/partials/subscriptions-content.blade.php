@@ -1,42 +1,105 @@
-{{-- resources/views/front/partials/subscriptions-content.blade.php --}}
+{{-- resources/views/profile/partials/subscriptions-content.blade.php --}}
 {{-- Partial murni: TIDAK ada @extends / @section --}}
-<main class="w-full mx-auto px-16 mt-16">
-    <h1 class="text-2xl font-bold text-patungan-violet my-4">Langganan Saya</h1>
 
-    <div class="rounded-xl border border-patungan-border bg-white p-6">
+<div class="space-y-8">
+    {{-- Enhanced header with subscription theme --}}
+    <div class="bg-gradient-to-r from-patungan-green to-patungan-green/80 rounded-3xl p-8 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
+        <div class="relative flex items-center gap-4">
+            <div class="w-16 h-16 bg-white/20 rounded-3xl flex items-center justify-center">
+                <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold font-Grifter mb-2">Langganan Saya</h1>
+                <p class="text-white/80 text-lg">Kelola semua langganan dan pembayaran Anda</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- Enhanced subscriptions content with better cards --}}
+    <div class="bg-white rounded-3xl border border-patungan-border shadow-sm overflow-hidden">
         @if(isset($subscriptions) && $subscriptions->count())
-            <div class="flex flex-col gap-4">
-                @foreach($subscriptions as $s)
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-patungan-violet font-medium">{{ $s->product_name ?? 'Produk' }}</p>
-                            <p class="text-patungan-grey">TRX: {{ $s->booking_trx_id }}</p>
-                            @if(!empty($s->duration))
-                                <p class="text-patungan-grey">Durasi: {{ $s->duration }} bulan</p>
-                            @endif
+            <div class="p-8">
+                <div class="space-y-6">
+                    @foreach($subscriptions as $s)
+                        <div class="group bg-gradient-to-r from-patungan-bg-grey/30 to-white rounded-2xl border border-patungan-border p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-gradient-to-br from-patungan-green/20 to-patungan-green/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <svg class="w-7 h-7 text-patungan-green" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-patungan-black font-Grifter mb-1">{{ $s->product_name ?? 'Produk' }}</h3>
+                                        <div class="flex items-center gap-4 text-sm text-patungan-grey">
+                                            <div class="flex items-center gap-1">
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6-4h6m-6 8h6"/>
+                                                </svg>
+                                                <span>TRX: {{ $s->booking_trx_id }}</span>
+                                            </div>
+                                            @if(!empty($s->duration))
+                                                <div class="flex items-center gap-1">
+                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/>
+                                                    </svg>
+                                                    <span>{{ $s->duration }} bulan</span>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-2xl font-bold text-patungan-black font-Grifter mb-2">
+                                        Rp {{ number_format($s->total_amount, 0, ',', '.') }}
+                                    </p>
+                                    <span class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold {{ $s->is_paid ? 'bg-patungan-green/10 text-patungan-green' : 'bg-patungan-grey/10 text-patungan-grey' }}">
+                                        <div class="w-2 h-2 rounded-full {{ $s->is_paid ? 'bg-patungan-green' : 'bg-patungan-grey' }}"></div>
+                                        {{ $s->is_paid ? 'Lunas' : 'Belum Lunas' }}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <p class="text-patungan-violet font-semibold">
-                                Rp {{ number_format($s->total_amount, 0, ',', '.') }}
-                            </p>
-                            <p class="{{ $s->is_paid ? 'text-patungan-green' : 'text-patungan-grey' }}">
-                                {{ $s->is_paid ? 'Lunas' : 'Belum Lunas' }}
-                            </p>
+
+                        @if(!$loop->last)
+                            <div class="border-t border-patungan-border/50"></div>
+                        @endif
+                    @endforeach
+                </div>
+
+                {{-- Enhanced pagination --}}
+                @if($subscriptions->hasPages())
+                    <div class="mt-8 pt-6 border-t border-patungan-border">
+                        <div class="flex justify-center">
+                            {{ $subscriptions->appends(['tab' => 'subscriptions'])->links() }}
                         </div>
                     </div>
-
-                    @if(!$loop->last)
-                        <div class="border border-patungan-border"></div>
-                    @endif
-                @endforeach
-            </div>
-
-            <div class="mt-6">
-                {{-- pakai appends jika perlu tab --}}
-                {{ $subscriptions->appends(['tab' => 'subscriptions'])->links() }}
+                @endif
             </div>
         @else
-            <p class="text-patungan-grey">Belum ada langganan.</p>
+            {{-- Enhanced empty state --}}
+            <div class="p-12 text-center">
+                <div class="w-24 h-24 bg-patungan-grey/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-patungan-grey" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-patungan-black font-Grifter mb-2">Belum Ada Langganan</h3>
+                <p class="text-patungan-grey mb-6 max-w-md mx-auto">Anda belum memiliki langganan aktif. Mulai berlangganan untuk menikmati layanan kami.</p>
+                <button class="inline-flex items-center gap-2 bg-patungan-green text-white px-6 py-3 rounded-2xl font-semibold hover:bg-patungan-green/90 transition-colors duration-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Mulai Berlangganan
+                </button>
+            </div>
         @endif
     </div>
-</main>
+</div>
