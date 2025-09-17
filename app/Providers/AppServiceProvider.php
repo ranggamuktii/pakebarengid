@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use App\Models\ProductSubscription;
 use Illuminate\Support\ServiceProvider;
@@ -25,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         ProductSubscription::observe(ProductSubscriptionObserver::class);
 
         if ($this->app->environment('production')) {
-            Vite::useBuildDirectory('build');
+            URL::forceScheme('https');
         }
     }
 }
