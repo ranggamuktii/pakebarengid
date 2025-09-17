@@ -26,10 +26,6 @@ class AppServiceProvider extends ServiceProvider
         ProductSubscription::observe(ProductSubscriptionObserver::class);
 
         if ($this->app->environment('production')) {
-            Vite::useBuildDirectory('build');
-        }
-
-        if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }
     }
