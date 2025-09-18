@@ -121,18 +121,6 @@ class ProductForm
                                     ])
                                     ->columnSpanFull(),
                             ])
-                            ->rules([
-                                fn() => function (string $attribute, $value, \Closure $fail) {
-                                    foreach ((array) $value as $row) {
-                                        if (($row['type'] ?? null) === 'patungan') {
-                                            $seats = (int) ($row['seats'] ?? 0);
-                                            if ($seats < 2) {
-                                                $fail('Kapasitas paket patungan minimal 2.');
-                                            }
-                                        }
-                                    }
-                                },
-                            ]),
                     ]),
 
 
