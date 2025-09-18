@@ -15,11 +15,11 @@
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     </head>
     <!-- Updated body with brand colors -->
-    <body class="font-sans text-patungan-black antialiased bg-patungan-bg-grey">
+    <body class="font-sans text-patungan-black antialiased "  style="background: url('{{ asset('assets/images/backgrounds/background-image.jpg') }}') center / cover no-repeat fixed, #F6F7F9;">
         <div class="min-h-screen flex flex-col sm:justify-center items-center md:py-14">
 
             <!-- Enhanced card design with brand colors -->
-            <div class="w-full sm:max-w-md px-8 py-8 bg-white shadow-xl border border-patungan-border overflow-hidden sm:rounded-2xl">
+            <div class="w-full sm:max-w-md px-8 py-8 bg-white/70 shadow-xl border border-patungan-border overflow-hidden sm:rounded-2xl">
                 {{ $slot }}
             </div>
         </div>

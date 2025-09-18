@@ -30,9 +30,9 @@
   <p class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[50%] text-patungan-grey font-medium">Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner untuk menghemat pengeluaranmu!</p>
 
   <div class="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-3 md:gap-6 mt-8 md:mt-16 w-full md:w-auto">
-    <a href="#"
+    <a href="#Products"
       class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
-      <span class="font-bold text-base md:text-lg leading-5 text-white">Pesan Sekarang</span>
+      <span class="font-bold text-base md:text-lg leading-5 text-white">Lihat Layanan</span>
       <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}" class="w-5 md:w-6 flex shrink-0" alt="icon">
     </a>
 
@@ -337,12 +337,14 @@
   class="py-12 md:py-[100px] bg-[linear-gradient(180deg,rgba(255,255,255,0.5)_50%,rgba(243,239,245,0)_100%)]">
 
   {{-- Heading (boxed) --}}
-  <div class="flex flex-col gap-4 md:gap-5 text-center px-6 md:px-16 max-w-[1280px] mx-auto">
-    <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">Happy Customers</h2>
-    <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
-      Happy Customer Feedback on Our Services
-    </p>
-  </div>
+ <div class="flex flex-col gap-4 md:gap-5 text-center px-6 md:px-16 max-w-[1280px] mx-auto">
+  <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+    Pelanggan Bahagia
+  </h2>
+  <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
+    Cerita dari mereka yang sudah menggunakan layanan kami
+  </p>
+</div>
 
   @php
   $items = [
@@ -449,10 +451,10 @@
     <!-- Heading -->
     <div class="flex flex-col gap-4 md:gap-5 text-center px-0 md:px-16">
       <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
-        Frequently Asked Questions
+        Pertanyaan yang Sering Diajukan
       </h2>
       <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
-        Common Questions About Our Service
+        Pertanyaan Umum tentang Layanan Kami
       </p>
     </div>
 
@@ -469,7 +471,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                When does the subscription period at Patungan become active?
+                Kapan periode langganan di Patungan mulai aktif?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -479,7 +481,7 @@
             <!-- Konten: default tertutup, buka saat :checked -->
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -492,7 +494,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                What payment methods are available on Patungan?
+                Metode pembayaran apa saja yang tersedia di Patungan?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -500,7 +502,7 @@
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -513,7 +515,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                What if there are difficulties during the payment process?
+                Bagaimana jika ada kendala saat proses pembayaran?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -521,7 +523,7 @@
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -537,7 +539,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                How do I proceed with renewing my subscription on Patungan?
+                Bagaimana cara memperpanjang langganan di Patungan?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -545,7 +547,7 @@
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -558,7 +560,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                What should be done if there are issues with the subscription account?
+                Apa yang harus dilakukan jika ada masalah dengan akun langganan?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -566,7 +568,7 @@
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -579,7 +581,7 @@
             <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
               <input type="checkbox" class="hidden" checked>
               <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                How do I proceed with renewing my subscription on Patungan?
+                Bagaimana cara memperpanjang langganan di Patungan?
               </h3>
               <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -587,7 +589,7 @@
             </label>
             <div class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
               <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                Your subscription becomes active immediately after the payment is successfully processed. You will receive a confirmation email with the details
+                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan menerima email konfirmasi berisi detailnya.
               </p>
             </div>
           </div>
@@ -598,6 +600,7 @@
     <!-- /Columns -->
   </div>
 </section>
+
 
 
 <img loading="lazy" src="{{asset('assets/images/photos/footer-image.svg') }}" alt="footer image" class="md:w-[50%] mx-auto md:-mb-6 w-[80%] -mb-3">
