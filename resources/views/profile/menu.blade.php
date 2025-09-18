@@ -8,7 +8,6 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
 @endphp
 
 @section('content')
-<<<<<<< HEAD
   <div class="min-h-screen bg-patungan-bg-grey">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 md:pb-8">
       <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
@@ -49,8 +48,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
                    ])>
                   {{-- Enhanced subscription icon --}}
                   <div class="relative">
-                    
-                    <svg class="w-6 h-6 transition-transform group-hover:scale-110" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" fill-rule="evenodd" d="M10.213 2.538A5.499 5.499 0 0 0 1.595 8.01a.75.75 0 0 1-1.474.277a6.999 6.999 0 0 1 11.163-6.821l.612-.612a.5.5 0 0 1 .854.353V3.5a.5.5 0 0 1-.5.5H9.957a.5.5 0 0 1-.353-.853zm2.791 2.577a.75.75 0 0 1 .876.598a6.999 6.999 0 0 1-11.164 6.821l-.612.613a.5.5 0 0 1-.854-.354V10.5a.5.5 0 0 1 .5-.5h2.293a.5.5 0 0 1 .354.854l-.61.609a5.499 5.499 0 0 0 8.618-5.472a.75.75 0 0 1 .6-.876ZM7.627 3.657a.75.75 0 0 0-1.5 0V4a1.704 1.704 0 0 0-.085 3.346l1.26.275a.32.32 0 0 1-.068.63H6.52a.32.32 0 0 1-.3-.212a.75.75 0 0 0-1.415.5a1.82 1.82 0 0 0 1.321 1.17v.362a.75.75 0 0 0 1.5 0v-.362a1.82 1.82 0 0 0-.005-3.553l-1.26-.276a.204.204 0 0 1 .044-.403h.828a.32.32 0 0 1 .3.212a.75.75 0 0 0 1.415-.5a1.82 1.82 0 0 0-1.322-1.17v-.36Z" clip-rule="evenodd"/></svg>
+                    <svg class="w-6 h-6 transition-transform group-hover:scale-110"  xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" fill-rule="evenodd" d="M1.249 7.001a5.751 5.751 0 0 1 10.412-3.37l-.515.515A.5.5 0 0 0 11.5 5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.854-.354l-.592.593A7.001 7.001 0 0 0 0 7a.625.625 0 1 0 1.25 0M7 2.875c.345 0 .625.28.625.625v.557a1.79 1.79 0 0 1 1.453 1.18a.625.625 0 1 1-1.178.416a.54.54 0 0 0-.511-.361h-.903a.416.416 0 0 0-.09.823l1.376.3a1.792 1.792 0 0 1-.147 3.528v.557a.625.625 0 1 1-1.25 0v-.557a1.79 1.79 0 0 1-1.453-1.18a.625.625 0 1 1 1.178-.416a.54.54 0 0 0 .511.361h.778a.542.542 0 0 0 .116-1.071L6.13 7.336a1.666 1.666 0 0 1 .245-3.29V3.5c0-.345.28-.625.625-.625M.309 11.962A.5.5 0 0 1 0 11.5v-2A.5.5 0 0 1 .5 9h2a.5.5 0 0 1 .354.854l-.515.514a5.751 5.751 0 0 0 10.412-3.37a.625.625 0 1 1 1.25.001a7.001 7.001 0 0 1-12.555 4.262l-.592.593a.5.5 0 0 1-.545.108" clip-rule="evenodd"/></svg>
                     @if($tab==='subscriptions')
                       <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
                     @endif
@@ -116,81 +114,9 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
           @endif
         </main>
       </div>
-=======
-<div class="max-w-7xl mx-auto px-4 md:px-8 py-6 pb-20 md:pb-8">
-    <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-6">
-
-        {{-- Sidebar (desktop) --}}
-        <aside class="hidden md:block" aria-label="Menu">
-            <nav class="bg-white border border-patungan-border rounded-2xl p-2">
-                <a href="{{ route('dashboard') }}"
-                    aria-current="{{ $tab==='dashboard' ? 'page' : 'false' }}"
-                    @class([ 'flex items-center gap-3 px-4 py-3 rounded-xl transition border-l-4' , 'bg-patungan-orange/10 text-patungan-green border-patungan-green'=> $tab==='dashboard',
-                    'text-patungan-grey hover:bg-patungan-bg-grey border-transparent' => $tab!=='dashboard',
-                    ])>
-                    {{-- icon dashboard --}}
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                            d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z" />
-                    </svg>
-                    <span class="font-medium">Dashboard</span>
-                </a>
-
-                <a href="{{ route('subscriptions.index') }}"
-                    aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"
-                    @class([ 'flex items-center gap-3 px-4 py-3 rounded-xl transition border-l-4' , 'bg-patungan-orange/10 text-patungan-green border-patungan-green'=> $tab==='subscriptions',
-                    'text-patungan-grey hover:bg-patungan-bg-grey border-transparent' => $tab!=='subscriptions',
-                    ])>
-                    {{-- icon subscriptions --}}
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                            d="M21 12v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5m18-4H3m6-4h6" />
-                    </svg>
-                    <span class="font-medium">Langganan Saya</span>
-                </a>
-
-                <a href="{{ route('profile.edit') }}"
-                    aria-current="{{ $tab==='settings' ? 'page' : 'false' }}"
-                    @class([ 'flex items-center gap-3 px-4 py-3 rounded-xl transition border-l-4' , 'bg-patungan-orange/10 text-patungan-green border-patungan-green'=> $tab==='settings',
-                    'text-patungan-grey hover:bg-patungan-bg-grey border-transparent' => $tab!=='settings',
-                    ])>
-                    {{-- icon settings --}}
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                            d="M10.325 4.317a1.724 1.724 0 0 1 3.35 0l.201 1.18a1.724 1.724 0 0 0 1.003 1.28l1.06.49a1.724 1.724 0 0 1 .78 2.33l-.522 1.048c-.2.4-.2.87 0 1.27l.522 1.048a1.724 1.724 0 0 1-.78 2.33l-1.06.49a1.724 1.724 0 0 0-1.003 1.28l-.201 1.18a1.724 1.724 0 0 1-3.35 0l-.201-1.18a1.724 1.724 0 0 0-1.003-1.28l-1.06-.49a1.724 1.724 0 0 1-.78-2.33l.522-1.048c.2-.4.2-.87 0-1.27L7.28 9.597a1.724 1.724 0 0 1 .78-2.33l1.06-.49a1.724 1.724 0 0 0 1.003-1.28l.201-1.18z" />
-                        <circle cx="12" cy="12" r="2.25" stroke-width="1.8" />
-                    </svg>
-                    <span class="font-medium">Pengaturan</span>
-                </a>
-            </nav>
-
-            {{-- kartu info kecil (opsional) --}}
-            <div class="mt-4 rounded-2xl border border-patungan-border bg-patungan-bg-grey p-4">
-                <p class="text-sm text-patungan-grey">
-                    Gunakan menu untuk mengelola akun, langganan, dan pengaturan kamu.
-                </p>
-            </div>
-        </aside>
-
-        {{-- Konten --}}
-        <main class="min-w-0">
-            @if ($tab === 'dashboard')
-            @include('profile.partials.dashboard-content')
-            @elseif ($tab === 'subscriptions')
-            @include('profile.partials.subscriptions-content')
-            @elseif ($tab === 'settings')
-            @include('profile.partials.settings-content')
-            @else
-            <div class="rounded-2xl border border-patungan-border bg-white p-6">
-                <p class="text-patungan-grey">Konten tidak ditemukan.</p>
-            </div>
-            @endif
-        </main>
->>>>>>> b62e75c40ae6653458a3a190c3ec442bcb2d6a2f
     </div>
 </div>
 
-<<<<<<< HEAD
   {{-- Enhanced bottom navigation with better styling and animations --}}
   <nav class="fixed inset-x-0 bottom-0 z-50 lg:hidden border-t border-patungan-border bg-white/95 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80 shadow-2xl">
     <div class="relative">
@@ -221,7 +147,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
              aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"
              class="group flex flex-col items-center gap-1 py-3 px-2 text-xs transition-all duration-200 {{ $tab==='subscriptions' ? 'text-patungan-green' : 'text-patungan-grey' }}">
             <div class="relative p-2 rounded-2xl transition-all duration-200 {{ $tab==='subscriptions' ? 'bg-patungan-green/10 scale-110' : 'group-hover:bg-patungan-bg-grey group-hover:scale-105' }}">
-             <svg class="w-6 h-6 transition-transform group-hover:scale-110" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" fill-rule="evenodd" d="M10.213 2.538A5.499 5.499 0 0 0 1.595 8.01a.75.75 0 0 1-1.474.277a6.999 6.999 0 0 1 11.163-6.821l.612-.612a.5.5 0 0 1 .854.353V3.5a.5.5 0 0 1-.5.5H9.957a.5.5 0 0 1-.353-.853zm2.791 2.577a.75.75 0 0 1 .876.598a6.999 6.999 0 0 1-11.164 6.821l-.612.613a.5.5 0 0 1-.854-.354V10.5a.5.5 0 0 1 .5-.5h2.293a.5.5 0 0 1 .354.854l-.61.609a5.499 5.499 0 0 0 8.618-5.472a.75.75 0 0 1 .6-.876ZM7.627 3.657a.75.75 0 0 0-1.5 0V4a1.704 1.704 0 0 0-.085 3.346l1.26.275a.32.32 0 0 1-.068.63H6.52a.32.32 0 0 1-.3-.212a.75.75 0 0 0-1.415.5a1.82 1.82 0 0 0 1.321 1.17v.362a.75.75 0 0 0 1.5 0v-.362a1.82 1.82 0 0 0-.005-3.553l-1.26-.276a.204.204 0 0 1 .044-.403h.828a.32.32 0 0 1 .3.212a.75.75 0 0 0 1.415-.5a1.82 1.82 0 0 0-1.322-1.17v-.36Z" clip-rule="evenodd"/></svg>
+             <svg class="w-6 h-6 transition-transform group-hover:scale-110"  xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" fill-rule="evenodd" d="M1.249 7.001a5.751 5.751 0 0 1 10.412-3.37l-.515.515A.5.5 0 0 0 11.5 5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.854-.354l-.592.593A7.001 7.001 0 0 0 0 7a.625.625 0 1 0 1.25 0M7 2.875c.345 0 .625.28.625.625v.557a1.79 1.79 0 0 1 1.453 1.18a.625.625 0 1 1-1.178.416a.54.54 0 0 0-.511-.361h-.903a.416.416 0 0 0-.09.823l1.376.3a1.792 1.792 0 0 1-.147 3.528v.557a.625.625 0 1 1-1.25 0v-.557a1.79 1.79 0 0 1-1.453-1.18a.625.625 0 1 1 1.178-.416a.54.54 0 0 0 .511.361h.778a.542.542 0 0 0 .116-1.071L6.13 7.336a1.666 1.666 0 0 1 .245-3.29V3.5c0-.345.28-.625.625-.625M.309 11.962A.5.5 0 0 1 0 11.5v-2A.5.5 0 0 1 .5 9h2a.5.5 0 0 1 .354.854l-.515.514a5.751 5.751 0 0 0 10.412-3.37a.625.625 0 1 1 1.25.001a7.001 7.001 0 0 1-12.555 4.262l-.592.593a.5.5 0 0 1-.545.108" clip-rule="evenodd"/></svg>
               </svg>
               @if($tab==='subscriptions')
                 <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
@@ -251,45 +177,3 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
     </div>
   </nav>
 @endsection
-=======
-{{-- Bottom Tab Bar (mobile) --}}
-<nav class="fixed inset-x-0 bottom-0 z-50 md:hidden border-t border-patungan-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-    <ul class="grid grid-cols-3">
-        <li>
-            <a href="{{ route('dashboard') }}"
-                aria-current="{{ $tab==='dashboard' ? 'page' : 'false' }}"
-                class="flex flex-col items-center gap-1 py-2.5 text-xs {{ $tab==='dashboard' ? 'text-patungan-green' : 'text-patungan-grey' }}">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z" />
-                </svg>
-                <span>Dashboard</span>
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('subscriptions.index') }}"
-                aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"
-                class="flex flex-col items-center gap-1 py-2.5 text-xs {{ $tab==='subscriptions' ? 'text-patungan-green' : 'text-patungan-grey' }}">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M21 12v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5m18-4H3m6-4h6" />
-                </svg>
-                <span>Langganan</span>
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('profile.edit') }}"
-                aria-current="{{ $tab==='settings' ? 'page' : 'false' }}"
-                class="flex flex-col items-center gap-1 py-2.5 text-xs {{ $tab==='settings' ? 'text-patungan-green' : 'text-patungan-grey' }}">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M10.325 4.317a1.724 1.724 0 0 1 3.35 0l.201 1.18a1.724 1.724 0 0 0 1.003 1.28l1.06.49a1.724 1.724 0 0 1 .78 2.33l-.522 1.048c-.2.4-.2.87 0 1.27l.522 1.048a1.724 1.724 0 0 1-.78 2.33l-1.06.49a1.724 1.724 0 0 0-1.003 1.28l-.201 1.18a1.724 1.724 0 0 1-3.35 0l-.201-1.18a1.724 1.724 0 0 0-1.003-1.28l-1.06-.49a1.724 1.724 0 0 1-.78-2.33l.522-1.048c.2-.4.2-.87 0-1.27L7.28 9.597a1.724 1.724 0 0 1 .78-2.33l1.06-.49a1.724 1.724 0 0 0 1.003-1.28l.201-1.18z" />
-                    <circle cx="12" cy="12" r="2.25" stroke-width="1.8" />
-                </svg>
-                <span>Pengaturan</span>
-            </a>
-        </li>
-    </ul>
-</nav>
-@endsection
->>>>>>> b62e75c40ae6653458a3a190c3ec442bcb2d6a2f
