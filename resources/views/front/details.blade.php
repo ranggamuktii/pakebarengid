@@ -109,7 +109,7 @@
                             <p class="font-semibold leading-[25px] text-patungan-red">The balance will be refunded if the required number of people is not met within the specified time.</p>
                         </div>
                     </div>
-                    <div id="Reviews-Tab" class="tab-content flex flex-col gap-5 hidden">
+                    <div id="Reviews-Tab" class="tab-content flex flex-col gap-5">
                         Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio laudantium officiis vitae veritatis dolorem atque in ipsum eius doloribus nulla illo est tempora quos, nobis ea quis consectetur incidunt maxime. Voluptatibus quod a rerum aut dolorem, illo ipsam provident dolore nemo laudantium fugiat, suscipit accusantium, et fugit natus eligendi corrupti?
                     </div>
                 </div>
