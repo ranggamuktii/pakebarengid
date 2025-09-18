@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>Pakebareng | Platform akun premium murah</title>
+        <link rel="icon" href="{{ asset('assets/images/logos/square-logo.png') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,10 +17,10 @@
     </head>
     <!-- Updated body with brand colors -->
     <body class="font-sans text-patungan-black antialiased "  style="background: url('{{ asset('assets/images/backgrounds/background-image.jpg') }}') center / cover no-repeat fixed, #F6F7F9;">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center md:py-14">
+        <div class="min-h-screen flex flex-col  justify-center items-center md:py-12">
 
             <!-- Enhanced card design with brand colors -->
-            <div class="w-full sm:max-w-md px-8 py-8 bg-white/70 shadow-xl border border-patungan-border overflow-hidden sm:rounded-2xl">
+            <div class="w-[90%] sm:max-w-md px-8 py-8 bg-white/70 shadow-xl border border-patungan-border overflow-hidden sm:rounded-2xl">
                 {{ $slot }}
             </div>
         </div>
