@@ -24,13 +24,33 @@ class FrontController extends Controller
     }
 
 
-    public function apiIndex()
+    public function apiIndex(Request $request)
     {
-        // Method ini akan dipanggil oleh JavaScript untuk fitur "Lihat Semua"
-        $products = Product::latest()->paginate(6);
+        $query = \App\Models\Product::with(['packages.details']);
 
-        return response()->json($products);
+        // Jika ada input pencarian, tambahkan kondisi WHERE
+        if ($request->has('search') && $request->input('search') != '') {
+            $searchTerm = $request->input('search');
+            $query->where('name', 'like', '%' . $searchTerm . '%');
+        }
+
+        // Lakukan paginasi setelah semua kondisi diterapkan
+        $products = $query->latest()->paginate(6);
+
+        // Penting: appends() agar paginasi "ingat" query pencarian
+        $products->appends($request->query());
+
+        // Render komponen card menjadi HTML
+        $html = view('front.partials._product_list', ['products' => $products])->render();
+
+        // Kirim HTML beserta info halaman terakhir dan jumlah total
+        return response()->json([
+            'html' => $html,
+            'last_page' => $products->lastPage(),
+            'total' => $products->total(),
+        ]);
     }
+
     public function details(Product $product)
     {
         $product->load(['keypoints', 'packages.details']);

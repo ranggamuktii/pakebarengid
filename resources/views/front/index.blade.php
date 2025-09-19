@@ -108,7 +108,9 @@
         </div>
 
         <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
-            {{-- Produk akan dirender oleh JavaScript di sini --}}
+            @foreach ($newProducts as $product)
+        <x-product-card :product="$product" />
+    @endforeach
         </div>
 
         <div id="empty-state" class="hidden col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
@@ -573,54 +575,15 @@
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
-<script>
-  const texts = document.querySelectorAll('#slider span');
-  const sliderContainer = document.getElementById('slider-container');
-  const slider = document.getElementById('slider');
-  let currentIndex = 0;
-
-  function updateSlider() {
-    const currentText = texts[currentIndex];
-    const containerWidth = currentText.offsetWidth;
-
-    // Smoothly update the container's width
-    sliderContainer.style.transition = 'width 300ms';
-    sliderContainer.style.width = containerWidth + 'px';
-
-    // Calculate the correct offset based on each text width
-    let offset = 0;
-    for (let i = 0; i < currentIndex; i++) {
-      offset += texts[i].offsetWidth;
-    }
-
-    // Slide the text horizontally to the correct position
-    slider.style.transform = `translateX(-${offset}px)`;
-
-    // Move to the next text after 1s
-    currentIndex = (currentIndex + 1) % texts.length;
-  }
-
-  // Set initial width and position on page load
-  function setInitialWidth() {
-    const firstText = texts[0];
-    sliderContainer.style.width = firstText.offsetWidth + 'px';
-  }
-
-  // Ensure the width is correct when the page loads
-  window.addEventListener('load', () => {
-    setInitialWidth();
-    // Start the slider interval after setting initial width
-    setInterval(updateSlider, 2000);
-  });
-</script>
-
 {{-- SCRIPT UNTUK FITUR PRODUK --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        let allProducts = @json($newProducts->items()); 
+        // --- State Management ---
         let currentPage = 1;
         let lastPage = {{ $newProducts->lastPage() }};
         let isLoading = false;
+        let currentSearchTerm = '';
+        let debounceTimeout;
 
         // --- Element References ---
         const grid = document.getElementById('product-grid');
@@ -629,124 +592,76 @@
         const loadMoreIcon = document.getElementById('load-more-icon');
         const searchInput = document.getElementById('search-input');
         const emptyState = document.getElementById('empty-state');
-        
-        // --- Helper Functions ---
-        
-        // Fungsi untuk merender satu kartu produk
-        const createProductCard = (product) => {
-            const priceFormatted = new Intl.NumberFormat('id-ID').format(product.price_per_person);
-            const thumbnailUrl = product.thumbnail ? `/storage/${product.thumbnail}` : 'https://via.placeholder.com/400x180';
-            const photoUrl = product.photo ? `/storage/${product.photo}` : 'https://via.placeholder.com/62x62';
-            const detailUrl = `{{ url('/details') }}/${product.slug}`;
 
-            return `
-            <a href="${detailUrl}" class="product-card group flex flex-col rounded-[32px] overflow-hidden bg-white shadow-sm border border-transparent hover:border-patungan-orange transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-                <div class="w-full h-44 flex-shrink-0 overflow-hidden">
-                    <img loading="lazy" src="${thumbnailUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="thumbnail">
-                </div>
-                <div class="flex flex-col p-6 gap-6">
-                    <div class="flex items-center gap-4">
-                        <div class="w-[62px] h-[62px] flex-shrink-0 rounded-xl overflow-hidden p-1 bg-gray-100">
-                            <img loading="lazy" src="${photoUrl}" class="w-full h-full object-contain" alt="icon">
-                        </div>
-                        <div>
-                            <p class="font-bold text-xl leading-[25px]">${product.name}</p>
-                            <div class="flex items-center gap-1 mt-1">
-                                <img loading="lazy" src="{{ asset('assets/images/icons/Star.svg') }}" class="w-6" alt="star">
-                                <p class="font-bold text-lg">4.9</p>
-                                <p class="font-semibold text-sm text-gray-500">(2k+)</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex flex-col rounded-2xl border border-gray-200 p-4 gap-4">
-                        <div class="flex items-center justify-between">
-                            <p class="font-extrabold text-2xl text-patungan-green">Rp ${priceFormatted}</p>
-                            <div class="flex items-center rounded-lg py-1 px-3 gap-1 bg-patungan-red/10">
-                                <img loading="lazy" src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-5" alt="clock">
-                                <p class="font-bold text-sm text-patungan-red">${product.duration} Bulan</p>
-                            </div>
-                        </div>
-                        <hr class="border-gray-200/60">
-                        <div class="flex items-center gap-2">
-                            <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}" class="w-[18px]" alt="verify">
-                            <p class="font-medium text-base text-gray-600">Garansi Akun</p>
-                        </div>
-                    </div>
-                </div>
-            </a>
-            `;
-        };
-
-        // Fungsi untuk merender semua produk ke dalam grid
-        const renderProducts = (products) => {
-            if (products.length === 0) {
-                grid.innerHTML = '';
-                emptyState.style.display = 'block';
-            } else {
-                emptyState.style.display = 'none';
-                grid.innerHTML = products.map(createProductCard).join('');
-            }
-        };
-
-        // --- Event Listeners ---
-
-        // Event listener untuk tombol "Lihat Semua"
-        loadMoreBtn.addEventListener('click', async () => {
-            if (isLoading || currentPage >= lastPage) return;
-
+        // --- Fungsi Utama untuk Fetch Data ---
+        const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
             isLoading = true;
             spinner.classList.remove('hidden');
             loadMoreIcon.classList.add('hidden');
-            loadMoreBtn.disabled = true;
-
-            currentPage++;
-
+            if (!append) {
+                // Tampilkan spinner besar jika ini pencarian baru
+                grid.innerHTML = `<div class="col-span-3 text-center py-16"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-patungan-orange mx-auto"></div></div>`;
+            }
+            
             try {
-                const response = await fetch(`{{ route('api.products') }}?page=${currentPage}`);
+                const url = `{{ route('api.products') }}?page=${page}&search=${encodeURIComponent(searchTerm)}`;
+                const response = await fetch(url);
                 const data = await response.json();
-                
-                allProducts.push(...data.data);
-                lastPage = data.last_page;
-                // Hanya render produk terbaru jika tidak sedang mencari
-                if (!searchInput.value) {
-                    renderProducts(allProducts);
+
+                if (append) {
+                    grid.insertAdjacentHTML('beforeend', data.html);
+                } else {
+                    grid.innerHTML = data.html;
                 }
 
-                if (currentPage >= lastPage) {
+                currentPage = page;
+                lastPage = data.last_page;
+
+                // Tampilkan atau sembunyikan tombol "Lihat Semua"
+                if (currentPage >= lastPage || data.total === 0) {
                     loadMoreBtn.style.display = 'none';
+                } else {
+                    loadMoreBtn.style.display = 'flex';
                 }
+                
+                // Tampilkan atau sembunyikan pesan "tidak ditemukan"
+                if (data.total === 0) {
+                    emptyState.style.display = 'block';
+                    grid.innerHTML = '';
+                } else {
+                    emptyState.style.display = 'none';
+                }
+
             } catch (error) {
                 console.error('Gagal memuat produk:', error);
-                currentPage--; // Kembalikan page jika gagal
+                grid.innerHTML = `<div class="col-span-3 text-center py-16 text-red-500">Terjadi kesalahan saat memuat produk.</div>`;
             } finally {
                 isLoading = false;
                 spinner.classList.add('hidden');
                 loadMoreIcon.classList.remove('hidden');
                 loadMoreBtn.disabled = false;
             }
-        });
+        };
 
-        // Event listener untuk input pencarian
-        searchInput.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-
-            if (searchTerm) {
-                loadMoreBtn.style.display = 'none'; // Sembunyikan tombol saat mencari
-                const filteredProducts = allProducts.filter(product => 
-                    product.name.toLowerCase().includes(searchTerm)
-                );
-                renderProducts(filteredProducts);
-            } else {
-                // Tampilkan kembali tombol jika search kosong & masih ada data
-                if (currentPage < lastPage) {
-                    loadMoreBtn.style.display = 'flex';
-                }
-                renderProducts(allProducts);
+        // --- Event Listener untuk Tombol "Lihat Semua" ---
+        loadMoreBtn.addEventListener('click', () => {
+            if (!isLoading && currentPage < lastPage) {
+                fetchProducts(currentPage + 1, currentSearchTerm, true); // `true` untuk append
             }
         });
 
-        // --- Initial Render ---
-        renderProducts(allProducts);
+        // --- Event Listener untuk Input Pencarian dengan Debounce ---
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimeout);
+            const searchTerm = e.target.value.trim();
+            
+            debounceTimeout = setTimeout(() => {
+                currentSearchTerm = searchTerm;
+                fetchProducts(1, currentSearchTerm, false); // `false` untuk replace
+            }, 500); // Tunggu 500ms setelah user berhenti mengetik
+        });
+
+        // --- Initial State ---
         if (currentPage >= lastPage) {
             loadMoreBtn.style.display = 'none';
         }

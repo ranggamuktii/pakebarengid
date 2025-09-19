@@ -11,7 +11,7 @@ class FrontService
         $popularProducts = Product::where('is_popular', 1)->latest()->get();
 
         // UBAH BARIS INI:
-        $newProducts = Product::latest()->paginate(6);
+        $newProducts = Product::with(['packages.details'])->latest()->paginate(6);
 
         return compact('popularProducts', 'newProducts');
     }
