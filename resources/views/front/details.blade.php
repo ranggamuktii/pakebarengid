@@ -28,132 +28,80 @@
                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" 
                          alt="Product thumbnail">
                 </div>
-                <div class="flex flex-col p-8 gap-6">
-                    <div class="flex justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-[62px] h-[62px] flex shrink-0 rounded-xl overflow-hidden">
-                                <img src="{{Storage::url($product->photo) }}" class="w-full h-full object-contain object-center" alt="icon">
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-xl leading-[25px]">{{ $product->name }}</h2>
-                                <div class="flex items-center gap-[2px] mt-[2px]">
-                                    <img src="{{asset('assets/images/icons/Star.svg') }}" class="w-6 flex shrink-0" alt="icon">
-                                    <p class="font-bold text-lg leading-[22px]">4.9</p>
-                                    <p class="font-semibold leading-[20px] text-patungan-grey">(2120 Reviews)</p>
-                                </div>
-                            </div>
+
+                <div class="p-6 lg:p-8 space-y-6">
+                    {{-- Enhanced product header with better spacing --}}
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-white shadow-sm border border-gray-100 flex-shrink-0">
+                            <img src="{{ Storage::url($product->photo) }}" 
+                                 class="w-full h-full object-contain" 
+                                 alt="Product icon">
                         </div>
-                        <div class="flex flex-col rounded-3xl border border-patungan-border p-4 gap-4">
-                            @php
-                            $minDetail = isset($packages) ? $packages->flatMap->details->where('is_active', true)->sortBy('price')->first() : null;
-                            @endphp
-                            @if($minDetail)
-                            <div class="flex items-center justify-between space-x-6">
-                                <p class="font-bold text-xl leading-[30px]">
-                                    Rp {{ number_format($minDetail->price,0,',','.') }}
-                                    <span class="font-semibold text-lg leading-[22px] text-patungan-grey">
-                                        {{-- asumsi paket paling murah patungan/private tidak dibedakan di sini --}}
-                                        /mulai
-                                    </span>
-                                </p>
-                                {{-- badge durasi contoh: --}}
-                                <div class="flex items-center rounded-lg p-2 gap-1 bg-patungan-red/10">
-                                    <img src="{{ asset('assets/images/icons/clock-red.svg') }}" class="w-6" alt="icon">
-                                    <p class="font-bold leading-5 text-patungan-red">
-                                        {{ $minDetail->duration_value }} {{ $minDetail->duration_unit }}
-                                    </p>
+                        <div class="flex-1 min-w-0">
+                            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ $product->name }}</h2>
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1">
+                                    <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    <span class="text-lg font-semibold text-gray-900">4.9</span>
                                 </div>
+                                <span class="text-gray-500">(2,120 Reviews)</span>
                             </div>
-                            @endif
                         </div>
                     </div>
-                    <hr class="border-patungan-border">
-                    @if(($product->packages ?? collect())->isNotEmpty())
-                    @php
-                    $packages = $product->packages ?? collect();
 
-                    // id varian termurah per paket yg popular (buat badge)
-                    $popularCheapestIds = $packages
-                    ->filter(fn($p) => !empty($p->is_popular))
-                    ->mapWithKeys(function ($p) {
-                    $cheapest = optional($p->details)->sortBy('price')->first();
-                    return [$p->id => $cheapest?->id];
-                    });
+                    {{-- Added package selection below price section --}}
+                    @if($product->packages->isNotEmpty())
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Pilih Paket</h3>
 
-                    // Flatten semua varian beserta konteks paketnya
-                    $allVariants = $packages->flatMap(function ($p) use ($popularCheapestIds) {
-                    return ($p->details ?? collect())->map(function ($d) use ($p, $popularCheapestIds) {
-                    return (object)[
-                    'det' => $d,
-                    'pkg' => $p,
-                    'isPopular' => !empty($p->is_popular),
-                    'isPopularCheapest' => !empty($p->is_popular)
-                    && isset($popularCheapestIds[$p->id])
-                    && $popularCheapestIds[$p->id] === $d->id,
-                    ];
-                    });
-                    })
-                    // Opsional: urutkan global by price agar rapi
-                    ->sortBy(fn($row) => $row->det->price)
-                    ->values();
-                    @endphp
+                            <div class="space-y-4">
+                                @foreach ($product->packages as $pkg)
+                                    @php $variants = $pkg->details; @endphp
+                                    <div class="border border-gray-200 rounded-xl p-4 hover:border-blue-300 transition-colors">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-medium text-gray-900">
+                                                    {{ $pkg->name }} @if($pkg->seats) ({{ $pkg->seats }}U) @endif
+                                                </h4>
+                                                @if(!empty($pkg->is_popular))
+                                                    <span class="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full font-medium">Popular</span>
+                                                @endif
+                                            </div>
+                                            <span class="text-sm text-gray-500">{{ $variants->count() }} varian</span>
+                                        </div>
 
-                    <form id="PackageForm" method="GET" action="{{ route('front.booking', $product->slug) }}" class="flex flex-col gap-4">
-                        {{-- Grid semua varian nyatu --}}
-                        <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-3">
-                            @foreach ($allVariants as $row)
-                            @php
-                            $det = $row->det;
-                            $pkg = $row->pkg;
-                            @endphp
-                            <label
-                                class="group relative flex items-center justify-between rounded-2xl border p-4 cursor-pointer
-                       transition-transform duration-150 ease-out
-                       border-patungan-border bg-white hover:scale-[1.015]
-                       hover:shadow-lg hover:ring-1 hover:ring-patungan-green/30"
-                                data-price="{{ $det->price }}"
-                                data-duration-value="{{ $det->duration_value }}"
-                                data-duration-unit="{{ $det->duration_unit }}"
-                                data-capacity="{{ $product->capacity ?? 1 }}">
-                                {{-- Popular badge di varian termurah paket popular --}}
-                                @if($row->isPopularCheapest)
-                                <span class="absolute -top-2 -left-0 z-[1] inline-flex items-center gap-1 text-[10px] font-bold
-             px-4 py-[2px] rounded-tl-2xl rounded-br-2xl rounded-tr-lg bg-red-200 text-red-500
-             ring-1 ring-red-300 shadow-sm">
-                                    🔥 Popular
-                                </span>
-
-                                @endif
-
-                                <div class=" pr-3">
-                                    <!-- <p class="font-medium">{{ $pkg->name }} @if($pkg->seats) ({{ $pkg->seats }}U) @endif</p> -->
-                                    <p class="font-medium">{{ $pkg->name }}</p>
-                                    <p class="text-patungan-grey text-sm">
-                                        {{ $det->duration_value }} {{ $det->duration_unit }}
-                                    </p>
-                                </div>
-
-                                <div class="text-right">
-                                    <p class="font-semibold">Rp {{ number_format($det->price, 0, ',', '.') }}</p>
-                                    <input type="radio" name="package_detail_id" value="{{ $det->id }}" class="sr-only">
-                                </div>
-
-                                {{-- Outline saat dipilih --}}
-                                <span class="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-transparent
-                             group-has-[:checked]:ring-patungan-green/60 group-has-[:checked]:shadow-md"></span>
-                            </label>
-                            @endforeach
+                                        <div class="space-y-2">
+                                            @foreach ($variants as $det)
+                                                <label class="flex items-center justify-between p-3 border border-gray-100 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors package-option">
+                                                    <div>
+                                                        <p class="font-medium text-gray-900">{{ $pkg->name }}</p>
+                                                        <p class="text-sm text-gray-500">{{ $det->duration_value }} {{ $det->duration_unit }}</p>
+                                                    </div>
+                                                    <div class="flex items-center gap-3">
+                                                        <span class="font-semibold text-gray-900">Rp {{ number_format($det->price, 0, ',', '.') }}</span>
+                                                        <input type="radio" 
+                                                               name="package_detail_id" 
+                                                               value="{{ $det->id }}" 
+                                                               data-price="{{ $det->price }}"
+                                                               data-duration="{{ $det->duration_value }} {{ $det->duration_unit }}"
+                                                               data-package-name="{{ $pkg->name }}"
+                                                               class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 package-radio">
+                                                    </div>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-
-
-                        {{-- Tombol submit tersembunyi (kalau mau trigger dari CTA luar) --}}
-                        <button type="submit" class="hidden" id="PackageSubmit">Submit</button>
-                    </form>
                     @endif
 
-                    <div class="flex flex-col gap-3">
-                        <h2 class="font-bold text-xl leading-[25px]">About {{ $product->name }}</h2>
-                        <p class="font-semibold text-lg leading-[32px] text-patungan-grey">{{ $product->about }}</p>
+                    {{-- Enhanced about section --}}
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold text-gray-900">About {{ $product->name }}</h3>
+                        <p class="text-gray-600 leading-relaxed text-lg">{{ $product->about }}</p>
                     </div>
 
                     {{-- Modern features section --}}
@@ -247,36 +195,55 @@
             </div>
         </div>
 
+        {{-- Enhanced sidebar with modern sticky design --}}
+        <aside class="lg:col-span-1">
+            <div class="lg:sticky lg:top-8 space-y-6">
 
+                {{-- Modern price details card --}}
+                <div class="hidden lg:block bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Price Details</h3>
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Selected Package</span>
+                            <span class="font-semibold text-gray-900" id="selected-package">Pilih paket terlebih dahulu</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Duration</span>
+                            <span class="font-semibold text-gray-900" id="selected-duration">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Base Price</span>
+                            <span class="font-semibold text-gray-900" id="base-price">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">PPN 11%</span>
+                            <span class="font-semibold text-gray-900" id="ppn-amount">Rp 0</span>
+                        </div>
+                        <div class="border-t border-gray-200 pt-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-semibold text-gray-900">Total Price</span>
+                                <span class="text-xl font-bold text-red-600" id="total-price">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
 
-        <div id="Price-Details" class="flex flex-col w-full h-fit rounded-[32px] p-8 gap-8 bg-white overflow-hidden">
-            <h2 class="font-bold text-xl leading-[25px]">Price Details</h2>
-            <div class="flex flex-col rounded-3xl border border-patungan-border p-6 gap-6">
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Original Price</p>
-                    <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                    <button id="order-button" 
+                            disabled
+                            class="w-full bg-gray-400 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-not-allowed">
+                        <span>Pilih Paket Terlebih Dahulu</span>
+                    </button>
                 </div>
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Harga Patungan</p>
-                    <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($product->price_per_person, 0, ',', '.') }}</p>
-                </div>
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Durasi</p>
-                    <p class="font-bold text-xl leading-[25px]">{{ $product->duration }} Bulan</p>
-                </div>
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Group Capacity</p>
-                    <p class="font-bold text-xl leading-[25px]">{{ $product->capacity }}</p>
-                </div>
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">PPN 11%</p>
-                    <p class="font-bold text-xl leading-[25px]">Rp {{ number_format($totalPpn, 0, ',', '.') }}</p>
-                </div>
-                <hr class="border-patungan-border">
-                <div class="flex items-center justify-between">
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Total Price</p>
-                    <p class="font-bold text-xl leading-[25px] text-patungan-red">Rp {{ number_format($grandTotal, 0, ',', '.') }}</p>
-                </div>
+
+            </div>
+        </aside>
+    </div>
+
+    {{-- Added mobile fixed bottom bar with total price and button only --}}
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-50">
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex-1">
+                <p class="text-sm text-gray-600">Total Price</p>
+                <p class="text-xl font-bold text-red-600" id="mobile-total-price">Rp 0</p>
             </div>
             <button id="mobile-order-button" 
                     disabled
@@ -295,90 +262,89 @@
 @push('after-scripts')
 <script src="{{ asset('js/nav-tab.js') }}"></script>
 <script>
-    (function() {
-        const priceBox = document.querySelector('#Price-Details');
-        if (!priceBox) return;
+document.addEventListener('DOMContentLoaded', function() {
+    const packageRadios = document.querySelectorAll('.package-radio');
+    const selectedPackageEl = document.getElementById('selected-package');
+    const selectedDurationEl = document.getElementById('selected-duration');
+    const basePriceEl = document.getElementById('base-price');
+    const ppnAmountEl = document.getElementById('ppn-amount');
+    const totalPriceEl = document.getElementById('total-price');
+    const orderButton = document.getElementById('order-button');
+    
+    // Added mobile elements
+    const mobileTotalPriceEl = document.getElementById('mobile-total-price');
+    const mobileOrderButton = document.getElementById('mobile-order-button');
 
-        const fmt = new Intl.NumberFormat('id-ID');
+    function formatPrice(price) {
+        return 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+    }
 
-        const elOriginal = priceBox.querySelector('[data-field="original"]');
-        const elPatungan = priceBox.querySelector('[data-field="patungan"]');
-        const elDurasi = priceBox.querySelector('[data-field="durasi"]');
-        const elCapacity = priceBox.querySelector('[data-field="capacity"]'); // dipakai jika mau update kapasitas
-        const elPPN = priceBox.querySelector('[data-field="ppn"]');
-        const elTotal = priceBox.querySelector('[data-field="total"]');
+    function updatePriceDetails(selectedRadio) {
+        const price = parseInt(selectedRadio.dataset.price);
+        const duration = selectedRadio.dataset.duration;
+        const packageName = selectedRadio.dataset.packageName;
+        const ppn = Math.round(price * 0.11);
+        const total = price + ppn;
 
-        // Fallback selector jika belum diberi data-field → gunakan urutan default panel kamu
-        const getOr = (el, fallback) => el || fallback;
-        const rows = priceBox.querySelectorAll('.rounded-3xl > div.flex.items-center.justify-between');
+        // Update desktop elements
+        selectedPackageEl.textContent = packageName;
+        selectedDurationEl.textContent = duration;
+        basePriceEl.textContent = formatPrice(price);
+        ppnAmountEl.textContent = formatPrice(ppn);
+        totalPriceEl.textContent = formatPrice(total);
+        
+        // Update mobile elements
+        mobileTotalPriceEl.textContent = formatPrice(total);
 
-        const FIELDS = {
-            original: getOr(elOriginal, rows[0]?.querySelector('p:last-child')),
-            patungan: getOr(elPatungan, rows[1]?.querySelector('p:last-child')),
-            durasi: getOr(elDurasi, rows[2]?.querySelector('p:last-child')),
-            capacity: getOr(elCapacity, rows[3]?.querySelector('p:last-child')),
-            ppn: getOr(elPPN, rows[4]?.querySelector('p:last-child')),
-            total: getOr(elTotal, rows[6]?.querySelector('p:last-child'))
-        };
+        // Enable and update both desktop and mobile buttons
+        // Desktop button
+        orderButton.disabled = false;
+        orderButton.className = 'w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl cursor-pointer';
+        orderButton.innerHTML = `
+            <span>Pesan Sekarang</span>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+            </svg>
+        `;
 
-        // Update panel price details
-        function updatePricePanel({
-            price,
-            durVal,
-            durUnit,
-            capacity
-        }) {
-            const ppn = Math.round(price * 0.11);
-            const total = price + ppn;
+        // Mobile button
+        mobileOrderButton.disabled = false;
+        mobileOrderButton.className = 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap';
+        mobileOrderButton.innerHTML = `
+            <span>Pesan Sekarang</span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+            </svg>
+        `;
 
-            if (FIELDS.original) FIELDS.original.textContent = 'Rp ' + fmt.format(price);
-            if (FIELDS.patungan) FIELDS.patungan.textContent = 'Rp ' + fmt.format(price);
-            if (FIELDS.durasi) FIELDS.durasi.textContent = `${durVal} ${durUnit}`;
-            if (FIELDS.capacity && capacity) FIELDS.capacity.textContent = capacity;
-            if (FIELDS.ppn) FIELDS.ppn.textContent = 'Rp ' + fmt.format(ppn);
-            if (FIELDS.total) FIELDS.total.textContent = 'Rp ' + fmt.format(total);
+        // Create shared order function for both buttons
+        function handleOrder() {
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = '{{ route("front.booking", $product->slug) }}';
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'package_detail_id';
+            input.value = selectedRadio.value;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
         }
 
-        // Interaksi pada kartu varian
-        document.querySelectorAll('label[data-price]').forEach(lbl => {
-            lbl.addEventListener('click', () => {
-                const price = parseInt(lbl.dataset.price || '0', 10);
-                const durVal = lbl.dataset.durationValue || '';
-                const durUnit = lbl.dataset.durationUnit || '';
-                const cap = parseInt(lbl.dataset.capacity || '0', 10);
+        // Update button click handlers
+        orderButton.onclick = handleOrder;
+        mobileOrderButton.onclick = handleOrder;
+    }
 
-                const radio = lbl.querySelector('input[type="radio"]');
-                if (radio) radio.checked = true;
-
-                updatePricePanel({
-                    price,
-                    durVal,
-                    durUnit,
-                    capacity: cap
-                });
-            });
-
-            // Hover shadow hijau halus via JS class (opsional; sudah ada di CSS class)
-            lbl.addEventListener('mouseenter', () => lbl.classList.add('shadow-lg'));
-            lbl.addEventListener('mouseleave', () => lbl.classList.remove('shadow-lg'));
+    packageRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                updatePriceDetails(this);
+            }
         });
-
-        // Jika ingin tombol "Pesan Sekarang" di panel kanan memaksa submit pilihan paket:
-        const cta = document.querySelector('#Price-Details a[href*="booking"]');
-        const form = document.querySelector('#PackageForm');
-        if (cta && form) {
-            cta.addEventListener('click', (e) => {
-                // Cek ada varian yang dipilih
-                const picked = form.querySelector('input[name="package_detail_id"]:checked');
-                if (picked) {
-                    // biarkan template kamu yang handle GET ke route booking pakai querystring ?package_detail_id=...
-                    e.preventDefault();
-                    const url = new URL(cta.getAttribute('href'), window.location.origin);
-                    url.searchParams.set('package_detail_id', picked.value);
-                    window.location.href = url.toString();
-                }
-            });
-        }
-    })();
+    });
+});
 </script>
 @endpush
