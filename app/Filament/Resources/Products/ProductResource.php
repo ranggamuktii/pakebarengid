@@ -35,12 +35,12 @@ class ProductResource extends Resource
         return ProductsTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            PackagesRelationManager::class,
-        ];
-    }
+    // public static function getRelations(): array
+    // {
+    //     return [
+    //         PackagesRelationManager::class,
+    //     ];
+    // }
 
     public static function getPages(): array
     {
