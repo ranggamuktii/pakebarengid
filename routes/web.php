@@ -13,8 +13,12 @@ Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
 Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name('front.details');
 
+Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
+
 Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
 Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
+
+
 
 Route::get('/booking/payment', [BookingController::class, 'payment'])->name('front.payment');
 Route::post('/booking/payment', [BookingController::class, 'paymentStore'])->name('front.payment_store');

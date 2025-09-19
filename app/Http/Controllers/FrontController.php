@@ -15,12 +15,22 @@ class FrontController extends Controller
         $this->frontService = $frontService;
     }
 
+
+
     public function index()
     {
         $data = $this->frontService->getFrontPageData();
         return view('front.index', $data);
     }
 
+
+    public function apiIndex()
+    {
+        // Method ini akan dipanggil oleh JavaScript untuk fitur "Lihat Semua"
+        $products = Product::latest()->paginate(6);
+
+        return response()->json($products);
+    }
     public function details(Product $product)
     {
         $product->load(['keypoints', 'packages.details']);
