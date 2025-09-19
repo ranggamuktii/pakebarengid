@@ -961,6 +961,10 @@
   .aspect-\[335\/376\] {
     aspect-ratio: 335/376;
   }
+  .size-5 {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
   .h-0 {
     height: calc(var(--spacing) * 0);
   }
