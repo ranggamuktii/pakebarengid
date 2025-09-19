@@ -607,6 +607,12 @@
   .top-10 {
     top: calc(var(--spacing) * 10);
   }
+  .top-14 {
+    top: calc(var(--spacing) * 14);
+  }
+  .top-\[60px\] {
+    top: 60px;
+  }
   .top-\[112px\] {
     top: 112px;
   }
@@ -627,6 +633,9 @@
   }
   .top-\[266px\] {
     top: 266px;
+  }
+  .top-full {
+    top: 100%;
   }
   .-right-1 {
     right: calc(var(--spacing) * -1);
@@ -691,11 +700,17 @@
   .z-30 {
     z-index: 30;
   }
+  .z-40 {
+    z-index: 40;
+  }
   .z-50 {
     z-index: 50;
   }
   .z-\[1\] {
     z-index: 1;
+  }
+  .z-\[60\] {
+    z-index: 60;
   }
   .col-span-1 {
     grid-column: span 1 / span 1;
@@ -1030,6 +1045,9 @@
   .h-\[48px\] {
     height: 48px;
   }
+  .h-\[50px\] {
+    height: 50px;
+  }
   .h-\[52px\] {
     height: 52px;
   }
@@ -1305,6 +1323,10 @@
   }
   .translate-x-16 {
     --tw-translate-x: calc(var(--spacing) * 16);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * -2);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-y-16 {
@@ -2779,6 +2801,10 @@
     --tw-shadow: 0px 0px 1px 0px var(--tw-shadow-color, rgba(0,0,0,0.03)), 0px 1px 2px 0px var(--tw-shadow-color, rgba(0,0,0,0.06));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[0px_10px_30px_0px_rgba\(12\,15\,36\,0\.05\)\] {
+    --tw-shadow: 0px 10px 30px 0px var(--tw-shadow-color, rgba(12,15,36,0.05));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[0px_23px_35px_0px_\#0C0F2405\] {
     --tw-shadow: 0px 23px 35px 0px var(--tw-shadow-color, #0C0F2405);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3888,6 +3914,11 @@
       top: calc(var(--spacing) * 20);
     }
   }
+  .md\:top-\[80px\] {
+    @media (width >= 48rem) {
+      top: 80px;
+    }
+  }
   .md\:top-\[127px\] {
     @media (width >= 48rem) {
       top: 127px;
@@ -4038,6 +4069,11 @@
       display: inline;
     }
   }
+  .md\:h-8 {
+    @media (width >= 48rem) {
+      height: calc(var(--spacing) * 8);
+    }
+  }
   .md\:h-9 {
     @media (width >= 48rem) {
       height: calc(var(--spacing) * 9);
@@ -4076,6 +4112,11 @@
   .md\:h-\[62px\] {
     @media (width >= 48rem) {
       height: 62px;
+    }
+  }
+  .md\:h-\[80px\] {
+    @media (width >= 48rem) {
+      height: 80px;
     }
   }
   .md\:h-\[100px\] {

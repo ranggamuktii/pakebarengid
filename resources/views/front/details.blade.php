@@ -52,50 +52,87 @@
                     </div>
 
                     {{-- Added package selection below price section --}}
-                    @if($product->packages->isNotEmpty())
-                        <div class="bg-white rounded-xl border border-gray-200 p-6">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Pilih Paket</h3>
+                    @if(($product->packages ?? collect())->isNotEmpty())
+                    @php
+                    $packages = $product->packages ?? collect();
 
-                            <div class="space-y-4">
-                                @foreach ($product->packages as $pkg)
-                                    @php $variants = $pkg->details; @endphp
-                                    <div class="border border-gray-200 rounded-xl p-4 hover:border-blue-300 transition-colors">
-                                        <div class="flex items-center justify-between mb-3">
-                                            <div class="flex items-center gap-2">
-                                                <h4 class="font-medium text-gray-900">
-                                                    {{ $pkg->name }} @if($pkg->seats) ({{ $pkg->seats }}U) @endif
-                                                </h4>
-                                                @if(!empty($pkg->is_popular))
-                                                    <span class="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full font-medium">Popular</span>
-                                                @endif
-                                            </div>
-                                            <span class="text-sm text-gray-500">{{ $variants->count() }} varian</span>
-                                        </div>
+                    // id varian termurah per paket yg popular (buat badge)
+                    $popularCheapestIds = $packages
+                    ->filter(fn($p) => !empty($p->is_popular))
+                    ->mapWithKeys(function ($p) {
+                    $cheapest = optional($p->details)->sortBy('price')->first();
+                    return [$p->id => $cheapest?->id];
+                    });
 
-                                        <div class="space-y-2">
-                                            @foreach ($variants as $det)
-                                                <label class="flex items-center justify-between p-3 border border-gray-100 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors package-option">
-                                                    <div>
-                                                        <p class="font-medium text-gray-900">{{ $pkg->name }}</p>
-                                                        <p class="text-sm text-gray-500">{{ $det->duration_value }} {{ $det->duration_unit }}</p>
-                                                    </div>
-                                                    <div class="flex items-center gap-3">
-                                                        <span class="font-semibold text-gray-900">Rp {{ number_format($det->price, 0, ',', '.') }}</span>
-                                                        <input type="radio" 
-                                                               name="package_detail_id" 
-                                                               value="{{ $det->id }}" 
-                                                               data-price="{{ $det->price }}"
-                                                               data-duration="{{ $det->duration_value }} {{ $det->duration_unit }}"
-                                                               data-package-name="{{ $pkg->name }}"
-                                                               class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 package-radio">
-                                                    </div>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
+                    // Flatten semua varian beserta konteks paketnya
+                    $allVariants = $packages->flatMap(function ($p) use ($popularCheapestIds) {
+                    return ($p->details ?? collect())->map(function ($d) use ($p, $popularCheapestIds) {
+                    return (object)[
+                    'det' => $d,
+                    'pkg' => $p,
+                    'isPopular' => !empty($p->is_popular),
+                    'isPopularCheapest' => !empty($p->is_popular)
+                    && isset($popularCheapestIds[$p->id])
+                    && $popularCheapestIds[$p->id] === $d->id,
+                    ];
+                    });
+                    })
+                    // Opsional: urutkan global by price agar rapi
+                    ->sortBy(fn($row) => $row->det->price)
+                    ->values();
+                    @endphp
+
+                    <form id="PackageForm" method="GET" action="{{ route('front.booking', $product->slug) }}" class="flex flex-col gap-4">
+                        {{-- Grid semua varian nyatu --}}
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-3">
+                            @foreach ($allVariants as $row)
+                            @php
+                            $det = $row->det;
+                            $pkg = $row->pkg;
+                            @endphp
+                            <label
+                                class="group relative flex items-center justify-between rounded-2xl border p-4 cursor-pointer
+                       transition-transform duration-150 ease-out
+                       border-patungan-border bg-white hover:scale-[1.015]
+                       hover:shadow-lg hover:ring-1 hover:ring-patungan-green/30"
+                                data-price="{{ $det->price }}"
+                                data-duration-value="{{ $det->duration_value }}"
+                                data-duration-unit="{{ $det->duration_unit }}"
+                                data-capacity="{{ $product->capacity ?? 1 }}">
+                                {{-- Popular badge di varian termurah paket popular --}}
+                                @if($row->isPopularCheapest)
+                                <span class="absolute -top-2 -left-0 z-[1] inline-flex items-center gap-1 text-[10px] font-bold
+             px-4 py-[2px] rounded-tl-2xl rounded-br-2xl rounded-tr-lg bg-red-200 text-red-500
+             ring-1 ring-red-300 shadow-sm">
+                                    🔥 Popular
+                                </span>
+
+                                @endif
+
+                                <div class=" pr-3">
+                                    <!-- <p class="font-medium">{{ $pkg->name }} @if($pkg->seats) ({{ $pkg->seats }}U) @endif</p> -->
+                                    <p class="font-medium">{{ $pkg->name }}</p>
+                                    <p class="text-patungan-grey text-sm">
+                                        {{ $det->duration_value }} {{ $det->duration_unit }}
+                                    </p>
+                                </div>
+
+                                <div class="text-right">
+                                    <p class="font-semibold">Rp {{ number_format($det->price, 0, ',', '.') }}</p>
+                                    <input type="radio" name="package_detail_id" value="{{ $det->id }}" class="sr-only">
+                                </div>
+
+                                {{-- Outline saat dipilih --}}
+                                <span class="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-transparent
+                             group-has-[:checked]:ring-patungan-green/60 group-has-[:checked]:shadow-md"></span>
+                            </label>
+                            @endforeach
                         </div>
+
+
+                        {{-- Tombol submit tersembunyi (kalau mau trigger dari CTA luar) --}}
+                        <button type="submit" class="hidden" id="PackageSubmit">Submit</button>
+                    </form>
                     @endif
 
                     {{-- Enhanced about section --}}
@@ -149,6 +186,7 @@
                         <input type="radio" name="tab" class="hidden">
                     </label>
                 </div>
+    
 
                 <div class="flex">
                     <div id="How-It-Works-Tab" class="tab-content space-y-6">
@@ -262,89 +300,122 @@
 @push('after-scripts')
 <script src="{{ asset('js/nav-tab.js') }}"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const packageRadios = document.querySelectorAll('.package-radio');
-    const selectedPackageEl = document.getElementById('selected-package');
-    const selectedDurationEl = document.getElementById('selected-duration');
-    const basePriceEl = document.getElementById('base-price');
-    const ppnAmountEl = document.getElementById('ppn-amount');
-    const totalPriceEl = document.getElementById('total-price');
-    const orderButton = document.getElementById('order-button');
-    
-    // Added mobile elements
-    const mobileTotalPriceEl = document.getElementById('mobile-total-price');
-    const mobileOrderButton = document.getElementById('mobile-order-button');
+(function () {
+  const fmt = new Intl.NumberFormat('id-ID');
 
-    function formatPrice(price) {
-        return 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+  // --- Elemen target (sidebar & mobile) ---
+  const els = {
+    selectedPackage: document.getElementById('selected-package'),
+    selectedDuration: document.getElementById('selected-duration'),
+    basePrice:      document.getElementById('base-price'),
+    ppnAmount:      document.getElementById('ppn-amount'),
+    totalPrice:     document.getElementById('total-price'),
+    orderBtn:       document.getElementById('order-button'),
+
+    mobileTotal:    document.getElementById('mobile-total-price'),
+    mobileOrderBtn: document.getElementById('mobile-order-button'),
+  };
+
+  // Semua kartu varian
+  const variantLabels = Array.from(document.querySelectorAll('label[data-price]'));
+  if (!variantLabels.length) return;
+
+  const form = document.getElementById('PackageForm');
+
+  function rupiah(n) {
+    const v = Number.isFinite(n) ? n : 0;
+    return 'Rp ' + fmt.format(v);
+  }
+
+  function compute(price) {
+    const ppn = Math.round(price * 0.11);
+    return { ppn, total: price + ppn };
+  }
+
+  function enableCTA() {
+    // Sidebar
+    if (els.orderBtn) {
+      els.orderBtn.disabled = false;
+      els.orderBtn.classList.remove('bg-gray-400','cursor-not-allowed');
+      els.orderBtn.classList.add('bg-patungan-orange');
+      els.orderBtn.innerText = 'Pesan Sekarang';
     }
-
-    function updatePriceDetails(selectedRadio) {
-        const price = parseInt(selectedRadio.dataset.price);
-        const duration = selectedRadio.dataset.duration;
-        const packageName = selectedRadio.dataset.packageName;
-        const ppn = Math.round(price * 0.11);
-        const total = price + ppn;
-
-        // Update desktop elements
-        selectedPackageEl.textContent = packageName;
-        selectedDurationEl.textContent = duration;
-        basePriceEl.textContent = formatPrice(price);
-        ppnAmountEl.textContent = formatPrice(ppn);
-        totalPriceEl.textContent = formatPrice(total);
-        
-        // Update mobile elements
-        mobileTotalPriceEl.textContent = formatPrice(total);
-
-        // Enable and update both desktop and mobile buttons
-        // Desktop button
-        orderButton.disabled = false;
-        orderButton.className = 'w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl cursor-pointer';
-        orderButton.innerHTML = `
-            <span>Pesan Sekarang</span>
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-            </svg>
-        `;
-
-        // Mobile button
-        mobileOrderButton.disabled = false;
-        mobileOrderButton.className = 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap';
-        mobileOrderButton.innerHTML = `
-            <span>Pesan Sekarang</span>
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-            </svg>
-        `;
-
-        // Create shared order function for both buttons
-        function handleOrder() {
-            const form = document.createElement('form');
-            form.method = 'GET';
-            form.action = '{{ route("front.booking", $product->slug) }}';
-            
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'package_detail_id';
-            input.value = selectedRadio.value;
-            
-            form.appendChild(input);
-            document.body.appendChild(form);
-            form.submit();
-        }
-
-        // Update button click handlers
-        orderButton.onclick = handleOrder;
-        mobileOrderButton.onclick = handleOrder;
+    // Mobile
+    if (els.mobileOrderBtn) {
+      els.mobileOrderBtn.disabled = false;
+      els.mobileOrderBtn.classList.remove('bg-gray-400','cursor-not-allowed');
+      els.mobileOrderBtn.classList.add('bg-patungan-orange');
+      els.mobileOrderBtn.innerText = 'Pesan Sekarang';
     }
+  }
 
-    packageRadios.forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.checked) {
-                updatePriceDetails(this);
-            }
-        });
+  function updatePriceUI({ pkgName, durText, price }) {
+    const { ppn, total } = compute(price);
+
+    // Sidebar fields (kalau panel-nya ditampilkan)
+    if (els.selectedPackage) els.selectedPackage.textContent = pkgName;
+    if (els.selectedDuration) els.selectedDuration.textContent = durText;
+    if (els.basePrice) els.basePrice.textContent = rupiah(price);
+    if (els.ppnAmount) els.ppnAmount.textContent = rupiah(ppn);
+    if (els.totalPrice) els.totalPrice.textContent = rupiah(total);
+
+    // Mobile total
+    if (els.mobileTotal) els.mobileTotal.textContent = rupiah(total);
+
+    enableCTA();
+  }
+
+  function getPickedRadio() {
+    return form ? form.querySelector('input[name="package_detail_id"]:checked') : null;
+  }
+
+  function navigateToBooking() {
+    const picked = getPickedRadio();
+    if (!picked) return;
+
+    // Arahkan ke route booking + querystring package_detail_id
+    const baseHref = "{{ route('front.booking', $product->slug) }}";
+    const url = new URL(baseHref, window.location.origin);
+    url.searchParams.set('package_detail_id', picked.value);
+    window.location.href = url.toString();
+  }
+
+  // Klik varian -> check radio + update panel harga
+  variantLabels.forEach((lbl) => {
+    const radio = lbl.querySelector('input[type="radio"]');
+    lbl.addEventListener('click', () => {
+      if (radio) radio.checked = true;
+
+      const price = parseInt(lbl.dataset.price || '0', 10);
+      const durVal = lbl.dataset.durationValue || '';
+      const durUnit = lbl.dataset.durationUnit || '';
+      const pkgName = (lbl.querySelector('.font-medium')?.textContent || '').trim();
+      const durText = `${durVal} ${durUnit}`.trim();
+
+      updatePriceUI({ pkgName, durText, price });
     });
-});
+
+    // Antisipasi pilih via keyboard/tab (on change radio)
+    if (radio) {
+      radio.addEventListener('change', () => {
+        const price = parseInt(lbl.dataset.price || '0', 10);
+        const durVal = lbl.dataset.durationValue || '';
+        const durUnit = lbl.dataset.durationUnit || '';
+        const pkgName = (lbl.querySelector('.font-medium')?.textContent || '').trim();
+        const durText = `${durVal} ${durUnit}`.trim();
+        updatePriceUI({ pkgName, durText, price });
+      });
+    }
+  });
+
+  // Tombol order (sidebar & mobile)
+  if (els.orderBtn) els.orderBtn.addEventListener('click', navigateToBooking);
+  if (els.mobileOrderBtn) els.mobileOrderBtn.addEventListener('click', navigateToBooking);
+
+  // (Opsional) auto-pilih varian pertama saat load agar panel tidak kosong
+  // Komentari kalau tidak diinginkan.
+  const first = variantLabels[0];
+  if (first) first.click();
+})();
 </script>
 @endpush
