@@ -116,6 +116,16 @@
                         {{-- Tombol submit tersembunyi (kalau mau trigger dari CTA luar) --}}
                         <button type="submit" class="hidden" id="PackageSubmit">Submit</button>
                     </form>
+                    @else
+                    {{-- Empty state fallback --}}
+                    <div class="flex flex-col items-center justify-center text-center py-12 px-6 border border-gray-100 bg-gray-50 rounded-2xl shadow-sm">
+                        <img src="https://illustrations.popsy.co/gray/box-open.svg" alt="No packages" class="w-32 h-32 mb-6 opacity-80" loading="lazy" />
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Oops! Paket belum tersedia</h3>
+                        <p class="text-gray-600 mb-4 max-w-md">Saat ini belum ada paket yang tersedia untuk produk ini. Silakan cek kembali nanti atau hubungi tim kami jika Anda membutuhkan bantuan.</p>
+                        <a href="{{ route('front.index') }}" class="inline-flex items-center px-5 py-3 bg-patungan-orange text-white font-semibold rounded-xl hover:bg-orange-600 transition-all">
+                            Kembali ke Beranda
+                        </a>
+                    </div>
                     @endif
 
                     {{-- Enhanced about section --}}

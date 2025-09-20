@@ -11,6 +11,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Forms\Components\Hidden;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\ProductPackageDetail;
 
 class ProductForm
 {
@@ -90,14 +92,55 @@ class ProductForm
                                 Toggle::make('is_popular')
                                     ->label('Tandai sebagai Produk Populer')
                                     ->default(false)
+                                    ->inline(false)
                                     ->helperText('Tampilkan di bagian populer halaman utama'),
                             ])
                             ->columnSpan(1),
                     ]),
 
+
                 Fieldset::make('Paket Produk')
                     ->columnSpanFull()
                     ->schema([
+
+                        Hidden::make('id')->dehydrated(false)->default(fn(?Model $record) => $record?->id),
+
+                        Select::make('popular_detail_id')
+                            ->label('Detail Populer (unik)')
+                            ->columnSpanFull()
+                            ->searchable()
+                            ->preload()
+                            ->helperText('Pilih tepat satu detail; akan mematikan popular pada detail lain.')
+                            ->options(function ($get) {
+                                $productId = (int) ($get('id') ?? 0);
+                                if (!$productId) return [];
+                                return ProductPackageDetail::with('package')
+                                    ->whereHas('package', fn($q) => $q->where('product_id', $productId))
+                                    ->orderBy('price')
+                                    ->get()
+                                    ->mapWithKeys(fn($d) => [
+                                        $d->id => sprintf(
+                                            '%s — %d %s — Rp %s',
+                                            $d->package?->name ?? 'Paket',
+                                            (int) $d->duration_value,
+                                            strtolower($d->duration_unit),
+                                            number_format((int) $d->price, 0, ',', '.')
+                                        )
+                                    ])->toArray();
+                            })
+                            // biarkan Filament binding langsung dari model:
+                            ->default(fn(?Model $record) => $record?->popular_detail_id) // <- prefill saat edit
+                            // opsional: auto-sync state ke DB begitu dipilih (jika mau tanpa klik Save)
+                            ->live()
+                            ->afterStateUpdated(function ($state, ?Model $record) {
+                                if ($record && $state) {
+                                    // simpan pilihan & jaga keunikan popular
+                                    $record->update(['popular_detail_id' => (int) $state]);
+                                    $record->packages()->each(fn($p) => $p->details()->update(['is_popular' => false]));
+                                    \App\Models\ProductPackageDetail::whereKey((int)$state)->update(['is_popular' => true]);
+                                }
+                            }),
+
 
                         // === KOLOM KIRI: PAKET SHARING ===
                         Fieldset::make('Paket Sharing')
@@ -154,31 +197,32 @@ class ProductForm
 
                                                 TextInput::make('price')->label('Harga')->numeric()->minValue(0)->required(),
 
-                                                Toggle::make('is_popular')->label('Populer')->default(false),
+                                                // Toggle::make('is_popular')->label('Populer')->default(false),
 
                                                 Toggle::make('is_active')
                                                     ->label('Aktif')
                                                     ->default(true)
                                                     ->columnSpanFull(),
                                             ])
-                                            ->rules([
-                                                fn() => function (string $attribute, $value, \Closure $fail) {
-                                                    // hitung total popular di seluruh detail yang dikirim dari form
-                                                    $count = 0;
-                                                    foreach ((array) $value as $pkg) {
-                                                        foreach ((array) ($pkg['details'] ?? []) as $det) {
-                                                            if (!empty($det['is_popular'])) $count++;
-                                                        }
-                                                    }
-                                                    // plus kandidat dari kolom Patungan (jika dipilih)
-                                                    // (tidak terlihat di sini; akan ditangani di hook page yang menonaktifkan lainnya)
-                                                    if ($count > 1) {
-                                                        $fail('Hanya satu detail yang boleh ditandai populer.');
-                                                    }
-                                                },
-                                            ]),
+
                                     ])
-                                    ->columnSpanFull(),
+                                    ->columnSpanFull()
+                                    ->rules([
+                                        // pastikan tiap package punya minimal 1 detail valid
+                                        fn() => function (string $attribute, $value, \Closure $fail) {
+                                            if (!is_array($value) || !count($value)) return $fail('Minimal satu paket diperlukan.');
+                                            foreach ($value as $i => $pkg) {
+                                                if (empty($pkg['name'])) return $fail("Nama paket #" . ($i + 1) . " wajib diisi.");
+                                                $details = $pkg['details'] ?? [];
+                                                if (!is_array($details) || !count($details)) return $fail("Paket #" . ($i + 1) . " wajib memiliki minimal 1 detail.");
+                                                foreach ($details as $j => $det) {
+                                                    if (!(int)($det['duration_value'] ?? 0)) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh durasi.");
+                                                    if (empty($det['duration_unit'])) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh satuan durasi.");
+                                                    if (!is_numeric($det['price'] ?? null)) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh harga.");
+                                                }
+                                            }
+                                        },
+                                    ]),
                             ])
                             ->columnSpan(1),
 
@@ -196,6 +240,7 @@ class ProductForm
                                     ->numeric()
                                     ->minValue(0)
                                     ->live()
+                                    ->required(fn($get) => (bool) $get('patungan_is_enabled'))
                                     ->afterStateUpdated(function (callable $get, callable $set) {
                                         $price  = (int) ($get('patungan_price') ?? 0);
                                         $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
@@ -207,6 +252,7 @@ class ProductForm
                                     ->numeric()
                                     ->minValue(1)
                                     ->live()
+                                    ->required(fn($get) => (bool) $get('patungan_is_enabled'))
                                     ->afterStateUpdated(function (callable $get, callable $set) {
                                         $price  = (int) ($get('patungan_price') ?? 0);
                                         $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
@@ -217,11 +263,14 @@ class ProductForm
                                     ->label('Harga per Orang')
                                     ->numeric()
                                     ->readOnly()
-                                    ->minValue(0),
+                                    ->minValue(0)
+                                    ->dehydrated(false),
 
                                 TextInput::make('patungan_duration_value')
                                     ->label('Durasi')
-                                    ->numeric()->minValue(1),
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->required(fn($get) => (bool) $get('patungan_is_enabled')),
 
                                 Select::make('patungan_duration_unit')
                                     ->label('Satuan Durasi')
@@ -233,17 +282,17 @@ class ProductForm
                                         'cycle' => 'Siklus',
                                         'lifetime' => 'Seumur Hidup',
                                     ])
-                                    ->default('month'),
+                                    ->default('month')
+                                    ->required(fn($get) => (bool) $get('patungan_is_enabled')),
 
                                 Toggle::make('patungan_is_enabled')
                                     ->label('Aktifkan Paket Patungan')
                                     ->default(true)
                                     ->columnSpanFull(),
 
-                                Toggle::make('patungan_is_popular')
-                                    ->label('Tandai populer (unik)')
-                                    ->default(false)
-                                    ->helperText('Hanya satu detail yang boleh populer per produk')
+                                // Toggle::make('patungan_is_popular')
+                                //     ->label('Tandai populer (unik)')
+                                //     ->default(false)
 
                             ])
                             ->columnSpan(1),

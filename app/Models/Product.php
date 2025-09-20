@@ -26,7 +26,14 @@ class Product extends Model
         'price_per_person',
         'enable_patungan',
         'enable_private',
+        'popular_detail_id',
     ];
+
+    protected $casts = [
+        'is_popular' => 'boolean',
+        'popular_detail_id' => 'integer',
+    ];
+
 
     protected function name(): Attribute
     {
@@ -51,5 +58,10 @@ class Product extends Model
     public function packages()
     {
         return $this->hasMany(\App\Models\ProductPackage::class);
+    }
+
+    public function popularDetail()
+    {
+        return $this->belongsTo(\App\Models\ProductPackageDetail::class, 'popular_detail_id');
     }
 }
