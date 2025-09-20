@@ -28,21 +28,64 @@ class BookingController extends Controller
 
     public function booking(Product $product, Request $request)
     {
-        // JANGAN UBAH TAX/GRAND TOTAL (frontend masih bergantung)
-        $tax = 0.11;
-        $totalTaxAmount    = $tax * $product->price_per_person;
-        $grandTotalAmount  = $product->price_per_person + $totalTaxAmount;
-        $grandTotalAmount  = $product->price_per_person;
-
-        // (Baru) tangkap package_detail_id untuk prefill tampilan
-        $selectedDetail = null;
-        if ($request->filled('package_detail_id')) {
-            $selectedDetail = ProductPackageDetail::with('package')
-                ->whereHas('package', fn($q) => $q->where('product_id', $product->id))
-                ->findOrFail((int) $request->get('package_detail_id'));
+        if (! \Illuminate\Support\Facades\Auth::check()) {
+            session()->flash('toast', [
+                'type'    => 'warning',
+                'title'   => 'Login untuk pengalaman lebih baik',
+                'message' => 'Anda belum login. Anda tetap bisa lanjut, namun progress & riwayat pesanan tidak akan tersimpan ke akun.',
+            ]);
         }
 
-        return view('booking.booking', compact('product', 'totalTaxAmount', 'grandTotalAmount', 'selectedDetail'));
+        // default (legacy) — jangan ubah pola perhitungan front
+        $tax               = 0.11;
+        $basePrice         = (int) $product->price_per_person;
+        $totalTaxAmount    = (int) round($basePrice * $tax);
+        $grandTotalAmount  = $basePrice; // <- tetap base price (tanpa PPN)
+
+        // (Baru) pilihan paket dari details (varian)
+        $picked = null;
+        if ($request->filled('package_detail_id')) {
+            $detail = ProductPackageDetail::with('package')
+                ->whereHas(
+                    'package',
+                    fn($q) => $q
+                        ->where('product_id', $product->id)
+                        ->where('is_enabled', true)
+                )
+                ->findOrFail((int) $request->integer('package_detail_id'));
+
+            $picked = [
+                'detail_id'      => $detail->id,
+                'package_id'     => $detail->product_package_id,
+                'package_name'   => $detail->package->name,
+                'duration_value' => (int) $detail->duration_value,
+                'duration_unit'  => $detail->duration_unit,
+                'price'          => (int) $detail->price,                 // harga varian (per-orang / total sesuai paket)
+                'seats'          => (int) ($detail->package->seats ?? 0), // utk tampilkan kapasitas bila sharing
+                'is_sharing'     => $detail->package->name === 'Sharing Pakebareng',
+            ];
+
+            // override panel harga dengan harga varian
+            $basePrice         = $picked['price'];
+            $totalTaxAmount    = (int) round($basePrice * $tax);
+            $grandTotalAmount  = $basePrice; // tetap tanpa PPN
+        }
+
+        // Prefill form (name/email/phone)
+        $prefill = [
+            'name'  => old('name', \Illuminate\Support\Facades\Auth::user()->name  ?? ''),
+            'email' => old('email', \Illuminate\Support\Facades\Auth::user()->email ?? ''),
+            'phone' => old('phone', ''),
+        ];
+
+        return view('booking.booking', compact(
+            'product',
+            'basePrice',
+            'totalTaxAmount',
+            'grandTotalAmount',
+            'picked',
+            'prefill'
+        ));
     }
 
     public function bookingStore(Product $product, Request $request)
@@ -62,6 +105,8 @@ class BookingController extends Controller
                 }),
             ],
         ]);
+
+        // $coupon = $request->string('coupon')->toString() ?: null;
 
         // Ambil detail + paket (harga & kapasitas diambil dari sini)
         $detail  = ProductPackageDetail::with('package')->findOrFail($validated['package_detail_id']);

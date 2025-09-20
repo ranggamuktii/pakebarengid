@@ -72,6 +72,7 @@
                     @endphp
 
                     <form id="PackageForm" method="GET" action="{{ route('front.booking', $product->slug) }}" class="flex flex-col gap-4">
+
                         {{-- Grid semua varian nyatu --}}
                         <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-3">
                             @foreach ($sortedPackages as $row)
@@ -111,7 +112,6 @@
                             @endforeach
                             @endforeach
                         </div>
-
 
                         {{-- Tombol submit tersembunyi (kalau mau trigger dari CTA luar) --}}
                         <button type="submit" class="hidden" id="PackageSubmit">Submit</button>
