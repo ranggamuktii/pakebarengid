@@ -19,158 +19,219 @@ class ProductForm
         return $schema
             ->columns(1)
             ->components([
-                Fieldset::make('Details')
+
+                Fieldset::make('Informasi Produk')
+                    ->columns(2)
                     ->schema([
-                        TextInput::make('name')
-                            ->required()
-                            ->maxLength(255),
-
-                        TextInput::make('tagline')
-                            ->required()
-                            ->maxLength(255),
-
-                        FileUpload::make('thumbnail')
-                            ->image()
-                            ->disk('public')
-                            ->directory('products')
-                            ->required()
-                            ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
-
-                        FileUpload::make('photo')
-                            ->image()
-                            ->disk('public')
-                            ->directory('products')
-                            ->required()
-                            ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
-                    ]),
-
-                Fieldset::make('Additional')
-                    ->schema([
-                        Textarea::make('about')
-                            ->required(),
-
-                        Repeater::make('keypoints')
-                            ->relationship('keypoints')
+                        // === KOLOM KIRI: DETAILS ===
+                        Fieldset::make('Details')
+                            ->columns(1)
                             ->schema([
-                                TextInput::make('name')->required(),
-                            ]),
+                                TextInput::make('name')
+                                    ->label('Nama Produk')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Netflix Premium')
+                                    ->helperText('Nama lengkap dari produk yang ditawarkan'),
 
-                        Toggle::make('is_popular')
-                            ->label('Popular')
-                            ->default(false)
-                            ->required(),
+                                TextInput::make('tagline')
+                                    ->label('Tagline')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Tonton sepuasnya tanpa batas!')
+                                    ->helperText('Deskripsi singkat yang menarik perhatian'),
+
+                                FileUpload::make('thumbnail')
+                                    ->label('Thumbnail Produk')
+                                    ->image()
+                                    ->imagePreviewHeight('150')
+                                    ->disk('public')
+                                    ->directory('products')
+                                    ->required()
+                                    ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                                    ->helperText('Ukuran ideal 600x400px. Hanya file JPG, PNG, WebP, atau GIF.')
+                                    ->columnSpanFull(),
+
+                                FileUpload::make('photo')
+                                    ->label('Foto Produk Utama')
+                                    ->image()
+                                    ->imagePreviewHeight('150')
+                                    ->disk('public')
+                                    ->directory('products')
+                                    ->required()
+                                    ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                                    ->helperText('Gambar utama produk yang ditampilkan ke pengunjung.')
+                                    ->columnSpanFull(),
+                            ])
+                            ->columnSpan(1),
+
+                        // === KOLOM KANAN: ADDITIONAL ===
+                        Fieldset::make('Additional')
+                            ->columns(1)
+                            ->schema([
+                                Textarea::make('about')
+                                    ->label('Deskripsi Produk')
+                                    ->required()
+                                    ->rows(5)
+                                    ->placeholder('Ceritakan tentang produk ini...')
+                                    ->helperText('Berikan deskripsi yang informatif dan menarik'),
+
+                                Repeater::make('keypoints')
+                                    ->relationship('keypoints')
+                                    ->label('Fitur Unggulan')
+                                    ->schema([
+                                        TextInput::make('name')->required()->label('Poin')->placeholder('Contoh: Tanpa Iklan'),
+                                    ])
+                                    ->addActionLabel('Tambah Poin')
+                                    ->collapsed(),
+
+                                Toggle::make('is_popular')
+                                    ->label('Tandai sebagai Produk Populer')
+                                    ->default(false)
+                                    ->helperText('Tampilkan di bagian populer halaman utama'),
+                            ])
+                            ->columnSpan(1),
                     ]),
 
                 Fieldset::make('Paket Produk')
                     ->columnSpanFull()
                     ->schema([
-                        Repeater::make('packages')
-                            ->relationship('packages')
-                            ->label('Daftar Paket')
-                            ->minItems(1)
-                            // UBAH INI: Beri lebih banyak kolom pada Repeater induk, misal 6
-                            ->columns(6)
+
+                        // === KOLOM KIRI: PAKET SHARING ===
+                        Fieldset::make('Paket Sharing')
+                            ->columns(1)
                             ->schema([
-                                TextInput::make('name')
-                                    ->label('Nama Paket')
-                                    ->required()
-                                    ->columnspan(4)
-                                    ->disabled(fn($get) => $get('enable_patungan') === true)
-                                    ->afterStateHydrated(function (callable $get, callable $set) {
-                                        if ($get('enable_patungan') === true) $set('name', 'Sharing Pakebareng');
-                                    })
-                                    ->afterStateUpdated(function (callable $get, callable $set) {
-                                        if ($get('enable_patungan') === true) $set('name', 'Sharing Pakebareng');
-                                    }),
-
-                                Toggle::make('is_enabled')
-                                    ->label('Aktif')
-                                    ->default(true)
-                                    // TAMBAHKAN INI: Atur agar field ini memakai 1 kolom
-                                    ->columnSpan(1),
-
-                                Toggle::make('enable_patungan')->label('Aktifkan Paket Patungan')->default(false)->columnSpan(1)->live(),
-
-                                // FIELD LEGACY (muncul hanya saat patungan ON)
-                                TextInput::make('price_total')
-                                    ->label('Price')
-                                    ->numeric()->minValue(0)
-                                    ->visible(fn($get) => $get('enable_patungan') === true)
-                                    ->live()
-                                    ->afterStateUpdated(function ($set, $state,  $get) {
-                                        $seats = max(1, (int) ($get('seats') ?? 1));
-                                        $set('price_per_seat', (int) floor(((int) $state) / $seats));
-                                    }),
-
-                                TextInput::make('seats')
-                                    ->label('Capacity')
-                                    ->numeric()->minValue(1)
-                                    ->visible(fn($get) => $get('enable_patungan') === true)
-                                    ->live()
-                                    ->afterStateUpdated(function ($set, $state,  $get) {
-                                        $price = (int) ($get('price_total') ?? 0);
-                                        $seats = max(1, (int) $state);
-                                        $set('price_per_seat', $seats > 0 ? (int) floor($price / $seats) : 0);
-                                    })
-                                    ->afterStateHydrated(function ($set, $state,  $get) {
-                                        // default seats=1 jika kosong
-                                        if (empty($state)) $set('seats', 1);
-                                    }),
-
-                                TextInput::make('price_per_seat')
-                                    ->label('Price per person')
-                                    ->numeric()->minValue(0)
-                                    ->readOnly()
-                                    ->visible(fn($get) => $get('enable_patungan') === true),
-
-                                TextInput::make('duration_value')
-                                    ->label('Duration')
-                                    ->numeric()->minValue(1)
-                                    ->visible(fn($get) => $get('enable_patungan') === true),
-
-                                Select::make('duration_unit')
-                                    ->label('Unit')
-                                    ->options(['hour' => 'Hour', 'day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'cycle' => 'Cycle', 'lifetime' => 'Lifetime'])
-                                    ->visible(fn($get) => $get('enable_patungan') === true),
-
-                                // Simpan type/is_private otomatis (kompat DB & logic)
-                                Hidden::make('type')
-                                    ->dehydrated()
-                                    ->default(fn($get) => $get('enable_patungan') ? 'patungan' : (((int)($get('seats') ?? 1) === 1) ? 'private' : 'patungan')),
-                                Hidden::make('is_private')
-                                    ->dehydrated()
-                                    ->default(fn($get) => $get('enable_patungan') ? false : ((int)($get('seats') ?? 1) === 1)),
-
-
-                                // Repeater 'details' sekarang akan span selebar 6 kolom
-                                Repeater::make('details')
-                                    ->relationship('details')
-                                    ->label('Detail Paket & Harga')
+                                Repeater::make('packages')
+                                    ->relationship('packages')
+                                    ->label('Daftar Paket')
+                                    ->addActionLabel('Tambah Paket Sharing')
+                                    ->collapsed()
                                     ->minItems(1)
-                                    ->columns(4)
+                                    ->columns(2)
                                     ->columnSpanFull()
                                     ->schema([
-                                        TextInput::make('duration_value')->label('Durasi')->numeric()->minValue(1)->required(),
-                                        Select::make('duration_unit')->label('Satuan')->required()->options([
-                                            'hour' => 'Hour',
-                                            'day' => 'Day',
-                                            'week' => 'Week',
-                                            'month' => 'Month',
-                                            'cycle' => 'Cycle',
-                                            'lifetime' => 'Lifetime'
-                                        ]),
-                                        TextInput::make('price')->label('Harga')->numeric()->minValue(0)->required(),
-                                        Toggle::make('is_popular')->label('Popular')->default(false), // <-- DIPINDAH KE DETAIL
-                                        Toggle::make('is_active')->label('Aktif')->default(true)->columnSpanFull(),
+                                        TextInput::make('name')
+                                            ->label('Nama Paket')
+                                            ->required()
+                                            ->placeholder('Contoh: Paket Bulanan'),
+
+                                        Toggle::make('is_enabled')
+                                            ->label('Aktifkan Paket')
+                                            ->default(true),
+
+                                        TextInput::make('seats')
+                                            ->label('Kapasitas (seats)')
+                                            ->numeric()->minValue(1)
+                                            ->required()
+                                            ->helperText('1 = Private, >1 = Patungan'),
+
+                                        Hidden::make('type')
+                                            ->dehydrated()
+                                            ->default(fn($get) => ((int)($get('seats') ?? 1) === 1) ? 'private' : 'patungan'),
+
+                                        Hidden::make('is_private')
+                                            ->dehydrated()
+                                            ->default(fn($get) => (int)($get('seats') ?? 1) === 1),
+
+                                        Repeater::make('details')
+                                            ->relationship('details')
+                                            ->label('Detail Durasi & Harga')
+                                            ->addActionLabel('Tambah Detail Durasi')
+                                            ->collapsed()
+                                            ->minItems(1)
+                                            ->columns(4)
+                                            ->columnSpanFull()
+                                            ->schema([
+                                                TextInput::make('duration_value')->label('Durasi')->numeric()->minValue(1)->required(),
+
+                                                Select::make('duration_unit')
+                                                    ->label('Satuan')
+                                                    ->required()
+                                                    ->options([
+                                                        'hour' => 'Jam',
+                                                        'day' => 'Hari',
+                                                        'week' => 'Minggu',
+                                                        'month' => 'Bulan',
+                                                        'cycle' => 'Siklus',
+                                                        'lifetime' => 'Seumur Hidup',
+                                                    ]),
+
+                                                TextInput::make('price')->label('Harga')->numeric()->minValue(0)->required(),
+
+                                                Toggle::make('is_popular')->label('Populer')->default(false),
+
+                                                Toggle::make('is_active')
+                                                    ->label('Aktif')
+                                                    ->default(true)
+                                                    ->columnSpanFull(),
+                                            ]),
                                     ])
-                                    ->columnSpanFull(), // <- Ini sekarang akan bekerja dengan benar
+                                    ->columnSpanFull(),
                             ])
-                            ->columnSpanFull(), // Pastikan repeater 'packages' juga full span
+                            ->columnSpan(1),
+
+                        // === KOLOM KANAN: PAKET PATUNGAN ===
+                        Fieldset::make('Paket Patungan')
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('patungan_name')
+                                    ->label('Nama Paket')
+                                    ->default('Sharing Pakebareng')
+                                    ->disabled(),
+
+                                TextInput::make('patungan_price')
+                                    ->label('Harga Total')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->live()
+                                    ->afterStateUpdated(function (callable $get, callable $set) {
+                                        $price  = (int) ($get('patungan_price') ?? 0);
+                                        $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
+                                        $set('patungan_price_per_person', (int) floor($price / $seats));
+                                    }),
+
+                                TextInput::make('patungan_capacity')
+                                    ->label('Jumlah Orang')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->live()
+                                    ->afterStateUpdated(function (callable $get, callable $set) {
+                                        $price  = (int) ($get('patungan_price') ?? 0);
+                                        $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
+                                        $set('patungan_price_per_person', (int) floor($price / $seats));
+                                    }),
+
+                                TextInput::make('patungan_price_per_person')
+                                    ->label('Harga per Orang')
+                                    ->numeric()
+                                    ->readOnly()
+                                    ->minValue(0),
+
+                                TextInput::make('patungan_duration_value')
+                                    ->label('Durasi')
+                                    ->numeric()->minValue(1),
+
+                                Select::make('patungan_duration_unit')
+                                    ->label('Satuan Durasi')
+                                    ->options([
+                                        'hour' => 'Jam',
+                                        'day' => 'Hari',
+                                        'week' => 'Minggu',
+                                        'month' => 'Bulan',
+                                        'cycle' => 'Siklus',
+                                        'lifetime' => 'Seumur Hidup',
+                                    ])
+                                    ->default('month'),
+
+                                Toggle::make('patungan_is_enabled')
+                                    ->label('Aktifkan Paket Patungan')
+                                    ->default(true)
+                                    ->columnSpanFull(),
+                            ])
+                            ->columnSpan(1),
                     ]),
-
-
             ]);
     }
 }
