@@ -8,11 +8,13 @@ use App\Services\BookingService;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\StoreCheckBookingRequest;
-use App\Models\ProductSubscription;
-use App\Models\GroupParticipant;
 use App\Models\ProductPackage;
+use App\Models\ProductSubscription;
+use App\Models\ProductPackageDetail;
+use App\Models\GroupParticipant;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+
 
 
 class BookingController extends Controller
@@ -26,56 +28,75 @@ class BookingController extends Controller
 
     public function booking(Product $product, Request $request)
     {
+        // JANGAN UBAH TAX/GRAND TOTAL (frontend masih bergantung)
         $tax = 0.11;
-        $totalTaxAmount = $tax * $product->price_per_person;
-        $grandTotalAmount = $product->price_per_person + $totalTaxAmount;
-        $grandTotalAmount = $product->price_per_person;
+        $totalTaxAmount    = $tax * $product->price_per_person;
+        $grandTotalAmount  = $product->price_per_person + $totalTaxAmount;
+        $grandTotalAmount  = $product->price_per_person;
 
-        $package = null;
-        if ($request->filled('package_id')) {
-            $package = ProductPackage::where('product_id', $product->id)
-                ->where('is_enabled', true)
-                ->findOrFail($request->integer('package_id'));
+        // (Baru) tangkap package_detail_id untuk prefill tampilan
+        $selectedDetail = null;
+        if ($request->filled('package_detail_id')) {
+            $selectedDetail = ProductPackageDetail::with('package')
+                ->whereHas('package', fn($q) => $q->where('product_id', $product->id))
+                ->findOrFail((int) $request->get('package_detail_id'));
         }
 
-        return view('booking.booking', compact('product', 'totalTaxAmount', 'grandTotalAmount'));
+        return view('booking.booking', compact('product', 'totalTaxAmount', 'grandTotalAmount', 'selectedDetail'));
     }
 
-    public function bookingStore(Product $product, StoreBookingRequest $request)
+    public function bookingStore(Product $product, Request $request)
     {
+        // Validasi minimal (tetap dukung skema baru: package_detail_id)
         $validated = $request->validate([
-            'package_id' => [
+            'name'  => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email'],
+            'phone' => ['required', 'string', 'max:30'],
+            'package_detail_id' => [
                 'required',
                 'integer',
-                Rule::exists('product_packages', 'id')->where('product_id', $product->id)->where('is_enabled', true)
+                Rule::exists('product_package_details', 'id')->where(function ($q) use ($product) {
+                    $q->whereIn('product_package_id', function ($sub) use ($product) {
+                        $sub->select('id')->from('product_packages')->where('product_id', $product->id);
+                    });
+                }),
             ],
         ]);
 
-        $package = ProductPackage::findOrFail($validated['package_id']);
+        // Ambil detail + paket (harga & kapasitas diambil dari sini)
+        $detail  = ProductPackageDetail::with('package')->findOrFail($validated['package_detail_id']);
+        $package = $detail->package;
 
-        $price = $package->type === 'patungan'
-            ? (int) ($package->price_per_seat ?? 0)
-            : (int) ($package->price_total ?? 0);
+        // Harga langsung dari detail (baik patungan/private)
+        $price      = (int) $detail->price;
+        $grandTotal = $price; // tanpa PPN (ikuti alur sekarang)
 
-        $grandTotal = $price;
-
+        // Simpan subscription (pakai DB::table agar minimal perubahan)
         $subscriptionId = DB::table('product_subscriptions')->insertGetId([
-            'product_id'          => $product->id,
-            'product_package_id'  => $package->id,
-            'email'               => \Illuminate\Support\Facades\Auth::user()->email ?? $request->input('email'),
-            'is_paid'             => false,
-            'total_amount'        => $grandTotal,
-            'total_tax_amount'    => 0,
-            'duration'            => $package->duration_value,
-            'created_at'          => now(),
-            'updated_at'          => now(),
+            'product_id'                 => $product->id,
+            'product_package_id'         => $package->id,
+            'product_package_detail_id'  => $detail->id,
+            'email'                      => \Illuminate\Support\Facades\Auth::user()->email ?? $validated['email'],
+            'is_paid'                    => false,
+            'total_amount'               => $grandTotal,
+            'total_tax_amount'           => 0,
+            'duration'                   => $detail->duration_value, // simpan value (unit bisa disimpan terpisah bila ada kolom)
+            'created_at'                 => now(),
+            'updated_at'                 => now(),
         ]);
 
         try {
-            $this->bookingService->storeBookingInSession($product, $validated);
+            // Simpan sesi booking berdasar DETAIL (untuk halaman payment)
+            $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
+                'name'  => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+            ]);
+
+            // Auto-place ke grup sesuai paket (private/patungan)
             $this->bookingService->placeToGroup($subscriptionId, $package);
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Failed to store booking. Please try again.']);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['error' => 'Failed to store booking. Please try again.']);
         }
 
         return redirect()->route('front.payment');

@@ -83,63 +83,63 @@
 {{-- =================== SECTION PRODUK DIMULAI DI SINI =================== --}}
 {{-- ================================================================= --}}
 <section id="Products" class="relative w-full overflow-hidden bg-gray-50/50">
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-        <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="hidden md:block absolute top-0 -right-[220px] lg:-right-[337px] z-0" alt="eclipse bg">
-        <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}" class="hidden md:block absolute bottom-0 -left-[180px] lg:-left-[283px] z-0" alt="eclipse bg">
+  <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-top.svg') }}" class="hidden md:block absolute top-0 -right-[220px] lg:-right-[337px] z-0" alt="eclipse bg">
+    <img loading="lazy" src="{{ asset('assets/images/backgrounds/Ellipse-bottom.svg') }}" class="hidden md:block absolute bottom-0 -left-[180px] lg:-left-[283px] z-0" alt="eclipse bg">
+  </div>
+
+  <div class="relative z-10 flex flex-col w-full max-w-[1280px] mx-auto gap-8 px-4 sm:px-6 md:px-10 lg:px-16 py-12 md:py-[100px]">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
+      <div class="flex flex-col gap-3 md:gap-5">
+        <h2 class="font-bold text-sm md:text-xl text-patungan-red">Our Services</h2>
+        <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight">
+          Beragam Account bisa kamu nikmati 🥳
+        </p>
+      </div>
+
+      <div class="w-full md:w-auto">
+        <div class="relative">
+          <input type="text" id="search-input" placeholder="Cari produk..." class="w-full md:w-80 h-14 pl-12 pr-4 rounded-full border border-patungan-border focus:ring-2 focus:ring-patungan-orange focus:border-patungan-orange transition-all duration-300" />
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
     </div>
 
-    <div class="relative z-10 flex flex-col w-full max-w-[1280px] mx-auto gap-8 px-4 sm:px-6 md:px-10 lg:px-16 py-12 md:py-[100px]">
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
-            <div class="flex flex-col gap-3 md:gap-5">
-                <h2 class="font-bold text-sm md:text-xl text-patungan-red">Our Services</h2>
-                <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight">
-                    Beragam Account bisa kamu nikmati 🥳
-                </p>
-            </div>
-
-            <div class="w-full md:w-auto">
-                <div class="relative">
-                    <input type="text" id="search-input" placeholder="Cari produk..." class="w-full md:w-80 h-14 pl-12 pr-4 rounded-full border border-patungan-border focus:ring-2 focus:ring-patungan-orange focus:border-patungan-orange transition-all duration-300" />
-                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
-            @foreach ($newProducts as $product)
-        <x-product-card :product="$product" />
-    @endforeach
-        </div>
-
-        <div id="empty-state" class="hidden col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
-            <div class="flex justify-center mb-6">
-                <div class="relative w-24 h-24">
-                    <div class="absolute inset-0 bg-patungan-orange/10 rounded-full animate-ping"></div>
-                    <div class="relative flex items-center justify-center w-full h-full bg-patungan-orange/20 rounded-full">
-                        <svg class="w-10 h-10 text-patungan-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
-            <h3 class="font-bold text-xl text-gray-700">Produk tidak ditemukan</h3>
-            <p class="text-gray-500 mt-2">Coba gunakan kata kunci lain untuk menemukan produk yang Anda cari.</p>
-        </div>
-
-
-        <div class="mt-4 text-center">
-            <button id="load-more-btn" class="flex items-center mx-auto rounded-full bg-patungan-orange/10 h-14 px-9 gap-3 justify-center transition-all duration-300 hover:bg-patungan-orange/20">
-                <span class="font-bold text-patungan-green">Lihat Semua</span>
-                <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-patungan-green hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <img id="load-more-icon" src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-6" alt="icon">
-            </button>
-        </div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
+      @foreach ($newProducts as $product)
+      <x-product-card :product="$product" />
+      @endforeach
     </div>
+
+    <div id="empty-state" class="hidden col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
+      <div class="flex justify-center mb-6">
+        <div class="relative w-24 h-24">
+          <div class="absolute inset-0 bg-patungan-orange/10 rounded-full animate-ping"></div>
+          <div class="relative flex items-center justify-center w-full h-full bg-patungan-orange/20 rounded-full">
+            <svg class="w-10 h-10 text-patungan-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <h3 class="font-bold text-xl text-gray-700">Produk tidak ditemukan</h3>
+      <p class="text-gray-500 mt-2">Coba gunakan kata kunci lain untuk menemukan produk yang Anda cari.</p>
+    </div>
+
+
+    <div class="mt-4 text-center">
+      <button id="load-more-btn" class="flex items-center mx-auto rounded-full bg-patungan-orange/10 h-14 px-9 gap-3 justify-center transition-all duration-300 hover:bg-patungan-orange/20">
+        <span class="font-bold text-patungan-green">Lihat Semua</span>
+        <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-patungan-green hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <img id="load-more-icon" src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}" class="w-6" alt="icon">
+      </button>
+    </div>
+  </div>
 </section>
 {{-- =============================================================== --}}
 {{-- =================== SECTION PRODUK SELESAI DI SINI =================== --}}
@@ -280,14 +280,14 @@
   class="py-12 md:py-[100px] bg-[linear-gradient(180deg,rgba(255,255,255,0.5)_50%,rgba(243,239,245,0)_100%)]">
 
   {{-- Heading (boxed) --}}
- <div class="flex flex-col gap-4 md:gap-5 text-center px-6 md:px-16 max-w-[1280px] mx-auto">
-  <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
-    Pelanggan Bahagia
-  </h2>
-  <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
-    Cerita dari mereka yang sudah menggunakan layanan kami
-  </p>
-</div>
+  <div class="flex flex-col gap-4 md:gap-5 text-center px-6 md:px-16 max-w-[1280px] mx-auto">
+    <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+      Pelanggan Bahagia
+    </h2>
+    <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
+      Cerita dari mereka yang sudah menggunakan layanan kami
+    </p>
+  </div>
 
   @php
   $items = [
@@ -302,7 +302,7 @@
   @endphp
 
   <div id="Card-Slider"
-   class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden">
+    class="relative flex flex-col gap-8 md:gap-10 mt-6 md:mt-[30px] overflow-hidden">
 
     <div id="Top-Slider" class="overflow-hidden">
       <div class="track flex w-max gap-4 md:gap-6 animate-marquee-x pl-2 md:pl-6">
@@ -525,8 +525,8 @@
           </div>
         </div>
       </div>
-      </div>
     </div>
+  </div>
 </section>
 
 
@@ -577,94 +577,99 @@
 <script src="{{ asset('js/accordion.js') }}"></script>
 {{-- SCRIPT UNTUK FITUR PRODUK --}}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // --- State Management ---
-        let currentPage = 1;
-        let lastPage = {{ $newProducts->lastPage() }};
-        let isLoading = false;
-        let currentSearchTerm = '';
-        let debounceTimeout;
+  document.addEventListener('DOMContentLoaded', function() {
+    // --- State Management ---
+    let currentPage = 1;
+    let lastPage = {
+      {
+        $newProducts - > lastPage()
+      }
+    };
 
-        // --- Element References ---
-        const grid = document.getElementById('product-grid');
-        const loadMoreBtn = document.getElementById('load-more-btn');
-        const spinner = document.getElementById('loading-spinner');
-        const loadMoreIcon = document.getElementById('load-more-icon');
-        const searchInput = document.getElementById('search-input');
-        const emptyState = document.getElementById('empty-state');
+    let isLoading = false;
+    let currentSearchTerm = '';
+    let debounceTimeout;
 
-        // --- Fungsi Utama untuk Fetch Data ---
-        const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
-            isLoading = true;
-            spinner.classList.remove('hidden');
-            loadMoreIcon.classList.add('hidden');
-            if (!append) {
-                // Tampilkan spinner besar jika ini pencarian baru
-                grid.innerHTML = `<div class="col-span-3 text-center py-16"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-patungan-orange mx-auto"></div></div>`;
-            }
-            
-            try {
-                const url = `{{ route('api.products') }}?page=${page}&search=${encodeURIComponent(searchTerm)}`;
-                const response = await fetch(url);
-                const data = await response.json();
+    // --- Element References ---
+    const grid = document.getElementById('product-grid');
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    const spinner = document.getElementById('loading-spinner');
+    const loadMoreIcon = document.getElementById('load-more-icon');
+    const searchInput = document.getElementById('search-input');
+    const emptyState = document.getElementById('empty-state');
 
-                if (append) {
-                    grid.insertAdjacentHTML('beforeend', data.html);
-                } else {
-                    grid.innerHTML = data.html;
-                }
+    // --- Fungsi Utama untuk Fetch Data ---
+    const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
+      isLoading = true;
+      spinner.classList.remove('hidden');
+      loadMoreIcon.classList.add('hidden');
+      if (!append) {
+        // Tampilkan spinner besar jika ini pencarian baru
+        grid.innerHTML = `<div class="col-span-3 text-center py-16"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-patungan-orange mx-auto"></div></div>`;
+      }
 
-                currentPage = page;
-                lastPage = data.last_page;
+      try {
+        const url = `{{ route('api.products') }}?page=${page}&search=${encodeURIComponent(searchTerm)}`;
+        const response = await fetch(url);
+        const data = await response.json();
 
-                // Tampilkan atau sembunyikan tombol "Lihat Semua"
-                if (currentPage >= lastPage || data.total === 0) {
-                    loadMoreBtn.style.display = 'none';
-                } else {
-                    loadMoreBtn.style.display = 'flex';
-                }
-                
-                // Tampilkan atau sembunyikan pesan "tidak ditemukan"
-                if (data.total === 0) {
-                    emptyState.style.display = 'block';
-                    grid.innerHTML = '';
-                } else {
-                    emptyState.style.display = 'none';
-                }
-
-            } catch (error) {
-                console.error('Gagal memuat produk:', error);
-                grid.innerHTML = `<div class="col-span-3 text-center py-16 text-red-500">Terjadi kesalahan saat memuat produk.</div>`;
-            } finally {
-                isLoading = false;
-                spinner.classList.add('hidden');
-                loadMoreIcon.classList.remove('hidden');
-                loadMoreBtn.disabled = false;
-            }
-        };
-
-        // --- Event Listener untuk Tombol "Lihat Semua" ---
-        loadMoreBtn.addEventListener('click', () => {
-            if (!isLoading && currentPage < lastPage) {
-                fetchProducts(currentPage + 1, currentSearchTerm, true); // `true` untuk append
-            }
-        });
-
-        // --- Event Listener untuk Input Pencarian dengan Debounce ---
-        searchInput.addEventListener('input', (e) => {
-            clearTimeout(debounceTimeout);
-            const searchTerm = e.target.value.trim();
-            
-            debounceTimeout = setTimeout(() => {
-                currentSearchTerm = searchTerm;
-                fetchProducts(1, currentSearchTerm, false); // `false` untuk replace
-            }, 500); // Tunggu 500ms setelah user berhenti mengetik
-        });
-
-        // --- Initial State ---
-        if (currentPage >= lastPage) {
-            loadMoreBtn.style.display = 'none';
+        if (append) {
+          grid.insertAdjacentHTML('beforeend', data.html);
+        } else {
+          grid.innerHTML = data.html;
         }
+
+        currentPage = page;
+        lastPage = data.last_page;
+
+        // Tampilkan atau sembunyikan tombol "Lihat Semua"
+        if (currentPage >= lastPage || data.total === 0) {
+          loadMoreBtn.style.display = 'none';
+        } else {
+          loadMoreBtn.style.display = 'flex';
+        }
+
+        // Tampilkan atau sembunyikan pesan "tidak ditemukan"
+        if (data.total === 0) {
+          emptyState.style.display = 'block';
+          grid.innerHTML = '';
+        } else {
+          emptyState.style.display = 'none';
+        }
+
+      } catch (error) {
+        console.error('Gagal memuat produk:', error);
+        grid.innerHTML = `<div class="col-span-3 text-center py-16 text-red-500">Terjadi kesalahan saat memuat produk.</div>`;
+      } finally {
+        isLoading = false;
+        spinner.classList.add('hidden');
+        loadMoreIcon.classList.remove('hidden');
+        loadMoreBtn.disabled = false;
+      }
+    };
+
+    // --- Event Listener untuk Tombol "Lihat Semua" ---
+    loadMoreBtn.addEventListener('click', () => {
+      if (!isLoading && currentPage < lastPage) {
+        fetchProducts(currentPage + 1, currentSearchTerm, true); // `true` untuk append
+      }
     });
+
+    // --- Event Listener untuk Input Pencarian dengan Debounce ---
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(debounceTimeout);
+      const searchTerm = e.target.value.trim();
+
+      debounceTimeout = setTimeout(() => {
+        currentSearchTerm = searchTerm;
+        fetchProducts(1, currentSearchTerm, false); // `false` untuk replace
+      }, 500); // Tunggu 500ms setelah user berhenti mengetik
+    });
+
+    // --- Initial State ---
+    if (currentPage >= lastPage) {
+      loadMoreBtn.style.display = 'none';
+    }
+  });
 </script>
 @endpush

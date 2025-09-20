@@ -121,12 +121,6 @@ class ProductForm
                                             ->label('Aktifkan Paket')
                                             ->default(true),
 
-                                        TextInput::make('seats')
-                                            ->label('Kapasitas (seats)')
-                                            ->numeric()->minValue(1)
-                                            ->required()
-                                            ->helperText('1 = Private, >1 = Patungan'),
-
                                         Hidden::make('type')
                                             ->dehydrated()
                                             ->default(fn($get) => ((int)($get('seats') ?? 1) === 1) ? 'private' : 'patungan'),
@@ -166,6 +160,22 @@ class ProductForm
                                                     ->label('Aktif')
                                                     ->default(true)
                                                     ->columnSpanFull(),
+                                            ])
+                                            ->rules([
+                                                fn() => function (string $attribute, $value, \Closure $fail) {
+                                                    // hitung total popular di seluruh detail yang dikirim dari form
+                                                    $count = 0;
+                                                    foreach ((array) $value as $pkg) {
+                                                        foreach ((array) ($pkg['details'] ?? []) as $det) {
+                                                            if (!empty($det['is_popular'])) $count++;
+                                                        }
+                                                    }
+                                                    // plus kandidat dari kolom Patungan (jika dipilih)
+                                                    // (tidak terlihat di sini; akan ditangani di hook page yang menonaktifkan lainnya)
+                                                    if ($count > 1) {
+                                                        $fail('Hanya satu detail yang boleh ditandai populer.');
+                                                    }
+                                                },
                                             ]),
                                     ])
                                     ->columnSpanFull(),
@@ -229,6 +239,12 @@ class ProductForm
                                     ->label('Aktifkan Paket Patungan')
                                     ->default(true)
                                     ->columnSpanFull(),
+
+                                Toggle::make('patungan_is_popular')
+                                    ->label('Tandai populer (unik)')
+                                    ->default(false)
+                                    ->helperText('Hanya satu detail yang boleh populer per produk')
+
                             ])
                             ->columnSpan(1),
                     ]),
