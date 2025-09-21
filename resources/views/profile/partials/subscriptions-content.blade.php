@@ -19,81 +19,143 @@
         </div>
     </div>
 
-    {{-- Enhanced subscriptions content with better cards --}}
+    {{-- Daftar langganan (lebih jelas & mudah dipindai) --}}
     <div class="bg-white rounded-3xl border border-patungan-border shadow-sm overflow-hidden">
         @if(isset($subscriptions) && $subscriptions->count())
-        <div class="p-8">
-            <div class="space-y-6">
+        <div class="p-6 sm:p-8">
+
+            {{-- Controls: filter status + jumlah --}}
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="inline-flex items-center rounded-xl border border-patungan-border overflow-hidden">
+                    <button type="button" class="sub-filter px-3 py-2 text-sm font-semibold bg-patungan-bg-grey/70"
+                        data-filter="all">Semua</button>
+                    <button type="button" class="sub-filter px-3 py-2 text-sm font-semibold hover:bg-patungan-bg-grey/50"
+                        data-filter="paid">Lunas</button>
+                    <button type="button" class="sub-filter px-3 py-2 text-sm font-semibold hover:bg-patungan-bg-grey/50"
+                        data-filter="unpaid">Belum Lunas</button>
+                </div>
+                <span class="text-sm text-patungan-grey">{{ $subscriptions->count() }} langganan</span>
+            </div>
+
+            <div class="space-y-5">
                 @foreach($subscriptions as $s)
-                <div class="group bg-gradient-to-r from-patungan-bg-grey/30 to-white rounded-2xl border border-patungan-border p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-gradient-to-br from-patungan-green/20 to-patungan-green/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <svg class="w-7 h-7 text-patungan-green" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-bold text-patungan-black font-Grifter mb-1">{{ $s->product_name ?? 'Produk' }}</h3>
-                                <div class="flex items-center gap-4 text-sm text-patungan-grey">
-                                    <div class="flex items-center gap-1">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6-4h6m-6 8h6" />
-                                        </svg>
-                                        <span>TRX: {{ $s->booking_trx_id }}</span>
+                @php
+                $isPaid = (bool)($s->is_paid ?? false);
+                $statusCl = $isPaid ? 'bg-patungan-green/10 text-patungan-green' : 'bg-patungan-grey/10 text-patungan-grey';
+                $dotCl = $isPaid ? 'bg-patungan-green' : 'bg-patungan-grey';
+
+                $hasGroup = !empty($s->group);
+                $joined = $hasGroup ? (int)($s->group->participant_count ?? 0) : 0;
+                $cap = $hasGroup ? max(1, (int)($s->group->max_capacity ?? 1)) : 1;
+                $pct = $hasGroup ? min(100, round(($joined / max($cap,1)) * 100)) : 0;
+
+                // Aman dari null
+                $latestMessage = optional(optional($s->group)->groupMessages)->first();
+                @endphp
+
+                <article
+                    class="subscription-card group rounded-2xl border border-patungan-border bg-white px-5 py-5 sm:px-6 sm:py-6 hover:shadow-lg transition-all duration-200"
+                    data-status="{{ $isPaid ? 'paid' : 'unpaid' }}">
+
+                    {{-- BARIS ATAS: Produk + TRX + Durasi | Harga + Status --}}
+                    <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+                        <div class="min-w-0">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-patungan-green/20 to-patungan-green/10 rounded-xl grid place-items-center flex-shrink-0">
+                                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-patungan-green" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="text-lg sm:text-xl font-bold text-patungan-black font-Grifter truncate">
+                                        {{ $s->product_name ?? 'Produk' }}
+                                    </h3>
+
+                                    {{-- META: TRX (copy) • Durasi --}}
+                                    <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-patungan-grey">
+                                        <div class="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 bg-patungan-bg-grey/80">
+                                            <span class="font-medium">TRX:</span>
+                                            <code id="trx-{{ $loop->index }}" class="font-mono tracking-wide text-patungan-black">{{ $s->booking_trx_id }}</code>
+                                            <button type="button"
+                                                class="js-copy rounded-md border border-patungan-border/70 px-1.5 py-0.5 text-[12px] hover:bg-white active:scale-95"
+                                                aria-label="Salin TRX"
+                                                data-copy-target="#trx-{{ $loop->index }}">
+                                                Salin
+                                            </button>
+                                        </div>
+
+                                        @if(!empty($s->duration))
+                                        <span class="flex items-center gap-1">
+                                            <svg class="w-4 h-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                <circle cx="12" cy="12" r="10" stroke-width="2" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2" />
+                                            </svg>
+                                            {{ $s->duration }} bulan
+                                        </span>
+                                        @endif
                                     </div>
-                                    @if(!empty($s->duration))
-                                    <div class="flex items-center gap-1">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                            <circle cx="12" cy="12" r="10" stroke-width="2" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2" />
-                                        </svg>
-                                        <span>{{ $s->duration }} bulan</span>
-                                    </div>
-                                    @endif
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-bold text-patungan-black font-Grifter mb-2">
+
+                        <div class="text-right shrink-0">
+                            <p class="text-xl sm:text-2xl font-bold text-patungan-black font-Grifter">
                                 Rp {{ number_format($s->total_amount, 0, ',', '.') }}
                             </p>
-                            <span class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold {{ $s->is_paid ? 'bg-patungan-green/10 text-patungan-green' : 'bg-patungan-grey/10 text-patungan-grey' }}">
-                                <div class="w-2 h-2 rounded-full {{ $s->is_paid ? 'bg-patungan-green' : 'bg-patungan-grey' }}"></div>
-                                {{ $s->is_paid ? 'Lunas' : 'Belum Lunas' }}
+                            <span class="mt-2 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold {{ $statusCl }}">
+                                <span class="w-2 h-2 rounded-full {{ $dotCl }}"></span>
+                                {{ $isPaid ? 'Lunas' : 'Belum Lunas' }}
                             </span>
                         </div>
                     </div>
 
-                    {{-- Tambahkan informasi grup dan pesan --}}
-                    @if($s->group)
-                    <div class="mt-4 pt-4 border-t border-patungan-border/50 text-sm space-y-1">
-                        <p class="font-semibold text-patungan-black">
-                            Grup: {{ $s->group->participant_count }}/{{ $s->group->max_capacity }} anggota
-                        </p>
-                        @php
-                        $latestMessage = $s->group->groupMessages->first();
-                        @endphp
-                        <p class="text-patungan-grey">
-                            Pesan terakhir:
-                            @if($latestMessage)
-                            "{{ \Illuminate\Support\Str::limit($latestMessage->message, 40) }}" – {{ $latestMessage->created_at->diffForHumans() }}
+                    {{-- BARIS BAWAH (opsional jika ada grup): Progress + Sisa/Penuh + Pesan terakhir + CTA --}}
+                    @if($hasGroup)
+                    <div class="mt-4 rounded-xl border border-patungan-border/60 p-4 bg-patungan-bg-grey/40">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <p class="font-semibold text-patungan-black">
+                                Grup: {{ $joined }}/{{ $cap }} anggota
+                            </p>
+                            @if($joined >= $cap)
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Penuh</span>
                             @else
-                            Belum ada pesan
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Tersisa {{ $cap - $joined }} kursi
+                            </span>
                             @endif
-                        </p>
-                        {{-- Ganti anchor dengan form POST ke check booking details --}}
-                        <form method="POST" action="{{ route('front.check_booking_details') }}" class="inline">
-                            @csrf
-                            <input type="hidden" name="booking_trx_id" value="{{ $s->booking_trx_id }}">
-                            <input type="hidden" name="phone" value="{{ $s->phone }}">
-                            <button type="submit" class="text-patungan-green underline font-medium">
-                                Lihat detail grup &amp; pesan
-                            </button>
-                        </form>
+                        </div>
+                        <div class="mt-2 h-2 w-full rounded-full bg-white/70 overflow-hidden">
+                            <div class="h-full rounded-full bg-patungan-green transition-all" style="width: {{ $pct }}%"></div>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                            {{-- Pesan terakhir (satu baris, aman dari null) --}}
+                            <p class="text-sm text-patungan-grey line-clamp-1">
+                                @if($latestMessage)
+                                “{{ \Illuminate\Support\Str::limit($latestMessage->message, 80) }}”
+                                <span class="text-xs">— {{ optional($latestMessage->created_at)->diffForHumans() }}</span>
+                                @else
+                                Belum ada pesan
+                                @endif
+                            </p>
+
+                            {{-- CTA: Chat Admin / cek booking details --}}
+                            <form method="POST" action="{{ route('front.check_booking_details') }}" class="inline-block">
+                                @csrf
+                                <input type="hidden" name="booking_trx_id" value="{{ $s->booking_trx_id }}">
+                                <input type="hidden" name="phone" value="{{ $s->phone }}">
+                                <button type="submit"
+                                    class="inline-flex items-center gap-2 rounded-xl bg-patungan-green text-white px-4 py-2 font-semibold hover:bg-patungan-green/90 transition-colors">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10z" />
+                                    </svg>
+                                    Chat Admin
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     @endif
-                </div>
+                </article>
 
                 @if(!$loop->last)
                 <div class="border-t border-patungan-border/50"></div>
@@ -101,7 +163,7 @@
                 @endforeach
             </div>
 
-            {{-- Enhanced pagination --}}
+            {{-- Pagination --}}
             @if($subscriptions->hasPages())
             <div class="mt-8 pt-6 border-t border-patungan-border">
                 <div class="flex justify-center">
@@ -111,7 +173,7 @@
             @endif
         </div>
         @else
-        {{-- Enhanced empty state --}}
+        {{-- Empty state --}}
         <div class="p-12 text-center">
             <div class="w-24 h-24 bg-patungan-grey/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg class="w-12 h-12 text-patungan-grey" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -131,3 +193,47 @@
         @endif
     </div>
 </div>
+
+@push('after-scripts')
+<script>
+    // Copy TRX
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.js-copy');
+        if (!btn) return;
+        const target = document.querySelector(btn.dataset.copyTarget);
+        if (!target) return;
+        const text = (target.textContent || '').trim();
+        if (!text) return;
+        (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => {
+            const old = btn.textContent;
+            btn.textContent = 'Tersalin';
+            setTimeout(() => {
+                btn.textContent = old;
+            }, 1200);
+        });
+    }, {
+        passive: true
+    });
+
+    // Filter status
+    (function() {
+        const buttons = Array.from(document.querySelectorAll('.sub-filter'));
+        const cards = Array.from(document.querySelectorAll('.subscription-card'));
+
+        function setActive(btn) {
+            buttons.forEach(b => b.classList.remove('bg-patungan-bg-grey/70'));
+            btn.classList.add('bg-patungan-bg-grey/70');
+        }
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setActive(btn);
+                const f = btn.dataset.filter;
+                cards.forEach(c => {
+                    const st = c.dataset.status;
+                    c.style.display = (f === 'all' || f === st) ? '' : 'none';
+                });
+            });
+        });
+    })();
+</script>
+@endpush
