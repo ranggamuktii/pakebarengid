@@ -63,22 +63,10 @@ class FrontController extends Controller
 
         // $defaultPackage = $packages->firstWhere('is_default', true) ?? $packages->first();
 
-        $ppn = 0.11;
         $price = $product->price_per_person;
 
-        $totalPpn = $price * $ppn;
+        $grandTotal = $price;
 
-        // if ($defaultPackage) {
-        //     $price = $defaultPackage->type === 'patungan'
-        //         ? (int) ($defaultPackage->price_per_seat ?? 0)
-        //         : (int) ($defaultPackage->price_total ?? 0);
-        // } else {
-        //     $price = (int) ($product->price_per_person ?? 0);
-        // }
-
-        $grandTotal = $totalPpn + $price;
-        // $grandTotal = $price;
-
-        return view('front.details', compact('product', 'packages', 'grandTotal', 'totalPpn'));
+        return view('front.details', compact('product', 'packages', 'grandTotal'));
     }
 }

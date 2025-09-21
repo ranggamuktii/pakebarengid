@@ -227,8 +227,7 @@
                 $isSharing = isset($package) ? empty($package->is_private) : ($seats > 1);
                 $originalPrice = $isSharing ? ($perPerson * max($seats,1)) : $perPerson;
 
-                $ppn = (int)($booking['total_ppn'] ?? 0); // ikuti snapshot
-                $total = (int)($booking['total_amount'] ?? ($perPerson + $ppn));
+                $total = (int)($booking['total_amount'] ?? ($perPerson));
                 @endphp
 
                 <!-- Rincian Harga -->
@@ -265,13 +264,6 @@
                             <span class="font-semibold">{{ (int)($booking['seats'] ?? $package->seats ?? 1) }}</span>
                         </div>
                         @endif
-
-                        <div class="flex justify-between">
-                            <span class="text-gray-600 font-medium">PPN 11%</span>
-                            <span class="font-semibold">
-                                Rp {{ number_format((int)($booking['total_ppn'] ?? 0), 0, ',', '.') }}
-                            </span>
-                        </div>
 
                         <hr class="border-slate-100">
                         <div class="flex justify-between">

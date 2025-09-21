@@ -250,10 +250,6 @@
                             <span class="text-gray-600">Base Price</span>
                             <span class="font-semibold text-gray-900" id="base-price">Rp 0</span>
                         </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">PPN 11%</span>
-                            <span class="font-semibold text-gray-900" id="ppn-amount">Rp 0</span>
-                        </div>
                         <div class="border-t border-gray-200 pt-4">
                             <div class="flex justify-between items-center">
                                 <span class="text-lg font-semibold text-gray-900">Total Price</span>
@@ -302,12 +298,11 @@
         const seatsRow = document.getElementById('row-seats');
         const seatsVal = document.getElementById('selected-seats');
 
-        // --- Elemen target (sidebar & mobile) ---
+        // Elemen target (sidebar & mobile)
         const els = {
             selectedPackage: document.getElementById('selected-package'),
             selectedDuration: document.getElementById('selected-duration'),
             basePrice: document.getElementById('base-price'),
-            ppnAmount: document.getElementById('ppn-amount'),
             totalPrice: document.getElementById('total-price'),
             orderBtn: document.getElementById('order-button'),
 
@@ -324,14 +319,6 @@
         function rupiah(n) {
             const v = Number.isFinite(n) ? n : 0;
             return 'Rp ' + fmt.format(v);
-        }
-
-        function compute(price) {
-            const ppn = Math.round(price * 0.11);
-            return {
-                ppn,
-                total: price + ppn
-            };
         }
 
         function enableCTA() {
@@ -357,25 +344,16 @@
             price,
             seats
         }) {
-            const {
-                ppn,
-                total
-            } = compute(price);
+            const total = price;
 
-            // Sidebar fields (kalau panel-nya ditampilkan)
             if (els.selectedPackage) els.selectedPackage.textContent = pkgName;
             if (els.selectedDuration) els.selectedDuration.textContent = durText;
             if (els.basePrice) els.basePrice.textContent = rupiah(price);
-            if (els.ppnAmount) els.ppnAmount.textContent = rupiah(ppn);
             if (els.totalPrice) els.totalPrice.textContent = rupiah(total);
-
-            // Mobile total
             if (els.mobileTotal) els.mobileTotal.textContent = rupiah(total);
 
             // Tampilkan jumlah orang hanya untuk “Sharing Pakebareng”
-
             if (seatsRow && seatsVal) {
-
                 if ((pkgName || '').trim() === 'Sharing Pakebareng') {
                     seatsVal.textContent = String(seats ?? 1);
                     seatsRow.style.display = '';
@@ -395,49 +373,38 @@
             const picked = getPickedRadio();
             if (!picked) return;
 
-            // Arahkan ke route booking + querystring package_detail_id
             const baseHref = "{{ route('front.booking', $product->slug) }}";
             const url = new URL(baseHref, window.location.origin);
             url.searchParams.set('package_detail_id', picked.value);
             window.location.href = url.toString();
         }
 
-        // Klik varian -> check radio + update panel harga
+        // Klik/ubah varian -> check radio + update panel harga
         variantLabels.forEach((lbl) => {
             const radio = lbl.querySelector('input[type="radio"]');
-            lbl.addEventListener('click', () => {
-                if (radio) radio.checked = true;
 
+            const updateFromLabel = () => {
                 const price = parseInt(lbl.dataset.price || '0', 10);
                 const durVal = lbl.dataset.durationValue || '';
                 const durUnit = lbl.dataset.durationUnit || '';
                 const pkgName = (lbl.querySelector('.font-medium')?.textContent || '').trim();
                 const durText = `${durVal} ${durUnit}`.trim();
                 const seats = parseInt(lbl.dataset.capacity || '1', 10);
-
                 updatePriceUI({
                     pkgName,
                     durText,
                     price,
                     seats
                 });
+            };
+
+            lbl.addEventListener('click', () => {
+                if (radio) radio.checked = true;
+                updateFromLabel();
             });
 
-            // Antisipasi pilih via keyboard/tab (on change radio)
             if (radio) {
-                radio.addEventListener('change', () => {
-                    const price = parseInt(lbl.dataset.price || '0', 10);
-                    const durVal = lbl.dataset.durationValue || '';
-                    const durUnit = lbl.dataset.durationUnit || '';
-                    const pkgName = (lbl.querySelector('.font-medium')?.textContent || '').trim();
-                    const durText = `${durVal} ${durUnit}`.trim();
-                    updatePriceUI({
-                        pkgName,
-                        durText,
-                        price,
-                        seats
-                    });
-                });
+                radio.addEventListener('change', updateFromLabel);
             }
         });
 
@@ -445,8 +412,7 @@
         if (els.orderBtn) els.orderBtn.addEventListener('click', navigateToBooking);
         if (els.mobileOrderBtn) els.mobileOrderBtn.addEventListener('click', navigateToBooking);
 
-        // (Opsional) auto-pilih varian pertama saat load agar panel tidak kosong
-        // Komentari kalau tidak diinginkan.
+        // (Opsional) auto-pilih varian pertama saat load
         const first = variantLabels[0];
         if (first) first.click();
     })();

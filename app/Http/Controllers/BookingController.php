@@ -31,11 +31,8 @@ class BookingController extends Controller
             ]);
         }
 
-        // default (legacy) — jangan ubah pola perhitungan front
-        $tax               = 0.11;
         $basePrice         = (int) $product->price_per_person;
-        $totalTaxAmount    = (int) round($basePrice * $tax);
-        $grandTotalAmount  = $basePrice; // <- tetap base price (tanpa PPN)
+        $grandTotalAmount  = $basePrice;
 
         // (Baru) pilihan paket dari details (varian)
         $picked = null;
@@ -62,8 +59,7 @@ class BookingController extends Controller
 
             // override panel harga dengan harga varian
             $basePrice         = $picked['price'];
-            $totalTaxAmount    = (int) round($basePrice * $tax);
-            $grandTotalAmount  = $basePrice; // tetap tanpa PPN
+            $grandTotalAmount  = $basePrice;
         }
 
         // Prefill form (name/email/phone)
@@ -122,7 +118,7 @@ class BookingController extends Controller
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id)->where('is_enabled', true))
             ->findOrFail((int) $validated['package_detail_id']);
 
-        // Simpan snapshot booking ke session (tanpa PPN, sesuai frontend)
+        // Simpan snapshot booking ke session 
         $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
             'name'  => $validated['name'],
             'email' => $validated['email'],

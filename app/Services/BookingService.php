@@ -21,17 +21,11 @@ class BookingService
             ->first();
     }
 
-    /**
-     * LEGACY PATH (pakai field product lama atau fallback package_id)
-     * Catatan: PPN/total_amount TIDAK diubah untuk menjaga kompatibilitas frontend lama.
-     */
     protected function calculateBookingData(Product $product, array $validatedData): array
     {
-        // Perhitungan lama (dipertahankan)
-        $ppn        = 0.11;
+
         $price      = $product->price_per_person;
-        $totalPpn   = $ppn * $price;
-        $totalAmount = $price + $totalPpn;
+        $totalAmount = $price;
 
         // Jika user memilih DETAIL paket (skema baru), pakai path baru
         if (!empty($validatedData['package_detail_id'])) {
@@ -40,7 +34,7 @@ class BookingService
                 ->findOrFail((int) $validatedData['package_detail_id']);
 
             $pkg    = $detail->package;
-            $price  = (int) $detail->price; // TANPA PPN (sesuai implementasi baru)
+            $price  = (int) $detail->price;
             $durVal = (int) $detail->duration_value;
             $durUnit = (string) $detail->duration_unit;
 
@@ -61,7 +55,6 @@ class BookingService
                 'price'                      => $price,           // nilai generik
                 'price_per_person'           => $price,           // agar paymentStore tetap aman
                 'sub_total'                  => $price,
-                'total_ppn'                  => 0,                // detail path: tanpa PPN (sesuai Anda)
                 'total_amount'               => $price,
             ];
         }
@@ -87,8 +80,6 @@ class BookingService
             'price_per_person'           => $price,
             'sub_total'                  => $price,
 
-            // PPN & total lama — JANGAN DIGANGGU
-            'total_ppn'                  => $totalPpn,
             'total_amount'               => $totalAmount,
         ];
     }
@@ -134,9 +125,7 @@ class BookingService
             'email'                      => $customer['email'],
             'phone'                      => $customer['phone'],
 
-            // total tanpa PPN (sesuai implementasi baru)
             'sub_total'                  => $price,
-            'total_ppn'                  => 0,
             'total_amount'               => $price,
         ];
 
@@ -312,7 +301,6 @@ class BookingService
 
                 'duration'                   => $durationForDb,
                 'price'                      => $priceForDb,
-                'total_tax_amount'           => $booking['total_ppn'] ?? 0,
                 'total_amount'               => $booking['total_amount'],
 
                 'customer_bank_name'         => $customerBankName,

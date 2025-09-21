@@ -222,10 +222,6 @@ $remaining = max(0, (int)($cap - $participants->count()));
                                         <p class="font-bold text-xl leading-[25px]">{{ $cap }}</p>
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <p class="font-semibold text-lg leading-[22px] text-patungan-grey">PPN 11%</p>
-                                        <p class="font-bold text-xl leading-[25px]">Rp {{ number_format((int)$bookingDetails->total_tax_amount, 0, ',', '.') }}</p>
-                                    </div>
-                                    <div class="flex items-center justify-between">
                                         <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Total Price</p>
                                         <p class="font-bold text-xl leading-[25px] text-patungan-red">Rp {{ number_format((int)$bookingDetails->total_amount, 0, ',', '.') }}</p>
                                     </div>
@@ -413,10 +409,6 @@ $remaining = max(0, (int)($cap - $participants->count()));
                         <div class="flex items-center justify-between p-4">
                             <dt class="text-patungan-grey font-semibold">Subtotal</dt>
                             <dd class="font-bold text-lg">Rp {{ number_format($subtotal, 0, ',', '.') }}</dd>
-                        </div>
-                        <div class="flex items-center justify-between p-4">
-                            <dt class="text-patungan-grey font-semibold">PPN 11%</dt>
-                            <dd class="font-bold text-lg">Rp {{ number_format((int)$bookingDetails->total_tax_amount, 0, ',', '.') }}</dd>
                         </div>
                         <div class="flex items-center justify-between p-5 bg-patungan-bg-grey">
                             <dt class="font-bold text-lg">Total</dt>

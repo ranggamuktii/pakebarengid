@@ -297,11 +297,6 @@
                                     </div>
                                     @endif
 
-                                    <div class="flex items-center justify-between py-3">
-                                        <span class="text-slate-600 font-medium text-lg">PPN 11%</span>
-                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($totalTaxAmount, 0, ',', '.') }}</span>
-                                    </div>
-
                                     <div class="border-t border-slate-200 pt-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-xl font-bold text-slate-900">Total Price</span>
