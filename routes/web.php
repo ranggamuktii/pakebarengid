@@ -15,9 +15,6 @@ Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
-Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
-Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
-
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
@@ -40,6 +37,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/booking/{product:slug}', [BookingController::class, 'booking'])->name('front.booking');
     Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'])->name('front.booking_store');
+
+    Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
+    Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
+
 
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
 });
