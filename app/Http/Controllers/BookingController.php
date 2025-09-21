@@ -2,20 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Services\BookingService;
-use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\StoreCheckBookingRequest;
-use App\Models\ProductPackage;
 use App\Models\ProductSubscription;
 use App\Models\ProductPackageDetail;
-use App\Models\GroupParticipant;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\DB;
-
-
 
 class BookingController extends Controller
 {
@@ -90,7 +85,17 @@ class BookingController extends Controller
 
     public function bookingStore(Product $product, Request $request)
     {
-        // Validasi minimal (tetap dukung skema baru: package_detail_id)
+        // Harus login
+        if (! Auth::check()) {
+            return redirect()->route('login')
+                ->with('toast', [
+                    'type' => 'warning',
+                    'title' => 'Silakan login',
+                    'message' => 'Anda harus login sebelum memesan.',
+                ]);
+        }
+
+        // Validasi: detail paket harus milik product ini & aktif
         $validated = $request->validate([
             'name'  => ['required', 'string', 'max:255'],
             'email' => ['required', 'email'],
@@ -99,51 +104,33 @@ class BookingController extends Controller
                 'required',
                 'integer',
                 Rule::exists('product_package_details', 'id')->where(function ($q) use ($product) {
-                    $q->whereIn('product_package_id', function ($sub) use ($product) {
-                        $sub->select('id')->from('product_packages')->where('product_id', $product->id);
-                    });
+                    $q->where('is_active', true)
+                        ->whereIn('product_package_id', function ($sub) use ($product) {
+                            $sub->select('id')
+                                ->from('product_packages')
+                                ->where('product_id', $product->id)
+                                ->where('is_enabled', true);
+                        });
                 }),
             ],
+            // 'coupon' => ['nullable','string','max:50'], // opsional kalau nanti dipakai
         ]);
 
-        // $coupon = $request->string('coupon')->toString() ?: null;
+        // Ambil detail + paket (sudah dipastikan valid oleh rule di atas)
+        $detail = ProductPackageDetail::with('package')
+            ->where('is_active', true)
+            ->whereHas('package', fn($q) => $q->where('product_id', $product->id)->where('is_enabled', true))
+            ->findOrFail((int) $validated['package_detail_id']);
 
-        // Ambil detail + paket (harga & kapasitas diambil dari sini)
-        $detail  = ProductPackageDetail::with('package')->findOrFail($validated['package_detail_id']);
-        $package = $detail->package;
-
-        // Harga langsung dari detail (baik patungan/private)
-        $price      = (int) $detail->price;
-        $grandTotal = $price; // tanpa PPN (ikuti alur sekarang)
-
-        // Simpan subscription (pakai DB::table agar minimal perubahan)
-        $subscriptionId = DB::table('product_subscriptions')->insertGetId([
-            'product_id'                 => $product->id,
-            'product_package_id'         => $package->id,
-            'product_package_detail_id'  => $detail->id,
-            'email'                      => \Illuminate\Support\Facades\Auth::user()->email ?? $validated['email'],
-            'is_paid'                    => false,
-            'total_amount'               => $grandTotal,
-            'total_tax_amount'           => 0,
-            'duration'                   => $detail->duration_value, // simpan value (unit bisa disimpan terpisah bila ada kolom)
-            'created_at'                 => now(),
-            'updated_at'                 => now(),
+        // Simpan snapshot booking ke session (tanpa PPN, sesuai frontend)
+        $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
+            'name'  => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            // 'coupon' => $request->string('coupon')->toString() ?: null, // kalau dipakai
         ]);
 
-        try {
-            // Simpan sesi booking berdasar DETAIL (untuk halaman payment)
-            $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
-                'name'  => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-            ]);
-
-            // Auto-place ke grup sesuai paket (private/patungan)
-            $this->bookingService->placeToGroup($subscriptionId, $package);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['error' => 'Failed to store booking. Please try again.']);
-        }
-
+        // Lanjut ke halaman payment (subscription akan dibuat saat paymentStore)
         return redirect()->route('front.payment');
     }
 
@@ -151,20 +138,41 @@ class BookingController extends Controller
     {
         $data = $this->bookingService->payment();
         // dd($data);
+
+        // jika kosong, arahkan balik ke halaman produk
+        if (empty($data) || empty($data['booking'] ?? null)) {
+            return redirect()->route('front.index')
+                ->with('toast', ['type' => 'warning', 'title' => 'Pesanan tidak ditemukan', 'message' => 'Silakan pilih paket terlebih dahulu.']);
+        }
+
+        // $data berisi: booking, product, package, detail
         return view('booking.payment', $data);
     }
 
     public function paymentStore(StorePaymentRequest $request)
     {
-        $validated = $request->validated();
-        $bookingTransactionId = $this->bookingService->paymentStore($validated);
-
-        if ($bookingTransactionId) {
-            return redirect()->route('front.booking_finished', $bookingTransactionId);
+        // Pastikan snapshot booking ada (hasil dari bookingStore)
+        if (! session()->has('booking_data')) {
+            return redirect()
+                ->route('front.index')
+                ->withErrors(['error' => 'Session booking tidak ditemukan. Silakan ulangi dari halaman produk.']);
         }
 
-        return redirect()->route('front.index')->withErrors(['error' => 'Payment failed. Please try again.']);
+        // Simpan pembayaran + buat ProductSubscription di service
+        $productSubscriptionId = $this->bookingService->paymentStore($request->validated());
+
+        if ($productSubscriptionId) {
+            // Bersihkan snapshot agar tidak dobel-submit
+            session()->forget('booking_data');
+
+            // Lanjut ke halaman selesai
+            return redirect()->route('front.booking_finished', $productSubscriptionId);
+        }
+
+        // Gagal simpan di service
+        return back()->withErrors(['error' => 'Payment failed. Please try again.']);
     }
+
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {

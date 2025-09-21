@@ -151,7 +151,6 @@
 
                         @if(!empty($picked))
                         <input type="hidden" name="package_detail_id" value="{{ $picked['detail_id'] }}">
-                        <input type="hidden" name="package_id" value="{{ $picked['package_id'] }}">
                         @endif
 
 
@@ -253,77 +252,74 @@
                                 <div class="space-y-6">
                                     <div class="flex items-center justify-between py-3">
                                         <span class="text-slate-600 font-medium text-lg">Original Price</span>
-                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($picked['price'], 0, ',', '.') }}
-                                    </div></span>
-                                </div>
-
-                                @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
-                                <div class="flex items-center justify-between py-3">
-                                    <span class="text-slate-600 font-medium text-lg">Harga Patungan</span>
-                                    <span class="font-bold text-xl text-emerald-600">Rp {{ number_format($product->price_per_person, 0, ',', '.') }}</span>
-                                </div>
-                                @endif
-
-                                <div class="flex items-center justify-between py-3">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span class="text-slate-600 font-medium text-lg">Duration</span>
+                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($basePrice, 0, ',', '.') }}</span>
                                     </div>
-                                    <span class="font-bold text-xl text-slate-900">
-                                        @if(isset($picked))
-                                        {{ $picked['duration_value'] }} {{ $picked['duration_unit'] }}
-                                        @else
-                                        {{ $product->duration }} Bulan
-                                        @endif
-                                    </span>
-                                </div>
 
-                                @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
-                                <div class="flex items-center justify-between py-3">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                        </svg>
-                                        <span class="text-slate-600 font-medium text-lg">Group Capacity</span>
+                                    @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
+                                    <div class="flex items-center justify-between py-3">
+                                        <span class="text-slate-600 font-medium text-lg">Harga Patungan</span>
+                                        <span class="font-bold text-xl text-emerald-600">Rp {{ number_format($picked['price'], 0, ',', '.') }}</span>
                                     </div>
-                                    <span class="font-bold text-xl text-slate-900">{{ $picked['seats'] }} People</span>
-                                </div>
-                                @endif
+                                    @endif
 
-                                <div class="flex items-center justify-between py-3">
-                                    <span class="text-slate-600 font-medium text-lg">PPN 11%</span>
-                                    <span class="font-bold text-xl text-slate-900">Rp {{ number_format($totalTaxAmount, 0, ',', '.') }}</span>
-                                </div>
+                                    <div class="flex items-center justify-between py-3">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span class="text-slate-600 font-medium text-lg">Duration</span>
+                                        </div>
+                                        <span class="font-bold text-xl text-slate-900">
+                                            @if(isset($picked))
+                                            {{ $picked['duration_value'] }} {{ $picked['duration_unit'] }}
+                                            @else
+                                            {{ $product->duration }} Bulan
+                                            @endif
+                                        </span>
+                                    </div>
 
-                                <div class="border-t border-slate-200 pt-4">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xl font-bold text-slate-900">Total Price</span>
-                                        <span class="text-2xl font-bold text-red-600">Rp {{ number_format($grandTotalAmount, 0, ',', '.') }}</span>
+                                    @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
+                                    <div class="flex items-center justify-between py-3">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                            </svg>
+                                            <span class="text-slate-600 font-medium text-lg">Group Capacity</span>
+                                        </div>
+                                        <span class="font-bold text-xl text-slate-900">{{ $picked['seats'] }} People</span>
+                                    </div>
+                                    @endif
+
+                                    <div class="flex items-center justify-between py-3">
+                                        <span class="text-slate-600 font-medium text-lg">PPN 11%</span>
+                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($totalTaxAmount, 0, ',', '.') }}</span>
+                                    </div>
+
+                                    <div class="border-t border-slate-200 pt-4">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xl font-bold text-slate-900">Total Price</span>
+                                            <span class="text-2xl font-bold text-red-600">Rp {{ number_format($grandTotalAmount, 0, ',', '.') }}</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                        </section>
+                        <button
+                            type="submit"
+                            class="group relative w-full bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold text-xl py-6 px-8 rounded-2xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
+                            <span class="relative flex items-center justify-center gap-3">
+                                <svg class="w-6 h-6 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Pesan Sekarang
+                            </span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Enhanced Submit Button -->
-                <button
-                    type="submit"
-                    class="group relative w-full bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold text-xl py-6 px-8 rounded-2xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
-                    <span class="relative flex items-center justify-center gap-3">
-                        <svg class="w-6 h-6 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                        Pesan Sekarang
-                    </span>
-                    <div class="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </button>
-                </section>
-
-                </form>
             </div>
         </div>
-    </div>
     </div>
 </main>
 

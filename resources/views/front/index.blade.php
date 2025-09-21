@@ -107,26 +107,36 @@
       </div>
     </div>
 
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
-      @foreach ($newProducts as $product)
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 mt-6">
+      @forelse ($newProducts as $product)
       <x-product-card :product="$product" />
-      @endforeach
-    </div>
+      @empty
+      <div id="empty-state" class="col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
+        <div class="flex justify-center mb-6">
+          <div class="relative w-24 h-24">
+            <div class="absolute inset-0 bg-gray-200 rounded-full animate-ping"></div>
+            <div class="relative flex items-center justify-center w-full h-full bg-gray-200 rounded-full">
+              <svg xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-10 h-10 text-gray-400">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
 
-    <div id="empty-state" class="hidden col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
-      <div class="flex justify-center mb-6">
-        <div class="relative w-24 h-24">
-          <div class="absolute inset-0 bg-patungan-orange/10 rounded-full animate-ping"></div>
-          <div class="relative flex items-center justify-center w-full h-full bg-patungan-orange/20 rounded-full">
-            <svg class="w-10 h-10 text-patungan-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            </div>
           </div>
         </div>
+        <h3 class="font-bold text-xl text-gray-400">Produk tidak ditemukan</h3>
+        <p class="text-gray-400 mt-2">Coba gunakan kata kunci lain untuk menemukan produk yang Anda cari.</p>
       </div>
-      <h3 class="font-bold text-xl text-gray-700">Produk tidak ditemukan</h3>
-      <p class="text-gray-500 mt-2">Coba gunakan kata kunci lain untuk menemukan produk yang Anda cari.</p>
+      @endforelse
     </div>
+
 
 
     <div class="mt-4 text-center">
@@ -598,21 +608,43 @@
     const searchInput = document.getElementById('search-input');
     const emptyState = document.getElementById('empty-state');
 
-    // --- Fungsi Utama untuk Fetch Data ---
-    const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
-      isLoading = true;
-      spinner.classList.remove('hidden');
-      loadMoreIcon.classList.add('hidden');
-      if (!append) {
-        // Tampilkan spinner besar jika ini pencarian baru
-        grid.innerHTML = `<div class="col-span-3 text-center py-16"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-patungan-orange mx-auto"></div></div>`;
-      }
+    // Safety guard kalau elemen tidak ada
+    if (!grid || !loadMoreBtn || !spinner || !loadMoreIcon || !searchInput || !emptyState) return;
 
+    // --- Fetch Products ---
+    const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
       try {
+        isLoading = true;
+        spinner.classList.remove('hidden');
+        loadMoreIcon.classList.add('hidden');
+        loadMoreBtn.disabled = true;
+
+        if (!append) {
+          grid.innerHTML = `
+          <div class="col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-patungan-orange mx-auto"></div>
+          </div>`;
+        }
+
         const url = `{{ route('api.products') }}?page=${page}&search=${encodeURIComponent(searchTerm)}`;
         const response = await fetch(url);
-        const data = await response.json();
+        const data = await response.json(); // ✅ baru boleh akses data
 
+        // console.log untuk debugging (opsional)
+        // console.log('data.total:', data.total);
+        // console.log('emptyState has hidden?', emptyState.classList.contains('hidden'));
+
+        // --- Empty state duluan ---
+        if (!data || data.total === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden'); // ✅ tampilkan
+          loadMoreBtn.style.display = 'none';
+          return; // stop render berikutnya
+        } else {
+          emptyState.classList.add('hidden'); // ✅ sembunyikan bila ada data
+        }
+
+        // --- Render data ---
         if (append) {
           grid.insertAdjacentHTML('beforeend', data.html);
         } else {
@@ -620,26 +652,22 @@
         }
 
         currentPage = page;
-        lastPage = data.last_page;
+        lastPage = data.last_page ?? lastPage;
 
-        // Tampilkan atau sembunyikan tombol "Lihat Semua"
-        if (currentPage >= lastPage || data.total === 0) {
+        // --- Atur tombol "Lihat Semua" ---
+        if (currentPage >= lastPage) {
           loadMoreBtn.style.display = 'none';
         } else {
           loadMoreBtn.style.display = 'flex';
         }
-
-        // Tampilkan atau sembunyikan pesan "tidak ditemukan"
-        if (data.total === 0) {
-          emptyState.style.display = 'block';
-          grid.innerHTML = '';
-        } else {
-          emptyState.style.display = 'none';
-        }
-
       } catch (error) {
         console.error('Gagal memuat produk:', error);
-        grid.innerHTML = `<div class="col-span-3 text-center py-16 text-red-500">Terjadi kesalahan saat memuat produk.</div>`;
+        grid.innerHTML = `
+        <div class="col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16 text-red-500">
+          Terjadi kesalahan saat memuat produk.
+        </div>`;
+        emptyState.classList.add('hidden');
+        loadMoreBtn.style.display = 'none';
       } finally {
         isLoading = false;
         spinner.classList.add('hidden');
@@ -648,27 +676,29 @@
       }
     };
 
-    // --- Event Listener untuk Tombol "Lihat Semua" ---
+    // --- Tombol "Lihat Semua" ---
     loadMoreBtn.addEventListener('click', () => {
       if (!isLoading && currentPage < lastPage) {
-        fetchProducts(currentPage + 1, currentSearchTerm, true); // `true` untuk append
+        fetchProducts(currentPage + 1, currentSearchTerm, true);
       }
     });
 
-    // --- Event Listener untuk Input Pencarian dengan Debounce ---
+    // --- Pencarian (debounce) ---
     searchInput.addEventListener('input', (e) => {
       clearTimeout(debounceTimeout);
       const searchTerm = e.target.value.trim();
 
       debounceTimeout = setTimeout(() => {
         currentSearchTerm = searchTerm;
-        fetchProducts(1, currentSearchTerm, false); // `false` untuk replace
-      }, 500); // Tunggu 500ms setelah user berhenti mengetik
+        fetchProducts(1, currentSearchTerm, false);
+      }, 500);
     });
 
-    // --- Initial State ---
+    // --- Initial state untuk tombol ---
     if (currentPage >= lastPage) {
       loadMoreBtn.style.display = 'none';
+    } else {
+      loadMoreBtn.style.display = 'flex';
     }
   });
 </script>
