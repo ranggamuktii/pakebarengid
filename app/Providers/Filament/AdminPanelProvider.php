@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path(env('ADMIN_PATH'))
             ->login()
+            ->authGuard('web')
             ->colors([
                 'primary' => [
                     50 => '#D9F9D5',
@@ -76,6 +77,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                \App\Http\Middleware\EnsureAdmin::class,
             ]);
     }
 }
