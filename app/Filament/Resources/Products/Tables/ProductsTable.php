@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Resources\Products\ProductResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -13,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
 
 class ProductsTable
 {
@@ -32,6 +34,10 @@ class ProductsTable
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
                     ->label('Popular'),
+                TextColumn::make('packages_count')
+                    ->counts('packages')->label('Jumlah Paket')->sortable(),
+                IconColumn::make('enable_patungan')->label('Patungan')->boolean(),
+                IconColumn::make('enable_private')->label('Private')->boolean(),
             ])
             ->filters([
                 TrashedFilter::make(),
@@ -39,6 +45,9 @@ class ProductsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                Action::make('kelolaPaket')
+                    ->label('Kelola Paket')
+                    ->url(fn($record) => ProductResource::getUrl('edit', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

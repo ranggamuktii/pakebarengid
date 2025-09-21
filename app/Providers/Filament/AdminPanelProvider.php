@@ -19,6 +19,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -26,10 +27,22 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path(env('ADMIN_PATH'))
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => [
+                    50 => '#D9F9D5',
+                    100 => '#D9F9D5',
+                    200 => '#AEF3AF',
+                    300 => '#7EDC88',
+                    400 => '#57BA6B',
+                    500 => '#298c47', // Ini adalah warna utama
+                    600 => '#1D7842',
+                    700 => '#14643C',
+                    800 => '#0D5135',
+                    900 => '#074331',
+                    950 => '#074331',
+                ],
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

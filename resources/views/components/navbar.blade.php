@@ -1,368 +1,261 @@
 @php
 $isAuth = auth()->check();
 $user = auth()->user();
-// Inisial nama (fallback huruf email)
 $initials = '';
 if ($isAuth) {
-$name = trim($user->name ?? '');
-if ($name !== '') {
-$parts = preg_split('/\s+/', $name);
-$initials = strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
-} else {
-$initials = strtoupper(mb_substr($user->email ?? 'U', 0, 1));
+    $name = trim($user->name ?? '');
+    if ($name !== '') {
+        $parts = preg_split('/\s+/', $name);
+        $initials = strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+    } else {
+        $initials = strtoupper(mb_substr($user->email ?? 'U', 0, 1));
+    }
 }
-}
-// Warna avatar stabil dari hash email
-$palette = ['#007B9D','#FF7A00','#4F46E5','#059669','#EF4444','#0EA5E9'];
+$palette = ['#007B9D', '#FF7A00', '#4F46E5', '#059669', '#EF4444', '#0EA5E9'];
 $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
 @endphp
 
-<nav class="relative w-full max-w-[1280px] mx-auto h-[140px]">
-    <div class="fixed top-10 w-full max-w-[1280px] px-16 z-20">
-        <div class="flex items-center w-full max-w-[1280px] h-[100px] mx-auto rounded-full p-5 pl-9 justify-between bg-white shadow-[0px_23px_35px_0px_#0C0F2405]">
-            <!-- Logo -->
-            <a href="{{ route('front.index') }}">
-                <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-10 flex shrink-0" alt="logo">
-            </a>
+{{-- 
+  Wrapper nav ini hanya untuk "mengisi" ruang kosong yang ditinggalkan navbar fixed,
+  sehingga konten di bawahnya tidak tertimpa. Sesuaikan tinggi (h-20 md:h-24) 
+  dengan tinggi navbar Anda.
+--}}
+<div class="h-20 md:h-24"></div>
 
-            <!-- Center menu -->
-            <ul class="flex items-center gap-8">
-                <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Layanan</a>
-                </li>
-                <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
-                <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Cara Pesan</a>
-                </li>
-                <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
-                <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">Testimoni</a>
-                </li>
-                <div class="h-[18px] border-[1.5px] border-patungan-border"></div>
-                <li>
-                    <a href="#" class="font-semibold text-lg leading-[22.68px] text-patungan-grey">FAQ</a>
-                </li>
-            </ul>
+<nav class="fixed top-0 left-0 w-full bg-white shadow-[0px_10px_30px_0px_rgba(12,15,36,0.05)] z-50">
+    <div class="flex items-center justify-between max-w-[1280px] mx-auto h-20 md:h-24 px-4 md:px-9">
+        <a href="{{ route('front.index') }}" class="shrink-0">
+            <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-5 md:h-8" alt="logo">
+        </a>
 
-            <!-- Right group: auth links + Pesanan Saya -->
-            <div class="flex items-center gap-6">
-                @guest
-                <!-- Desktop: hanya Login & Register -->
-                <div class="hidden lg:flex items-center gap-6">
-                    @if (Route::has('login'))
-                    <a href="{{ route('login') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-black transition-colors">Masuk</a>
-                    @endif
-                    @if (Route::has('register'))
-                    <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
-                        <span class="font-bold text-[#161616]">Daftar</span>
-                    </a>
-                    @endif
-                </div>
-                @endguest
+        <ul class="items-center gap-8 hidden lg:flex">
+            <li>
+                <a href="#" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Layanan</a>
+            </li>
+            <li class="h-5 border-l-2 border-patungan-border"></li>
+            <li>
+                <a href="#How-It-Works" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Cara Pesan</a>
+            </li>
+            <li class="h-5 border-l-2 border-patungan-border"></li>
+            <li>
+                <a href="#Happy-Customer" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Testimoni</a>
+            </li>
+            <li class="h-5 border-l-2 border-patungan-border"></li>
+            <li>
+                <a href="#FAQ" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">FAQ</a>
+            </li>
+        </ul>
 
-                @auth
-                <!-- Avatar + Dropdown (desktop) -->
-                <div class="hidden lg:block relative">
-                    <button id="profile-button" type="button"
-                        class="w-12 h-12 rounded-full p-3 border-2 border-patungan-border bg-white flex items-center justify-center hover:border-patungan-orange transition-colors duration-200"
-                        aria-haspopup="menu"
-                        aria-expanded="false"
-                        style="background-color: {{ $color }};">
-                        <span class="text-white font-bold text-sm select-none">{{ $initials }}</span>
-                    </button>
-                    <!-- Profile Menu -->
-                    <div id="profile-menu" class="absolute top-10 w-[222px] bg-white rounded-[18px] border border-patungan-border overflow-hidden opacity-0 z-20">
-                        <div class="px-3 py-4">
-                            <!-- Dashboard -->
-                            <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-3 text-[#161616] rounded-lg menu-item">
-                                <svg class="w-[18px] h-[18px] text-patungan-grey" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m8 5 4-4 4 4" />
-                                </svg>
-                                <span class="font-semibold text-patungan-grey ml-4">Dashboard</span>
-                            </a>
-
-                            <!-- Pesanan Saya -->
-                            <a href="{{ route('subscriptions.index') }}" class="flex items-center px-4 py-3 text-[#161616] rounded-lg menu-item mt-[2px]">
-                                <svg class="w-[18px] h-[18px] text-patungan-grey" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                                </svg>
-                                <span class="font-semibold text-patungan-grey ml-4">Pesanan Saya</span>
-                            </a>
-
-                            <!-- Profil -->
-                            <a href="{{ route('profile.edit') }}" class="flex items-center px-4 py-3 text-[#161616] rounded-lg menu-item mt-[2px]">
-                                <svg class="w-[18px] h-[18px] text-patungan-grey" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                <span class="font-semibold text-patungan-grey ml-4">Profil</span>
-                            </a>
-
-                            <!-- Divider -->
-                            <div class="border border-patungan-border my-4 h-0 w-full"></div>
-
-                            <!-- Logout -->
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="flex items-center w-full px-4 py-3 text-[#161616] rounded-lg menu-logout">
-                                    <svg class="w-[18px] h-[18px] text-patungan-grey" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                    </svg>
-                                    <span class="font-semibold text-patungan-grey ml-4">Logout</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    @endauth
-
-                    <!-- Hamburger (selalu render, aktif hanya di mobile) -->
-                    <button id="nav-hamburger" type="button"
-                        class="lg:hidden w-12 h-12 rounded-full border-[1.5px] border-patungan-border bg-white flex items-center justify-center hover:border-patungan-orange transition-colors duration-200"
-                        aria-controls="mobile-menu"
-                        aria-expanded="false">
-                        <span class="sr-only">Open menu</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 6h16M4 12h16M4 18h16" stroke="#161616" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </button>
-                </div>
+        <div class="flex items-center gap-3 md:gap-6">
+            @guest
+            <div class="hidden lg:flex items-center gap-6">
+                @if (Route::has('login'))
+                <a href="{{ route('login') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-black transition-colors">Masuk</a>
+                @endif
+                @if (Route::has('register'))
+                <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
+                    <span class="font-bold text-[#161616]">Daftar</span>
+                </a>
+                @endif
             </div>
-        </div>
+            @endguest
 
-        <!-- Mobile panel -->
-        <div id="mobile-menu" class="lg:hidden fixed inset-0 top-[140px] z-30 opacity-0 invisible transition-all duration-300 transform">
-            <!-- Backdrop -->
-            <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
-
-            <!-- Panel -->
-            <div class="relative mx-auto w-full max-w-[1280px] px-4 sm:px-16">
-                <div class="bg-white rounded-[18px] border border-patungan-border shadow-[0px_23px_35px_0px_#0C0F2405] p-6 mt-4 transform translate-y-[-20px] transition-transform duration-300">
-                    <!-- Header -->
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="font-semibold text-lg text-[#161616]">Menu</span>
-                        <button id="nav-close" type="button"
-                            class="w-10 h-10 rounded-full border-[1.5px] border-patungan-border bg-white flex items-center justify-center hover:border-patungan-orange transition-colors"
-                            aria-label="Close menu">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                <path d="M6 6l12 12M18 6l-12 12" stroke="#161616" stroke-width="2" stroke-linecap="round" />
-                            </svg>
-                        </button>
-                    </div>
-
-                    <!-- Navigation Links -->
-                    <div class="space-y-1 mb-6">
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Layanan</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
-                        <a href="#" class="block py-3 px-3 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
-                    </div>
-
-                    <div class="border-t border-patungan-border/30 my-4"></div>
-
-                    @guest
-                    <!-- Auth Links for Guest -->
-                    <div class="space-y-3">
-                        @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="block py-3 px-3 font-semibold text-lg text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Login</a>
-                        @endif
-                        @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[56px] px-9 font-bold text-[#161616] hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
-                            Register
+            @auth
+            <div class="hidden lg:block relative">
+                <button id="profile-button" type="button" class="w-12 h-12 rounded-full border-2 border-patungan-border flex items-center justify-center hover:border-patungan-orange transition-colors duration-200" style="background-color: {{ $color }};" aria-haspopup="menu" aria-expanded="false">
+                    <span class="text-white font-bold text-sm select-none">{{ $initials }}</span>
+                </button>
+                
+                <div id="profile-menu" class="absolute top-full right-0 mt-3 w-[222px] bg-white rounded-xl border border-patungan-border shadow-lg overflow-hidden z-20 transition-all duration-200">
+                    <div class="p-2">
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2 text-patungan-grey hover:bg-gray-50 hover:text-patungan-black rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            <span class="font-semibold">Dashboard</span>
                         </a>
-                        @endif
-                    </div>
-                    @endguest
-
-                    @auth
-                    <!-- Auth Links for Authenticated User -->
-                    <div class="space-y-1">
-                        <a href="{{ route('dashboard') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Dashboard</a>
-                        <a href="{{ route('front.check_booking') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Pesanan Saya</a>
-                        <a href="{{ route('profile.edit') }}" class="block py-3 px-3 text-[#161616] hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Profil</a>
-                        <div class="border-t border-patungan-border/30 my-2"></div>
-                        <form method="POST" action="{{ route('logout') }}" class="block">
+                        <a href="{{ route('subscriptions.index') }}" class="flex items-center gap-3 px-3 py-2 mt-1 text-patungan-grey hover:bg-gray-50 hover:text-patungan-black rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            <span class="font-semibold">Pesanan Saya</span>
+                        </a>
+                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 px-3 py-2 mt-1 text-patungan-grey hover:bg-gray-50 hover:text-patungan-black rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                            <span class="font-semibold">Profil</span>
+                        </a>
+                        <div class="border-t border-patungan-border my-2"></div>
+                        <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full text-left py-3 px-3 text-[#161616] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">Logout</button>
+                            <button type="submit" class="flex w-full items-center gap-3 px-3 py-2 text-patungan-grey hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span class="font-semibold">Logout</span>
+                            </button>
                         </form>
                     </div>
-                    @endauth
                 </div>
             </div>
+            @endauth
+
+            <button id="nav-hamburger" type="button" class="lg:hidden w-12 h-12 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors duration-200" aria-controls="mobile-menu" aria-expanded="false">
+                <span class="sr-only">Open menu</span>
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="#161616" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
         </div>
+    </div>
 </nav>
+
+<div id="mobile-menu" class="lg:hidden fixed inset-0 z-40 transition-all duration-300 transform">
+    <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+    <div class="relative w-full bg-white p-6 shadow-lg transform transition-transform duration-300">
+        <div class="flex items-center justify-between mb-6">
+            <span class="font-bold text-lg text-[#161616]">Menu</span>
+            <button id="nav-close" type="button" class="w-10 h-10 rounded-full border border-patungan-border flex items-center justify-center hover:border-patungan-orange transition-colors" aria-label="Close menu">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6l-12 12" stroke="#161616" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+        </div>
+
+        <div class="flex flex-col space-y-1 mb-6">
+            <a href="#" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Layanan</a>
+            <a href="#How-It-Works" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
+            <a href="#Happy-Customer" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
+            <a href="#FAQ" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
+        </div>
+        <div class="border-t border-patungan-border/30 my-4"></div>
+
+        @guest
+        <div class="flex flex-col space-y-3">
+            @if (Route::has('login'))
+            <a href="{{ route('login') }}" class="flex items-center justify-center rounded-full h-14 font-bold text-lg text-[#161616] hover:bg-gray-100 transition-colors">Login</a>
+            @endif
+            @if (Route::has('register'))
+            <a href="{{ route('register') }}" class="flex items-center justify-center rounded-full bg-patungan-orange h-14 font-bold text-white hover:bg-opacity-90 transition-all duration-300">Register</a>
+            @endif
+        </div>
+        @endguest
+
+        @auth
+        <div class="flex flex-col space-y-1">
+            <a href="{{ route('dashboard') }}" class="block py-3 px-4 font-semibold text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Dashboard</a>
+            <a href="{{ route('subscriptions.index') }}" class="block py-3 px-4 font-semibold text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Pesanan Saya</a>
+            <a href="{{ route('profile.edit') }}" class="block py-3 px-4 font-semibold text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Profil</a>
+            <div class="border-t border-patungan-border/30 my-2"></div>
+            <form method="POST" action="{{ route('logout') }}" class="block">
+                @csrf
+                <button type="submit" class="w-full text-left py-3 px-4 font-semibold text-patungan-grey hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">Logout</button>
+            </form>
+        </div>
+        @endauth
+    </div>
+</div>
+
+
+@push('after-styles')
+<style>
+    #profile-menu, #mobile-menu {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(0.95) translateY(-10px);
+    }
+    #profile-menu[data-open="true"],
+    #mobile-menu[data-open="true"] {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1) translateY(0);
+    }
+    #mobile-menu {
+        transform: translateY(-100%);
+    }
+    #mobile-menu[data-open="true"] {
+        transform: translateY(0);
+    }
+</style>
+@endpush
 
 @push('after-scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const profileBtn = document.getElementById('profile-button');
         const profileMenu = document.getElementById('profile-menu');
-        const burger = document.getElementById('nav-hamburger');
+        const burgerBtn = document.getElementById('nav-hamburger');
         const closeBtn = document.getElementById('nav-close');
         const mobileMenu = document.getElementById('mobile-menu');
 
-        // Utility function to set menu open/close state
-        const setOpen = (element, isOpen) => {
+        // Helper untuk membuka/menutup menu
+        const toggleMenu = (element, forceOpen = null) => {
             if (!element) return;
+            const isOpen = forceOpen !== null ? forceOpen : !element.hasAttribute('data-open');
+            
+            // Cari tombol pemicu yang sesuai
+            const triggerBtn = document.querySelector(`[aria-controls="${element.id}"], [aria-haspopup="menu"]`);
 
             if (isOpen) {
                 element.setAttribute('data-open', 'true');
+                if(triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
             } else {
                 element.removeAttribute('data-open');
+                if(triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            // Handle body scroll untuk mobile menu
+            if (element.id === 'mobile-menu') {
+                document.body.style.overflow = isOpen ? 'hidden' : '';
             }
         };
 
-        // Profile dropdown functionality (desktop only)
-        if (profileBtn && profileMenu) {
+        // Event listener untuk tombol profil (desktop)
+        if (profileBtn) {
             profileBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const isOpen = profileMenu.hasAttribute('data-open');
-
-                // Close mobile menu if open
-                setOpen(mobileMenu, false);
-
-                // Toggle profile menu
-                setOpen(profileMenu, !isOpen);
-                profileBtn.setAttribute('aria-expanded', String(!isOpen));
-            });
-
-            // Close profile menu when clicking outside
-            document.addEventListener('click', (e) => {
-                if (!profileMenu.contains(e.target) && e.target !== profileBtn) {
-                    setOpen(profileMenu, false);
-                    profileBtn.setAttribute('aria-expanded', 'false');
+                toggleMenu(profileMenu);
+                if (mobileMenu.hasAttribute('data-open')) {
+                    toggleMenu(mobileMenu, false);
                 }
             });
         }
 
-        // Mobile menu functionality
-        if (burger && mobileMenu) {
-            burger.addEventListener('click', (e) => {
+        // Event listener untuk tombol hamburger (mobile)
+        if (burgerBtn) {
+            burgerBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const isOpen = mobileMenu.hasAttribute('data-open');
-
-                // Close profile menu if open
-                setOpen(profileMenu, false);
-                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
-
-                // Toggle mobile menu
-                setOpen(mobileMenu, !isOpen);
-                burger.setAttribute('aria-expanded', String(!isOpen));
-
-                // Prevent body scrolling when mobile menu is open
-                if (!isOpen) {
-                    document.body.style.overflow = 'hidden';
-                } else {
-                    document.body.style.overflow = '';
+                toggleMenu(mobileMenu);
+                if (profileMenu && profileMenu.hasAttribute('data-open')) {
+                    toggleMenu(profileMenu, false);
                 }
             });
         }
-
-        if (closeBtn && mobileMenu) {
-            closeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                setOpen(mobileMenu, false);
-                if (burger) burger.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            });
+        
+        // Event listener untuk tombol close (mobile)
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => toggleMenu(mobileMenu, false));
         }
 
-        // Close menus on backdrop click (mobile menu)
+        // --- [INI PERBAIKANNYA] ---
+        // Menutup menu mobile ketika salah satu link section di-klik
         if (mobileMenu) {
-            mobileMenu.addEventListener('click', (e) => {
-                // Only close if clicking the backdrop (not the menu panel itself)
-                if (e.target === mobileMenu || e.target === mobileMenu.firstElementChild) {
-                    setOpen(mobileMenu, false);
-                    if (burger) burger.setAttribute('aria-expanded', 'false');
-                    document.body.style.overflow = '';
-                }
+            const mobileMenuLinks = mobileMenu.querySelectorAll('a[href^="#"]');
+            mobileMenuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    toggleMenu(mobileMenu, false);
+                });
             });
         }
+        // --- [AKHIR DARI PERBAIKAN] ---
 
-        // Close menus on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                setOpen(profileMenu, false);
-                setOpen(mobileMenu, false);
-
-                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
-                if (burger) burger.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
+        // Klik di luar menu untuk menutupnya
+        document.addEventListener('click', (e) => {
+            if (profileMenu && profileMenu.hasAttribute('data-open') && !profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                toggleMenu(profileMenu, false);
+            }
+            // Menutup jika klik backdrop (di luar panel konten)
+            if (mobileMenu.hasAttribute('data-open') && e.target === mobileMenu.firstElementChild) {
+                toggleMenu(mobileMenu, false);
             }
         });
 
-        // Close mobile menu when resizing to desktop
-        let resizeTimeout;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(() => {
-                if (window.innerWidth > 1024) {
-                    setOpen(mobileMenu, false);
-                    if (burger) burger.setAttribute('aria-expanded', 'false');
-                    document.body.style.overflow = '';
-                }
-            }, 150);
+        // Tombol Escape untuk menutup semua menu
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (profileMenu) toggleMenu(profileMenu, false);
+                if (mobileMenu) toggleMenu(mobileMenu, false);
+            }
         });
-
-        // Handle focus management for accessibility
-        if (profileMenu) {
-            profileMenu.addEventListener('keydown', (e) => {
-                const focusableElements = profileMenu.querySelectorAll('a, button');
-                const firstElement = focusableElements[0];
-                const lastElement = focusableElements[focusableElements.length - 1];
-
-                if (e.key === 'Tab') {
-                    if (e.shiftKey) {
-                        if (document.activeElement === firstElement) {
-                            e.preventDefault();
-                            lastElement.focus();
-                        }
-                    } else {
-                        if (document.activeElement === lastElement) {
-                            e.preventDefault();
-                            firstElement.focus();
-                        }
-                    }
-                }
-            });
-        }
-    });
-</script>
-<script>
-    // Demo functionality untuk toggle menu
-    const toggleButton = document.getElementById('profile-toggle');
-    const profileMenu = document.getElementById('profile-menu');
-
-    let isMenuOpen = false;
-
-    toggleButton.addEventListener('click', function(e) {
-        e.stopPropagation();
-        isMenuOpen = !isMenuOpen;
-
-        if (isMenuOpen) {
-            profileMenu.classList.remove('opacity-0', 'invisible', 'scale-95');
-            profileMenu.classList.add('opacity-100', 'visible', 'scale-100');
-        } else {
-            profileMenu.classList.add('opacity-0', 'invisible', 'scale-95');
-            profileMenu.classList.remove('opacity-100', 'visible', 'scale-100');
-        }
-    });
-
-    // Close menu ketika klik di luar
-    document.addEventListener('click', function(e) {
-        if (!profileMenu.contains(e.target) && !toggleButton.contains(e.target)) {
-            isMenuOpen = false;
-            profileMenu.classList.add('opacity-0', 'invisible');
-            profileMenu.classList.remove('opacity-100');
-        }
-    });
-
-    // Close menu ketika klik menu item
-    profileMenu.addEventListener('click', function(e) {
-        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') {
-            isMenuOpen = false;
-            profileMenu.classList.add('opacity-0', 'invisible');
-            profileMenu.classList.remove('opacity-100');
-        }
     });
 </script>
 @endpush
