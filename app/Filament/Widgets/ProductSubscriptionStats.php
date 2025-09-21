@@ -8,6 +8,10 @@ use App\Models\ProductSubscription;
 
 class ProductSubscriptionStats extends StatsOverviewWidget
 {
+    public static function canView(): bool
+    {
+        return false;
+    }
     protected function getStats(): array
     {
         $totalTransactions = ProductSubscription::count();

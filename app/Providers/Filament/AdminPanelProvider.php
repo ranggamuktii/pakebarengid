@@ -9,7 +9,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -18,7 +17,12 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-
+use App\Filament\Widgets\DashboardStats;
+use App\Filament\Widgets\OrdersPerMonthChart;
+use App\Filament\Widgets\LatestOrders;
+use App\Filament\Widgets\CustomersPerMonthChart;
+use App\Filament\Widgets\ProductSubscriptionStats;
+use App\Models\Product;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -51,8 +55,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                DashboardStats::class,
+                CustomersPerMonthChart::class,
+                OrdersPerMonthChart::class,
+                LatestOrders::class,
+                // ProductSubscriptionStats::class,
+                // AccountWidget::class,
+                // FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

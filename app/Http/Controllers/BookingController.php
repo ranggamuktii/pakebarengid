@@ -169,6 +169,8 @@ class BookingController extends Controller
             return redirect()->route('front.booking_finished', $productSubscriptionId);
         }
 
+        dd($request);
+
         // Gagal simpan di service
         return back()->withErrors(['error' => 'Payment failed. Please try again.']);
     }
