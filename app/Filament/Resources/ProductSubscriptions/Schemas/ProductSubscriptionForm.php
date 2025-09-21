@@ -131,9 +131,6 @@ class ProductSubscriptionForm
                                 ])
                                 ->required(),
 
-                            FileUpload::make('proof')
-                                ->image()
-                                ->required(),
                         ]),
                 ])
                     ->columnSpan('full')

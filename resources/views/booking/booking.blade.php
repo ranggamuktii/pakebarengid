@@ -240,6 +240,13 @@
                             </div>
                         </section>
 
+                        @php
+                        $seats = (int)($picked['seats'] ?? 1);
+                        $perPerson = (int)($picked['price'] ?? $basePrice ?? 0);
+                        $isSharing = (bool)($picked['is_sharing'] ?? false); // dari controller
+                        $originalPrice = $isSharing ? ($perPerson * max($seats,1)) : $perPerson;
+                        @endphp
+
                         <!-- Enhanced Price Details Section -->
                         <section class="space-y-8">
                             <div class="space-y-4">
@@ -251,14 +258,14 @@
                                 <!-- Price Breakdown -->
                                 <div class="space-y-6">
                                     <div class="flex items-center justify-between py-3">
-                                        <span class="text-slate-600 font-medium text-lg">Original Price</span>
-                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($basePrice, 0, ',', '.') }}</span>
+                                        <span class="text-slate-600 font-medium text-lg">Harga</span>
+                                        <span class="font-bold text-xl text-slate-900">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
                                     </div>
 
                                     @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
                                     <div class="flex items-center justify-between py-3">
                                         <span class="text-slate-600 font-medium text-lg">Harga Patungan</span>
-                                        <span class="font-bold text-xl text-emerald-600">Rp {{ number_format($picked['price'], 0, ',', '.') }}</span>
+                                        <span class="font-bold text-xl text-emerald-600">Rp {{ number_format($perPerson, 0, ',', '.') }}</span>
                                     </div>
                                     @endif
 

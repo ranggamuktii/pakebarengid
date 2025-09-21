@@ -74,7 +74,7 @@
         </div>
 
         <!-- Form Pembayaran (Grouped Dropdown + Cards) -->
-        <form enctype="multipart/form-data" method="POST" action="{{ route('front.payment_store') }}" class="flex flex-col w-full rounded-[32px] overflow-hidden">
+        <form id="payment-form" enctype="multipart/form-data" method="POST" action="{{ route('front.payment_store') }}" class="flex flex-col w-full rounded-[32px] overflow-hidden">
             @csrf
 
             <!-- Hidden Inputs -->
@@ -82,16 +82,15 @@
             <input type="hidden" name="product_package_id" value="{{ $booking['product_package_id'] ?? '' }}">
             <input type="hidden" name="product_id" value="{{ $booking['product_id'] ?? $product->id }}">
             <input type="hidden" name="payment_method" id="payment_method">
+            <input type="hidden" name="customer_bank_name" id="customer_bank_name">
 
             @php
-            // URL detail untuk redirect jika pembayaran kedaluwarsa (silakan sesuaikan routenya)
-            $detailRedirect = $detailRedirect ?? (function() use($product){
+            // Redirect ke halaman detail produk jika pembayaran (QRIS) kedaluwarsa
             try {
-            return route('front.product_detail', $product->slug ?? $product->id);
+            $detailRedirect = route('front.details', $product->slug);
             } catch (\Throwable $e) {
-            return url('/'); // fallback
+            $detailRedirect = url('/');
             }
-            })();
 
             $ph = 'https://placehold.co/600x400';
 
@@ -221,19 +220,36 @@
                     </div>
                 </div>
 
+                @php
+                $seats = (int)($booking['seats'] ?? 1);
+                $perPerson = (int)($booking['price_per_person'] ?? $booking['price'] ?? 0);
+                // Tentukan sharing via $package; fallback seats>1
+                $isSharing = isset($package) ? empty($package->is_private) : ($seats > 1);
+                $originalPrice = $isSharing ? ($perPerson * max($seats,1)) : $perPerson;
+
+                $ppn = (int)($booking['total_ppn'] ?? 0); // ikuti snapshot
+                $total = (int)($booking['total_amount'] ?? ($perPerson + $ppn));
+                @endphp
+
                 <!-- Rincian Harga -->
                 <div class="flex flex-col gap-5">
                     <h2 class="font-bold text-xl leading-[25px]">Rincian Harga</h2>
                     <div class="flex flex-col rounded-3xl p-6 gap-6 shadow-sm bg-white">
-                        <div class="flex justify-between">
-                            <span class="text-gray-600 font-medium">Harga Awal</span>
-                            <span class="font-semibold">
-                                Rp {{ number_format((int)($booking['price'] ?? 0), 0, ',', '.') }}
-                                @if(!empty($package) && empty($package->is_private))
-                                <span class="text-sm text-gray-500">/orang</span>
-                                @endif
-                            </span>
+                        <div class="flex items-center justify-between py-3">
+                            @if(empty($package))
+                            <span class="text-gray-600 font-medium">Harga</span>
+                            @elseif(!empty($package) && empty($package->is_private))
+                            <span class="text-gray-600 font-medium">Harga Asli</span>
+                            @endif
+                            <span class="font-semibold text-slate-900">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
                         </div>
+
+                        @if(!empty($package) && empty($package->is_private))
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 font-medium">Harga Patungan</span>
+                            <span class="font-semibold">Rp {{ number_format($perPerson, 0, ',', '.') }} <span class="text-sm font-medium text-gray-500">/ Orang</span></span>
+                        </div>
+                        @endif
 
                         <div class="flex justify-between">
                             <span class="text-gray-600 font-medium">Durasi</span>
@@ -360,7 +376,30 @@
         // ===== Pilih Metode (satu card aktif untuk semua kelompok) =====
         const payCards = document.querySelectorAll('.pay-card');
         const methodInput = document.getElementById('payment_method');
+        const bankNameInput = document.getElementById('customer_bank_name');
         const submitBtn = document.getElementById('btn-submit');
+
+        const bankMap = {
+            qris: 'QRIS',
+            va_bca: 'BCA',
+            va_bri: 'BRI',
+            va_bni: 'BNI',
+            va_mandiri: 'Mandiri',
+            va_cimb: 'CIMB Niaga',
+            va_permata: 'Permata',
+            va_maybank: 'Maybank',
+            va_megasyariah: 'Bank Mega/Syariah',
+            va_btn: 'BTN',
+            va_danamon: 'Danamon',
+            ew_gopay: 'GoPay',
+            ew_ovo: 'OVO',
+            ew_dana: 'DANA',
+            ew_shopeepay: 'ShopeePay',
+            ew_linkaja: 'LinkAja',
+            ew_sakuku: 'Sakuku',
+            mm_indomaret: 'Indomaret',
+            mm_alfamart: 'Alfamart'
+        };
 
         function clearActive() {
             payCards.forEach(c => {
@@ -377,6 +416,7 @@
                 card.querySelector('.active-ring').classList.remove('hidden');
                 card.querySelector('.checkmark').classList.remove('hidden');
                 methodInput.value = id;
+                bankNameInput.value = bankMap[id] ?? id.toUpperCase();
                 submitBtn.disabled = false;
             });
             // Keyboard accessibility
@@ -453,8 +493,8 @@
                 e.preventDefault();
                 openQris();
                 // NOTE:
-                // Jika kamu butuh tetap buat "transaksi" di backend sebelum tampil QR,
-                // panggil fetch/AJAX di sini lalu set src QR dari response & handle error.
+                // Jika perlu membuat transaksi & generate QR di backend lebih dulu,
+                // lakukan fetch/AJAX di sini, set src #qris-image dari response, dst.
             }
             // else: lanjutkan submit normal (VA/E-Wallet/Minimarket)
         });

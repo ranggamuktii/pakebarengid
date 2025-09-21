@@ -13,20 +13,22 @@ class ProductSubscription extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'product_id',
+        'product_package_id',
+        'product_package_detail_id',
         'name',
-        'phone',
         'email',
-        'proof',
-        'booking_trx_id',
-        'total_amount',
-        'total_tax_amount',
-        'customer_bank_name',
-        'customer_bank_account',
-        'customer_bank_number',
-        'is_paid',
+        'phone',
         'duration',
         'price',
-        'product_id',
+        'total_tax_amount',
+        'total_amount',
+        'customer_bank_name',
+        'customer_bank_number',
+        'customer_bank_account',
+        'payment_method',
+        'is_paid',
+        'booking_trx_id',
     ];
 
     public function product(): BelongsTo
