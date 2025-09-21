@@ -23,8 +23,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 class DashboardStats extends StatsOverviewWidget
 {
 
-    protected static ?int $sort = 1;
 
+    protected static ?int $sort = 2;
     /**
      * Calculate and return the statistical cards to display.
      *
@@ -32,16 +32,45 @@ class DashboardStats extends StatsOverviewWidget
      */
     protected function getStats(): array
     {
-        // Calculate revenue from paid subscriptions
-        $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
 
-        // Determine the number of new orders and customers for today
+        // Calculate aggregate values
+        $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
         $today = Carbon::today();
         $newOrders = ProductSubscription::whereDate('created_at', $today)->count();
         $newCustomers = User::whereDate('created_at', $today)->count();
-
-        // Count the total number of customers
         // $totalCustomers = User::count();
+
+        // Build 7‑day trend arrays for mini charts and calculate changes
+        $startDate = Carbon::today()->subDays(6);
+        $revenueTrend = [];
+        $ordersTrend = [];
+        $customersTrend = [];
+        for ($i = 0; $i < 7; $i++) {
+            $date = $startDate->copy()->addDays($i);
+            $revenueTrend[] = ProductSubscription::where('is_paid', true)
+                ->whereDate('created_at', $date)
+                ->sum('total_amount');
+            $ordersTrend[] = ProductSubscription::whereDate('created_at', $date)->count();
+            $customersTrend[] = User::whereDate('created_at', $date)->count();
+        }
+
+        // Calculate changes between the first and last points in the trend
+        $revChange = $revenueTrend[6] - $revenueTrend[0];
+        $ordersChange = $ordersTrend[6] - $ordersTrend[0];
+        $customersChange = $customersTrend[6] - $customersTrend[0];
+
+        // Format descriptions and determine icons/colours based on change direction
+        $revDescription = number_format(abs($revChange)) . ' ' . ($revChange >= 0 ? 'increase' : 'decrease');
+        $revIcon      = $revChange      >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $revColour = $revChange >= 0 ? 'success' : 'danger';
+
+        $ordersDescription = number_format(abs($ordersChange)) . ' ' . ($ordersChange >= 0 ? 'increase' : 'decrease');
+        $ordersIcon   = $ordersChange   >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $ordersColour = $ordersChange >= 0 ? 'success' : 'danger';
+
+        $customersDescription = number_format(abs($customersChange)) . ' ' . ($customersChange >= 0 ? 'increase' : 'decrease');
+        $customersIcon = $customersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $customersColour = $customersChange >= 0 ? 'success' : 'danger';
 
         // Trigger a notification if there are new orders
         if ($newOrders > 0) {
@@ -55,19 +84,22 @@ class DashboardStats extends StatsOverviewWidget
 
         return [
             Stat::make('Revenue', 'IDR ' . number_format($revenue, 0, ',', '.'))
-                ->description('Total revenue from paid orders')
-                ->descriptionIcon('heroicon-o-currency-dollar')
-                ->color('success'),
+                ->description($revDescription)
+                ->descriptionIcon($revIcon)
+                ->chart($revenueTrend)
+                ->color($revColour),
 
             Stat::make('New Customers', $newCustomers)
-                ->description("Customers registered today")
-                ->descriptionIcon('heroicon-o-user-plus')
-                ->color('info'),
+                ->description($customersDescription)
+                ->descriptionIcon($customersIcon)
+                ->chart($customersTrend)
+                ->color($customersColour),
 
             Stat::make('New Orders', $newOrders)
-                ->description("Orders created today")
-                ->descriptionIcon('heroicon-o-shopping-cart')
-                ->color('warning'),
+                ->description($ordersDescription)
+                ->descriptionIcon($ordersIcon)
+                ->chart($ordersTrend)
+                ->color($ordersColour),
 
             // Stat::make('Total Customers', $totalCustomers)
             //     ->description('All registered customers')
