@@ -249,8 +249,8 @@ class BookingService
             return null;
         }
 
-        return DB::transaction(function () use ($validated, $booking) {
-            // Map method -> nama bank (untuk legacy/tampilan)
+        $subId = DB::transaction(function () use ($validated, $booking) {
+            // Map method -> nama bank
             $paymentMethod = $validated['payment_method'] ?? null;
             $bankMap = [
                 'qris' => 'QRIS',
@@ -273,12 +273,9 @@ class BookingService
                 'mm_indomaret' => 'Indomaret',
                 'mm_alfamart' => 'Alfamart',
             ];
-            $customerBankName = $validated['customer_bank_name']
-                ?? ($paymentMethod ? ($bankMap[$paymentMethod] ?? strtoupper($paymentMethod)) : 'N/A');
-
-            // Fallback kolom NOT NULL di DB
+            $customerBankName   = $validated['customer_bank_name'] ?? ($paymentMethod ? ($bankMap[$paymentMethod] ?? strtoupper($paymentMethod)) : 'N/A');
             $customerBankAccount = (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? ''));
-            $customerBankNumber  = (string)($validated['customer_bank_number']  ?? '');
+            $customerBankNumber = (string)($validated['customer_bank_number'] ?? '');
 
             $priceForDb    = $booking['price_per_person'] ?? $booking['price'] ?? 0;
             $durationForDb = (int)(
@@ -289,52 +286,49 @@ class BookingService
                 )
             );
 
-            // AUTO-APPROVE: is_paid = true
             $payload = [
-                'name'                       => $booking['name'],
-                'email'                      => $booking['email'],
-                'phone'                      => $booking['phone'],
-
-                'product_id'                 => $booking['product_id'],
-                'product_package_id'         => $booking['product_package_id'] ?? null,
-                'product_package_detail_id'  => $booking['product_package_detail_id'] ?? null,
-
-                'duration'                   => $durationForDb,
-                'price'                      => $priceForDb,
-                'total_amount'               => $booking['total_amount'],
-
-                'customer_bank_name'         => $customerBankName,
-                'customer_bank_account'      => $customerBankAccount,
-                'customer_bank_number'       => $customerBankNumber,
-                'payment_method'             => $paymentMethod,
-
-                'is_paid'                    => true, // << auto-approve
+                'name'                      => $booking['name'],
+                'email'                     => $booking['email'],
+                'phone'                     => $booking['phone'],
+                'product_id'                => $booking['product_id'],
+                'product_package_id'        => $booking['product_package_id'] ?? null,
+                'product_package_detail_id' => $booking['product_package_detail_id'] ?? null,
+                'duration'                  => $durationForDb,
+                'price'                     => $priceForDb,
+                'total_amount'              => $booking['total_amount'],
+                'customer_bank_name'        => $customerBankName,
+                'customer_bank_account'     => $customerBankAccount,
+                'customer_bank_number'      => $customerBankNumber,
+                'payment_method'            => $paymentMethod,
+                'is_paid'                   => true, // auto-approve
             ];
 
             $sub = ProductSubscription::create($payload);
 
-            // Kirim notifikasi ke semua admin
-            try {
-                $admins = \App\Models\User::query()->where('is_admin', true)->get();
+            // Auto group
+            $this->autoPlaceToGroup($sub);
+
+            return $sub->id;
+        });
+
+        // === KIRIM NOTIFIKASI SETELAH COMMIT ===
+        try {
+            $sub = ProductSubscription::with('product')->find($subId);
+            if ($sub) {
+                $admins = \App\Models\User::where('is_admin', true)->get();
                 if ($admins->isNotEmpty()) {
                     \Illuminate\Support\Facades\Notification::send(
                         $admins,
                         new \App\Notifications\Admin\NewSubscriptionCreated($sub)
                     );
                 }
-            } catch (\Throwable $e) {
-                \Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
             }
+        } catch (\Throwable $e) {
+            Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
+        }
 
-
-            // AUTO-GROUP setelah auto-approve
-            $this->autoPlaceToGroup($sub);
-
-            return $sub->id;
-        });
+        return $subId;
     }
-
-
     public function getBookingDetailsWithGroupAndCapacity(array $validatedData): ?array
     {
         $booking = ProductSubscription::with(['product'])
