@@ -32,8 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('/settings/password', [PasswordController::class, 'update'])->name('password.update');
 
-    Route::get('/booking/payment', [BookingController::class, 'payment'])->name('front.payment');
-    Route::post('/booking/payment', [BookingController::class, 'paymentStore'])->name('front.payment_store');
+    // Route::get('/booking/payment', [BookingController::class, 'payment'])->name('front.payment');
+    // Route::post('/booking/payment', [BookingController::class, 'paymentStore'])->name('front.payment_store');
 
     Route::get('/booking/{product:slug}', [BookingController::class, 'booking'])->name('front.booking');
     Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'])->name('front.booking_store');

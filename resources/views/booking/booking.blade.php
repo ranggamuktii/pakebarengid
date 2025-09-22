@@ -153,7 +153,6 @@
                         <input type="hidden" name="package_detail_id" value="{{ $picked['detail_id'] }}">
                         @endif
 
-
                         <!-- Enhanced Personal Information Section -->
                         <section class="space-y-8">
                             <div class="space-y-4">
@@ -305,6 +304,166 @@
                                     </div>
                                 </div>
                         </section>
+
+                        {{-- disini section nya --}}
+                        <!-- === Metode Pembayaran === -->
+                        <section class="space-y-8">
+                            <div class="space-y-4">
+                                <h2 class="text-2xl font-bold text-slate-900">Metode Pembayaran</h2>
+                                <div class="w-24 h-1 bg-gradient-to-r from-emerald-500 to-blue-500 rounded-full"></div>
+                            </div>
+
+                            <!-- Hidden: pilihan akhir yang akan dikirim ke controller -->
+                            <input type="hidden" name="payment_method" id="payment_method">
+                            @error('payment_method') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+
+                            @php
+                                // Kelompok & item metode (SAMAKAN id dengan backend-mu)
+                                $groups = [
+                                    [
+                                        'key' => 'qris',
+                                        'title' => 'QRIS',
+                                        'desc' => 'Scan QR via e-wallet / mobile banking yang mendukung QRIS',
+                                        'items' => [
+                                            ['id' => 'qris', 'name' => 'QRIS', 'desc' => 'QR Indonesia Standard'],
+                                        ],
+                                    ],
+                                    [
+                                        'key' => 'ewallet',
+                                        'title' => 'E-Wallet',
+                                        'desc' => 'Bayar pakai dompet digital',
+                                        'items' => [
+                                            ['id' => 'ewallet_gopay', 'name' => 'GoPay', 'desc' => 'GoPay by Gojek'],
+                                            ['id' => 'ewallet_ovo', 'name' => 'OVO', 'desc' => 'OVO e-wallet'],
+                                            ['id' => 'ewallet_dana', 'name' => 'DANA', 'desc' => 'DANA e-wallet'],
+                                        ],
+                                    ],
+                                    [
+                                        'key' => 'va',
+                                        'title' => 'Virtual Account',
+                                        'desc' => 'Transfer ke nomor VA bank pilihanmu',
+                                        'items' => [
+                                            ['id' => 'va_bca', 'name' => 'BCA VA', 'desc' => 'Virtual Account BCA'],
+                                            ['id' => 'va_bri', 'name' => 'BRI VA', 'desc' => 'Virtual Account BRI'],
+                                            ['id' => 'va_bni', 'name' => 'BNI VA', 'desc' => 'Virtual Account BNI'],
+                                            ['id' => 'va_mandiri', 'name' => 'Mandiri VA', 'desc' => 'Virtual Account Mandiri'],
+                                        ],
+                                    ],
+                                    [
+                                        'key' => 'minimarket',
+                                        'title' => 'Gerai Retail',
+                                        'desc' => 'Bayar di minimarket terdekat',
+                                        'items' => [
+                                            ['id' => 'alfamart', 'name' => 'Alfamart', 'desc' => 'Kode bayar di kasir'],
+                                            ['id' => 'indomaret', 'name' => 'Indomaret', 'desc' => 'Kode bayar di kasir'],
+                                        ],
+                                    ],
+                                ];
+                            @endphp
+
+                            <div class="space-y-5">
+                                <h3 class="font-bold text-xl leading-[25px]">Pilih Metode Pembayaran</h3>
+
+                                <div id="payment-accordions" class="space-y-3">
+                                    @foreach ($groups as $g)
+                                    <div class="payment-group rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+                                        <!-- Header group -->
+                                        <button type="button" class="group-header w-full flex items-center justify-between px-5 py-4 rounded-2xl hover:bg-slate-50 transition">
+                                            <div class="flex items-center gap-3">
+                                                @switch($g['key'])
+                                                    @case('qris')
+                                                        <svg class="w-9 h-9 p-2 rounded-xl bg-slate-100 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <rect x="3" y="3" width="7" height="7" rx="2" stroke-width="1.5" />
+                                                            <rect x="14" y="3" width="7" height="7" rx="2" stroke-width="1.5" />
+                                                            <rect x="3" y="14" width="7" height="7" rx="2" stroke-width="1.5" />
+                                                            <path d="M14 14h7v7h-7z" stroke-width="1.5" />
+                                                            <path d="M16.5 16.5h2v2h-2z" stroke-width="1.5" />
+                                                        </svg>
+                                                        @break
+                                                    @case('ewallet')
+                                                        <svg class="w-9 h-9 p-2 rounded-xl bg-slate-100 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <rect x="3" y="5" width="18" height="14" rx="3" stroke-width="1.5" />
+                                                            <path d="M16 10h4" stroke-width="1.5" />
+                                                        </svg>
+                                                        @break
+                                                    @case('va')
+                                                        <svg class="w-9 h-9 p-2 rounded-xl bg-slate-100 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <rect x="2" y="4" width="20" height="16" rx="2" stroke-width="1.5" />
+                                                            <path d="M2 10h20" stroke-width="1.5" />
+                                                        </svg>
+                                                        @break
+                                                    @case('minimarket')
+                                                        <svg class="w-9 h-9 p-2 rounded-xl bg-slate-100 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <path d="M3 7h18l-1 10H4L3 7z" stroke-width="1.5" />
+                                                            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-width="1.5" />
+                                                        </svg>
+                                                        @break
+                                                    @default
+                                                        <svg class="w-9 h-9 p-2 rounded-xl bg-slate-100 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <circle cx="12" cy="12" r="9" stroke-width="1.5" />
+                                                        </svg>
+                                                @endswitch
+
+                                                <div>
+                                                    <p class="font-semibold text-slate-900">{{ $g['title'] }}</p>
+                                                    <p class="text-sm text-slate-500">{{ $g['desc'] }}</p>
+                                                </div>
+                                            </div>
+                                            <svg class="w-5 h-5 text-slate-500 rotate-0 transition-transform group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                <path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
+
+                                        <!-- Items -->
+                                        <div class="group-content hidden px-5 pb-4">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                @foreach ($g['items'] as $item)
+                                                <label class="payment-item border border-slate-200 rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer hover:border-emerald-500 transition">
+                                                    <input type="radio" name="__payment_radio" value="{{ $item['id'] }}" class="hidden">
+                                                    <div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+                                                        <svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                            <path d="M12 2v20M2 12h20" stroke-width="1.5" />
+                                                        </svg>
+                                                    </div>
+                                                    <div class="flex-1">
+                                                        <p class="font-medium text-slate-900">{{ $item['name'] }}</p>
+                                                        <p class="text-xs text-slate-500">{{ $item['desc'] }}</p>
+                                                    </div>
+                                                    <div class="select-indicator w-5 h-5 rounded-full border border-slate-300"></div>
+                                                </label>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <!-- (Opsional) Modal QRIS -->
+                            <div id="qris-modal" class="fixed inset-0 z-[100] hidden items-center justify-center">
+                                <div class="absolute inset-0 bg-black/40"></div>
+                                <div class="relative bg-white w-[92%] max-w-md rounded-2xl shadow-xl p-5">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="font-semibold text-lg">Bayar dengan QRIS</h3>
+                                        <button type="button" class="qris-close w-8 h-8 rounded-lg hover:bg-slate-100 grid place-items-center">
+                                            <svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                <path d="M6 6l12 12M6 18L18 6" stroke-width="2" stroke-linecap="round"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="mt-4 space-y-3">
+                                        <img id="qris-image" src="{{ asset('images/qris-placeholder.png') }}" alt="QRIS" class="w-full rounded-xl border">
+                                        <p class="text-sm text-slate-600">Scan kode di atas menggunakan aplikasi e-wallet atau mobile banking.</p>
+                                        <div class="text-xs text-slate-500">Nominal harus sesuai; jangan bagikan kode ke siapa pun.</div>
+                                    </div>
+                                    <div class="mt-5 flex items-center justify-end gap-2">
+                                        <button type="button" class="qris-close px-4 py-2 rounded-xl border">Tutup</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <!-- === /Metode Pembayaran === -->
+
                         <button
                             type="submit"
                             class="group relative w-full bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold text-xl py-6 px-8 rounded-2xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
@@ -329,4 +488,81 @@
 
 @push('after-scripts')
 <script src="{{ asset('js/whatsapp-number.js') }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const accordions = document.querySelectorAll('#payment-accordions .payment-group');
+    const hiddenMethod = document.getElementById('payment_method');
+    const submitBtn = document.querySelector('button[type="submit"]');
+
+    // Toggle accordion
+    accordions.forEach(group => {
+        const header = group.querySelector('.group-header');
+        const content = group.querySelector('.group-content');
+        const icon = group.querySelector('.group-icon');
+
+        header.addEventListener('click', () => {
+            const isOpen = !content.classList.contains('hidden');
+            // Close all
+            document.querySelectorAll('#payment-accordions .group-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('#payment-accordions .group-icon').forEach(i => i?.classList.remove('rotate-180'));
+            // Open current
+            if (!isOpen) {
+                content.classList.remove('hidden');
+                icon?.classList.add('rotate-180');
+            }
+        });
+
+        // Buka group pertama by default
+        if (accordions[0] === group) {
+            content.classList.remove('hidden');
+            icon?.classList.add('rotate-180');
+        }
+    });
+
+    // Pilih item → set hidden input + highlight
+    document.querySelectorAll('#payment-accordions .payment-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const radio = item.querySelector('input[type="radio"]');
+            const value = radio.value;
+
+            // Unselect visual
+            document.querySelectorAll('#payment-accordions .payment-item .select-indicator').forEach(el => {
+                el.classList.remove('bg-emerald-500','border-emerald-500');
+            });
+            // Select this
+            item.querySelector('.select-indicator').classList.add('bg-emerald-500','border-emerald-500');
+
+            // Set hidden value
+            hiddenMethod.value = value;
+        });
+    });
+
+    // QRIS modal helpers
+    const modal = document.getElementById('qris-modal');
+    const openQris = () => { if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); } };
+    const closeQris = () => { if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } };
+    document.querySelectorAll('.qris-close').forEach(b => b.addEventListener('click', closeQris));
+
+    // Guard sebelum submit: wajib pilih metode
+    submitBtn?.addEventListener('click', (e) => {
+        const method = hiddenMethod.value;
+        if (!method) {
+            e.preventDefault();
+            alert('Pilih metode pembayaran terlebih dahulu.');
+            document.getElementById('payment-accordions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+
+        // Jika ingin tampilkan modal QRIS sebelum submit:
+        if (method === 'qris') {
+            e.preventDefault();
+            openQris();
+            // NOTE: kalau perlu generate QR di backend, panggil AJAX/fetch di sini,
+            // lalu set src #qris-image dari response.
+        }
+        // else: lanjut submit normal (VA/E-Wallet/Minimarket)
+    });
+});
+</script>
 @endpush
