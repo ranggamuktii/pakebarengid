@@ -38,12 +38,9 @@ class ProductSubscriptionForm
                                             $set('price', $price);
                                             $set('duration', $duration);
 
-                                            $tax = 0.11;
-                                            $totalTaxAmount = $tax * $price;
 
-                                            $totalAmount = $price + $totalTaxAmount;
+                                            $totalAmount = $price;
                                             $set('total_amount', number_format($totalAmount, 0, '', ''));
-                                            $set('total_tax_amount', number_format($totalTaxAmount, 0, '', ''));
                                         })
                                         ->afterStateHydrated(function (callable $get, callable $set, $state) {
                                             $productId = $state;
@@ -51,10 +48,6 @@ class ProductSubscriptionForm
                                                 $product = Product::find($productId);
                                                 $price = $product ? $product->price : 0;
                                                 $set('price', $price);
-
-                                                $tax = 0.11;
-                                                $totalTaxAmount = $tax * $price;
-                                                $set('total_tax_amount', number_format($totalTaxAmount, 0, '', ''));
                                             }
                                         }),
 
@@ -66,12 +59,6 @@ class ProductSubscriptionForm
                                         ->prefix('IDR'),
 
                                     TextInput::make('total_amount')
-                                        ->required()
-                                        ->readOnly()
-                                        ->numeric()
-                                        ->prefix('IDR'),
-
-                                    TextInput::make('total_tax_amount')
                                         ->required()
                                         ->readOnly()
                                         ->numeric()

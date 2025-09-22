@@ -23,7 +23,6 @@ return new class extends Migration
             $table->string('proof');
             $table->unsignedBigInteger('total_amount');
             $table->unsignedBigInteger('duration');
-            $table->unsignedBigInteger('total_tax_amount');
             $table->unsignedBigInteger('price');
             $table->boolean('is_paid');
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();

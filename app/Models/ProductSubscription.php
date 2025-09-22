@@ -21,7 +21,6 @@ class ProductSubscription extends Model
         'phone',
         'duration',
         'price',
-        'total_tax_amount',
         'total_amount',
         'customer_bank_name',
         'customer_bank_number',

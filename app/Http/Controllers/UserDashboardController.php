@@ -25,7 +25,6 @@ class UserDashboardController extends Controller
                 'product_subscriptions.booking_trx_id',
                 'product_subscriptions.is_paid',
                 'product_subscriptions.total_amount',
-                'product_subscriptions.total_tax_amount',
                 'products.name as product_name',
             ]);
 

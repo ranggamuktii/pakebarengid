@@ -19,7 +19,6 @@ class UserSubscriptionsController extends Controller
                 'product_subscriptions.booking_trx_id',
                 'product_subscriptions.is_paid',
                 'product_subscriptions.total_amount',
-                'product_subscriptions.total_tax_amount',
                 'product_subscriptions.duration',
                 'products.name as product_name',
                 'products.slug as product_slug',

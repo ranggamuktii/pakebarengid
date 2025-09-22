@@ -229,22 +229,50 @@ $remaining = max(0, (int)($cap - $participants->count()));
                             </div>
                         </div>
 
-                        {{-- Payment: satu baris saja --}}
-                        <div class="flex flex-col gap-3">
-                            <h2 class="font-bold text-xl leading-[25px]">Payment</h2>
-                            <div class="flex items-center gap-2 rounded-3xl border border-patungan-border p-4 bg-white">
-                                <span class="font-semibold text-slate-600">Payment:</span>
-                                <span class="font-bold text-slate-900">{{ $bookingDetails->payment_method ?? $bookingDetails->customer_bank_name }}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="font-semibold text-slate-600">Bank:</span>
-                                <span class="font-bold text-slate-900">{{ $bookingDetails->customer_bank_name }}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="font-semibold text-slate-600">Acc Name:</span>
-                                <span class="font-bold text-slate-900">{{ $bookingDetails->customer_bank_account }}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="font-semibold text-slate-600">Acc No:</span>
-                                <span class="font-bold text-slate-900">{{ $bookingDetails->customer_bank_number }}</span>
+                        {{-- Payment (refactor: form with prefilled readonly inputs, typography unified) --}}
+                        <div class="flex flex-col rounded-[32px] p-8 gap-6 bg-white border border-patungan-border">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-bold text-xl leading-[25px]">Payment</h2>
                             </div>
+                            <hr class="border-patungan-border">
+
+                            <form class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                {{-- Method --}}
+                                <div class="lg:col-span-2">
+                                    <label class="block text-patungan-grey font-semibold text-lg leading-[22px] mb-2">Method</label>
+                                    <input type="text" readonly
+                                        value="{{ $bookingDetails->payment_method ?? $bookingDetails->customer_bank_name ?? '-' }}"
+                                        class="w-full rounded-xl border border-patungan-border px-4 py-3 bg-white font-bold text-xl text-slate-900 leading-[25px] focus:outline-none focus:ring-2 focus:ring-patungan-black/20" />
+                                </div>
+
+                                {{-- Bank --}}
+                                <div>
+                                    <label class="block text-patungan-grey font-semibold text-lg leading-[22px] mb-2">Bank</label>
+                                    <input type="text" readonly
+                                        value="{{ $bookingDetails->customer_bank_name ?? '-' }}"
+                                        class="w-full rounded-xl border border-patungan-border px-4 py-3 bg-white font-bold text-xl text-slate-900 leading-[25px] focus:outline-none focus:ring-2 focus:ring-patungan-black/20" />
+                                </div>
+
+                                {{-- Account Name --}}
+                                <div>
+                                    <label class="block text-patungan-grey font-semibold text-lg leading-[22px] mb-2">Account Name</label>
+                                    <input type="text" readonly
+                                        value="{{ $bookingDetails->customer_bank_account ?? '-' }}"
+                                        class="w-full rounded-xl border border-patungan-border px-4 py-3 bg-white font-bold text-xl text-slate-900 leading-[25px] focus:outline-none focus:ring-2 focus:ring-patungan-black/20" />
+                                </div>
+
+                                {{-- Account Number --}}
+                                <div class="lg:col-span-2">
+                                    <label class="block text-patungan-grey font-semibold text-lg leading-[22px] mb-2">Account Number</label>
+                                    <input type="text" readonly
+                                        value="{{ $bookingDetails->customer_bank_number ?? '-' }}"
+                                        class="w-full rounded-xl border border-patungan-border px-4 py-3 bg-white font-bold text-xl font-mono tracking-wide text-slate-900 leading-[25px] focus:outline-none focus:ring-2 focus:ring-patungan-black/20" />
+                                </div>
+                            </form>
+
+                            <p class="text-sm text-slate-500">
+                                Pastikan nama &amp; nomor rekening tujuan sesuai sebelum melakukan pembayaran.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -366,10 +394,6 @@ $remaining = max(0, (int)($cap - $participants->count()));
                 </div>
                 <hr class="border-patungan-border">
 
-                @php
-                $subtotal = (int)($bookingDetails->total_amount ?? 0) - (int)($bookingDetails->total_tax_amount ?? 0);
-                @endphp
-
                 <dl class="divide-y divide-patungan-border">
                     <div class="flex items-center justify-between py-3">
                         <dt class="text-patungan-grey font-semibold flex items-center gap-2">
@@ -408,7 +432,7 @@ $remaining = max(0, (int)($cap - $participants->count()));
                     <dl class="divide-y divide-patungan-border">
                         <div class="flex items-center justify-between p-4">
                             <dt class="text-patungan-grey font-semibold">Subtotal</dt>
-                            <dd class="font-bold text-lg">Rp {{ number_format($subtotal, 0, ',', '.') }}</dd>
+                            <dd class="font-bold text-lg">Rp {{ number_format((int)$bookingDetails->total_amount, 0, ',', '.') }}</dd>
                         </div>
                         <div class="flex items-center justify-between p-5 bg-patungan-bg-grey">
                             <dt class="font-bold text-lg">Total</dt>
