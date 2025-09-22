@@ -228,7 +228,7 @@
 
         {{-- Enhanced sidebar with modern sticky design --}}
         <aside class="lg:col-span-1">
-            <div class="lg:sticky lg:top-8 space-y-6">
+            <div class="lg:sticky lg:top-26 space-y-6">
 
                 {{-- Modern price details card --}}
                 <div class="hidden lg:block bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
