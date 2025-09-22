@@ -64,12 +64,6 @@ class ProductSubscriptionForm
                                         ->numeric()
                                         ->prefix('IDR'),
 
-                                    TextInput::make('total_tax_amount')
-                                        ->required()
-                                        ->readOnly()
-                                        ->numeric()
-                                        ->prefix('IDR'),
-
                                     TextInput::make('duration')
                                         ->required()
                                         ->readOnly()

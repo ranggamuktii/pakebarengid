@@ -394,10 +394,6 @@ $remaining = max(0, (int)($cap - $participants->count()));
                 </div>
                 <hr class="border-patungan-border">
 
-                @php
-                $subtotal = (int)($bookingDetails->total_amount ?? 0) - (int)($bookingDetails->total_tax_amount ?? 0);
-                @endphp
-
                 <dl class="divide-y divide-patungan-border">
                     <div class="flex items-center justify-between py-3">
                         <dt class="text-patungan-grey font-semibold flex items-center gap-2">
@@ -436,7 +432,7 @@ $remaining = max(0, (int)($cap - $participants->count()));
                     <dl class="divide-y divide-patungan-border">
                         <div class="flex items-center justify-between p-4">
                             <dt class="text-patungan-grey font-semibold">Subtotal</dt>
-                            <dd class="font-bold text-lg">Rp {{ number_format($subtotal, 0, ',', '.') }}</dd>
+                            <dd class="font-bold text-lg">Rp {{ number_format((int)$bookingDetails->total_amount, 0, ',', '.') }}</dd>
                         </div>
                         <div class="flex items-center justify-between p-5 bg-patungan-bg-grey">
                             <dt class="font-bold text-lg">Total</dt>
