@@ -102,7 +102,7 @@ class BookingController extends Controller
 
     public function bookingStore(Product $product, Request $request)
     {
-        // Harus login
+        // Wajib login
         if (! Auth::check()) {
             return redirect()->route('login')
                 ->with('toast', [
@@ -112,7 +112,7 @@ class BookingController extends Controller
                 ]);
         }
 
-        // Validasi: detail paket harus milik product ini & aktif
+        // Validasi data + pastikan detail milik product & aktif
         $validated = $request->validate([
             'name'  => ['required', 'string', 'max:255'],
             'email' => ['required', 'email'],
@@ -130,31 +130,58 @@ class BookingController extends Controller
                         });
                 }),
             ],
-            // 'coupon' => ['nullable','string','max:50'], // opsional kalau nanti dipakai
+            // ↓ ini penting untuk single-page
+            'payment_method' => ['required', 'string', 'max:50'],
+            // 'coupon' => ['nullable','string','max:50'],
         ]);
 
-        // Ambil detail + paket (sudah dipastikan valid oleh rule di atas)
+        // Ambil detail (sudah terjamin valid oleh rule di atas)
         $detail = ProductPackageDetail::with('package')
             ->where('is_active', true)
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id)->where('is_enabled', true))
             ->findOrFail((int) $validated['package_detail_id']);
 
-        // Simpan snapshot booking ke session 
+        // Simpan snapshot booking ke session (agar BookingService tetap kompatibel)
         $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
             'name'  => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
-            // 'coupon' => $request->string('coupon')->toString() ?: null, // kalau dipakai
+            // 'coupon' => $request->string('coupon')->toString() ?: null,
         ]);
 
-        // Lanjut ke halaman payment (subscription akan dibuat saat paymentStore)
-        return redirect()->route('front.payment');
+        // === Langsung SELesaikan & buat ProductSubscription ===
+        // Di flow lama, ini dilakukan di paymentStore(StorePaymentRequest).
+        // Kita panggil servicenya langsung, dengan payload minimal yang diperlukan.
+        $orderId = now()->format('ymdHis') . '-' . $product->id;
+
+        // Sesuaikan key payload di bawah dengan yang diharapkan StorePaymentRequest / BookingService kamu.
+        // Paling umum: payment_method + reference/notes.
+        $paymentPayload = [
+            'payment_method'    => $validated['payment_method'],
+            'payment_reference' => 'SP-' . $orderId,   // bebas: referensi internal
+            'notes'             => 'Single-page checkout', // opsional
+        ];
+
+        // Buat subscription melalui service
+        $productSubscriptionId = $this->bookingService->paymentStore($paymentPayload);
+
+        if ($productSubscriptionId) {
+            // Bersihkan snapshot agar tidak dobel-submit
+            session()->forget('booking_data');
+
+            // Redirect ke halaman selesai (booking_finished.blade.php)
+            return redirect()->route('front.booking_finished', $productSubscriptionId);
+        }
+
+        // Kalau gagal (service mengembalikan null/false), tampilkan error
+        return back()->withErrors(['error' => 'Payment/creation failed. Please try again.']);
     }
 
+
+    // === ROUTE PAYMENT LAMA (boleh dipertahankan untuk kompatibilitas, tapi TIDAK dipakai di single-page) ===
     public function payment()
     {
         $data = $this->bookingService->payment();
-        // dd($data);
 
         // jika kosong, arahkan balik ke halaman produk
         if (empty($data) || empty($data['booking'] ?? null)) {
@@ -162,7 +189,6 @@ class BookingController extends Controller
                 ->with('toast', ['type' => 'warning', 'title' => 'Pesanan tidak ditemukan', 'message' => 'Silakan pilih paket terlebih dahulu.']);
         }
 
-        // $data berisi: booking, product, package, detail
         return view('booking.payment', $data);
     }
 
@@ -186,12 +212,9 @@ class BookingController extends Controller
             return redirect()->route('front.booking_finished', $productSubscriptionId);
         }
 
-        dd($request);
-
         // Gagal simpan di service
         return back()->withErrors(['error' => 'Payment failed. Please try again.']);
     }
-
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
@@ -208,8 +231,6 @@ class BookingController extends Controller
         $validated = $request->validated();
 
         $bookingData = $this->bookingService->getBookingDetailsWithGroupAndCapacity($validated);
-        // dd($bookingData);
-        // echo "<script>console.log('Booking Details:', " . json_encode($bookingData) . ");</script>";
 
         if ($bookingData) {
             return view('booking.check_booking_details', $bookingData);
