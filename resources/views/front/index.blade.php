@@ -8,15 +8,15 @@
     <img loading="lazy" src="{{ asset('assets/images/icons/canva.webp') }}" alt="canva"
         class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
     <img loading="lazy" src="{{ asset('assets/images/icons/claude.webp') }}" alt="claude"
-        class="w-[20px] absolute left-16 top-[177px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
+        class="w-[20px] absolute left-16 top-[217px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
     <img loading="lazy" src="{{ asset('assets/images/icons/netflix.webp') }}" alt="netflix"
-        class="w-[20px] absolute left-6 top-[266px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
+        class="w-[20px] absolute left-6 top-[336px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
     <img loading="lazy" src="{{ asset('assets/images/icons/chatgpt.webp') }}" alt="chatgpt"
         class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
     <img loading="lazy" src="{{ asset('assets/images/icons/perplexity.webp') }}" alt="perplexity"
-        class="w-[20px] absolute right-[75px] top-[190px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
+        class="w-[20px] absolute right-[75px] top-[220px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
     <img loading="lazy" src="{{ asset('assets/images/icons/capcut.webp') }}" alt="capcut"
-        class="w-[20px] absolute right-[51px] top-[261px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
+        class="w-[20px] absolute right-[51px] top-[331px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
 
 
     <h1
