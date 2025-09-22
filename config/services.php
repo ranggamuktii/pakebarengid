@@ -36,6 +36,7 @@ return [
     ],
 
     'fonnte' => [
+        'enabled' => (bool) env('FONNTE_ENABLED', false),
         'token'   => env('FONNTE_TOKEN'),
         'base'    => rtrim(env('FONNTE_BASE_URL', 'https://api.fonnte.com'), '/'),
         'country' => env('FONNTE_DEFAULT_COUNTRY', '62'),

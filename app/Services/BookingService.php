@@ -327,75 +327,77 @@ class BookingService
                 }
 
                 // 2) WhatsApp via Fonnte (customer + admin)
-                try {
-                    /** @var \App\Services\FonnteService $wa */
-                    $wa = app(\App\Services\FonnteService::class);
+                if (config('services.fonnte.enabled') && filled(config('services.fonnte.token'))) {
+                    try {
+                        /** @var \App\Services\FonnteService $wa */
+                        $wa = app(\App\Services\FonnteService::class);
 
-                    // Signed URL berlaku 7 hari (atur sesuai kebutuhan) :contentReference[oaicite:2]{index=2}
-                    $signedUrl = URL::temporarySignedRoute(
-                        'front.check_booking_auto',
-                        now()->addDays(7),
-                        ['booking_trx_id' => $sub->booking_trx_id]
-                    );
+                        // Signed URL berlaku 7 hari (atur sesuai kebutuhan) :contentReference[oaicite:2]{index=2}
+                        $signedUrl = URL::temporarySignedRoute(
+                            'front.check_booking_auto',
+                            now()->addDays(7),
+                            ['booking_trx_id' => $sub->booking_trx_id]
+                        );
 
-                    // (opsional) link langsung ke halaman produk
-                    $productUrl = $sub->product?->slug
-                        ? route('front.details', $sub->product->slug)
-                        : url('/');
+                        // (opsional) link langsung ke halaman produk
+                        $productUrl = $sub->product?->slug
+                            ? route('front.details', $sub->product->slug)
+                            : url('/');
 
-                    $adminWhatsapp = config('services.support.whatsapp');
-                    $adminEmail    = config('services.support.email');
-                    $websiteUrl    = config('services.support.website');
-                    $promoCode     = config('services.support.promo');
+                        $adminWhatsapp = config('services.support.whatsapp');
+                        $adminEmail    = config('services.support.email');
+                        $websiteUrl    = config('services.support.website');
+                        $promoCode     = config('services.support.promo');
 
-                    // Pesan ke customer
-                    $msgCustomer =
-                        "*Konfirmasi Pesanan Berhasil*\n" .
-                        "_" . ($sub->product->name ?? '-') . " - {$sub->booking_trx_id}_" . "\n\n" .
+                        // Pesan ke customer
+                        $msgCustomer =
+                            "*Konfirmasi Pesanan Berhasil*\n" .
+                            "_" . ($sub->product->name ?? '-') . " - {$sub->booking_trx_id}_" . "\n\n" .
 
-                        "Halo {$sub->name},\n" .
-                        "Terima kasih! Pesanan Anda telah kami terima dan berhasil dikonfirmasi.\n\n" .
+                            "Halo {$sub->name},\n" .
+                            "Terima kasih! Pesanan Anda telah kami terima dan berhasil dikonfirmasi.\n\n" .
 
-                        "*Rincian Pesanan:*\n" .
-                        "*- Kode Booking:* `{$sub->booking_trx_id}`\n" .
-                        "*- Produk:* " . ($sub->product->name ?? '-') . "\n" .
-                        "*- Total Pembayaran:* Rp " . number_format((int)$sub->total_amount, 0, ',', '.') . "\n\n" .
+                            "*Rincian Pesanan:*\n" .
+                            "*- Kode Booking:* `{$sub->booking_trx_id}`\n" .
+                            "*- Produk:* " . ($sub->product->name ?? '-') . "\n" .
+                            "*- Total Pembayaran:* Rp " . number_format((int)$sub->total_amount, 0, ',', '.') . "\n\n" .
 
-                        "*Cara Melihat Detail Pesanan:*\n" .
-                        "Anda dapat melihat status pesanan melalui akun Anda di website kami:\n" .
-                        "1. Login lalu masuk ke menu *\"Langganan Saya\"*.\n" .
-                        "2. Pilih transaksi dengan kode booking di atas.\n\n" .
-                        "Atau, akses cepat melalui tautan aman berikut:\n" .
-                        "{$signedUrl}\n\n" .
+                            "*Cara Melihat Detail Pesanan:*\n" .
+                            "Anda dapat melihat status pesanan melalui akun Anda di website kami:\n" .
+                            "1. Login lalu masuk ke menu *\"Langganan Saya\"*.\n" .
+                            "2. Pilih transaksi dengan kode booking di atas.\n\n" .
+                            "Atau, akses cepat melalui tautan aman berikut:\n" .
+                            "{$signedUrl}\n\n" .
 
-                        "*PENTING (Untuk Klaim Garansi):*\n" .
-                        "Mohon *lakukan screenshot (tangkap layar)* halaman profil Akun Anda yang menunjukkan nama/email terdaftar. Simpan bukti ini dan kirimkan ke WhatsApp Admin saat Anda perlu melakukan klaim garansi.\n\n" .
+                            "*PENTING (Untuk Klaim Garansi):*\n" .
+                            "Mohon *lakukan screenshot (tangkap layar)* halaman profil Akun Anda yang menunjukkan nama/email terdaftar. Simpan bukti ini dan kirimkan ke WhatsApp Admin saat Anda perlu melakukan klaim garansi.\n\n" .
 
-                        "*Butuh Bantuan?*\n" .
-                        "Hubungi kami melalui:\n" .
-                        "*- WhatsApp:* {$adminWhatsapp}\n" .
-                        "*- Email:* {$adminEmail}\n" .
-                        "*- Website:* {$websiteUrl}\n\n" .
+                            "*Butuh Bantuan?*\n" .
+                            "Hubungi kami melalui:\n" .
+                            "*- WhatsApp:* {$adminWhatsapp}\n" .
+                            "*- Email:* {$adminEmail}\n" .
+                            "*- Website:* {$websiteUrl}\n\n" .
 
-                        "Terima kasih atas kepercayaan Anda! ✨\n" .
-                        "---\n" .
-                        "_Psst... Gunakan kode `{$promoCode}` untuk mendapatkan diskon 10% pada pesanan berikutnya!_";
+                            "Terima kasih atas kepercayaan Anda! ✨\n" .
+                            "---\n" .
+                            "_Psst... Gunakan kode `{$promoCode}` untuk mendapatkan diskon 10% pada pesanan berikutnya!_";
 
-                    // Gunakan countryCode '62' (default) agar target '08xxxx' diprefix otomatis
-                    $wa->send($sub->phone, $msgCustomer, ['countryCode' => config('services.fonnte.country', '62')]);
+                        // Gunakan countryCode '62' (default) agar target '08xxxx' diprefix otomatis
+                        $wa->send($sub->phone, $msgCustomer, ['countryCode' => config('services.fonnte.country', '62')]);
 
-                    // — opsional: broadcast ke admin (CSV env: FONNTE_ADMIN_NUMBERS=62812xxxx,62895xxxx)
-                    $adminsCsv = env('FONNTE_ADMIN_NUMBERS');
-                    if ($adminsCsv) {
-                        $msgAdmin =
-                            "[PESANAN BARU] {$sub->booking_trx_id}\n" .
-                            "{$sub->name} ({$sub->email})\n" .
-                            "Produk: " . ($sub->product->name ?? '-') . "\n" .
-                            "Total: Rp " . number_format((int)$sub->total_amount, 0, ',', '.');
-                        $wa->sendToMany($adminsCsv, $msgAdmin);
+                        // — opsional: broadcast ke admin (CSV env: FONNTE_ADMIN_NUMBERS=62812xxxx,62895xxxx)
+                        $adminsCsv = env('FONNTE_ADMIN_NUMBERS');
+                        if ($adminsCsv) {
+                            $msgAdmin =
+                                "[PESANAN BARU] {$sub->booking_trx_id}\n" .
+                                "{$sub->name} ({$sub->email})\n" .
+                                "Produk: " . ($sub->product->name ?? '-') . "\n" .
+                                "Total: Rp " . number_format((int)$sub->total_amount, 0, ',', '.');
+                            $wa->sendToMany($adminsCsv, $msgAdmin);
+                        }
+                    } catch (\Throwable $e) {
+                        Log::warning('Send WhatsApp via Fonnte failed', ['error' => $e->getMessage()]);
                     }
-                } catch (\Throwable $e) {
-                    Log::warning('Send WhatsApp via Fonnte failed', ['error' => $e->getMessage()]);
                 }
             }
         } catch (\Throwable $e) {

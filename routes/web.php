@@ -15,7 +15,6 @@ Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
-
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
 
@@ -43,9 +42,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
 
-    Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
-        ->name('front.check_booking_auto')
-        ->middleware('signed');
+    if (config('services.fonnte.enabled')) {
+        Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+            ->name('front.check_booking_auto')
+            ->middleware('signed');
+    }
 });
 
 require __DIR__ . '/auth.php';
