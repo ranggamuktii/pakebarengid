@@ -72,7 +72,6 @@ class BookingController extends Controller
         return view('booking.booking', compact(
             'product',
             'basePrice',
-            'totalTaxAmount',
             'grandTotalAmount',
             'picked',
             'prefill'
