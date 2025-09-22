@@ -288,6 +288,8 @@
     <div class="lg:hidden h-20"></div>
 </main>
 
+<x-footer/>
+
 @endsection
 
 @push('after-scripts')
