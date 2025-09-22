@@ -31,6 +31,11 @@ class Notifications extends Page implements Tables\Contracts\HasTable
     protected static ?int    $navigationSort  = 1;
     protected string $view = 'filament.pages.notifications';
 
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) Auth::user()->unreadNotifications->count();
+    }
+
     public function table(Table $table): Table
     {
         $query = fn(): Builder => Auth::user()

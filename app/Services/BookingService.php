@@ -413,6 +413,7 @@ class BookingService
 
         return $subId;
     }
+
     public function getBookingDetailsWithGroupAndCapacity(array $validatedData): ?array
     {
         $booking = ProductSubscription::with(['product'])
