@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -9,8 +11,8 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
-use App\Http\Controllers\Auth\VerificationStatusController; // <— tambah
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\VerificationStatusController;
+use App\Http\Controllers\Auth\EmailVerificationCodeController;
 
 // Halaman status verifikasi (publik, agar tetap bisa diakses setelah logout)
 Route::get('verification/status', [VerificationStatusController::class, 'show'])
@@ -36,6 +38,18 @@ Route::middleware('auth')->group(function () {
     Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');
+
+    Route::post('verify-email/code/send', [EmailVerificationCodeController::class, 'send'])
+        ->middleware('throttle:3,1') // 3x per menit
+        ->name('verification.code.send');
+
+    Route::get('verify-email/poll', function (Request $request) {
+        return response()->json(['verified' => $request->user()->hasVerifiedEmail()]);
+    })->name('verification.poll');
+
+    Route::post('verify-email/code/verify', [EmailVerificationCodeController::class, 'verify'])
+        ->middleware('throttle:10,1') // brute force guard tambahan
+        ->name('verification.code.verify');
 
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1')

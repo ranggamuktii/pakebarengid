@@ -10,11 +10,11 @@ class EmailVerificationNotificationController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return to_route('verification.status', ['status' => 'already']);
+            session()->flash('verification_status', 'already');
+            return to_route('verification.status');
         }
 
-        $request->user()->sendEmailVerificationNotification();
-
-        return back()->with('status', 'verification-link-sent');
+        $request->user()->sendEmailVerificationNotification(); // <- sekarang kirim KODE
+        return back()->with('status', 'verification-code-sent');
     }
 }
