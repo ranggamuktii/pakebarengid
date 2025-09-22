@@ -30,19 +30,19 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
 
         <ul class="items-center gap-8 hidden lg:flex">
             <li>
-                <a href="#" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Layanan</a>
+                <a href="{{ url('/#Products') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Layanan</a>
             </li>
             <li class="h-5 border-l-2 border-patungan-border"></li>
             <li>
-                <a href="#How-It-Works" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Cara Pesan</a>
+                <a href="{{ url('/#How-It-Works') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Cara Pesan</a>
             </li>
             <li class="h-5 border-l-2 border-patungan-border"></li>
             <li>
-                <a href="#Happy-Customer" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Testimoni</a>
+                <a href="{{ url('/#Happy-Customer') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">Testimoni</a>
             </li>
             <li class="h-5 border-l-2 border-patungan-border"></li>
             <li>
-                <a href="#FAQ" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">FAQ</a>
+                <a href="{{ url('/#FAQ') }}" class="font-semibold text-lg text-patungan-grey hover:text-patungan-green transition-colors">FAQ</a>
             </li>
         </ul>
 
@@ -112,10 +112,10 @@ $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] :
         </div>
 
         <div class="flex flex-col space-y-1 mb-6">
-            <a href="#" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Layanan</a>
-            <a href="#How-It-Works" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
-            <a href="#Happy-Customer" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
-            <a href="#FAQ" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
+            <a href="{{ url('/#Products') }}" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5 rounded-lg transition-colors">Layanan</a>
+            <a href="{{ url('/#How-It-Works') }}" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Cara Pesan</a>
+            <a href="{{ url('/#Happy-Customer') }}" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">Testimoni</a>
+            <a href="{{ url('/#FAQ') }}" class="block py-3 px-4 font-semibold text-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5 rounded-lg transition-colors">FAQ</a>
         </div>
         <div class="border-t border-patungan-border/30 my-4"></div>
 
