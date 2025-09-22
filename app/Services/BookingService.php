@@ -326,6 +326,13 @@ class BookingService
                     Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
                 }
 
+                try {
+                    \Illuminate\Support\Facades\Notification::route('mail', $sub->email)
+                        ->notify(new \App\Notifications\Customer\OrderConfirmed($sub));
+                } catch (\Throwable $e) {
+                    Log::warning('Send customer email failed', ['error' => $e->getMessage()]);
+                }
+
                 // 2) WhatsApp via Fonnte (customer + admin)
                 if (config('services.fonnte.enabled') && filled(config('services.fonnte.token'))) {
                     try {
