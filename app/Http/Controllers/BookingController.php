@@ -21,6 +21,28 @@ class BookingController extends Controller
         $this->bookingService = $bookingService;
     }
 
+    public function checkBookingAuto(Request $request)
+    {
+        // middleware 'signed' sudah memvalidasi tanda tangan URL (signature) :contentReference[oaicite:1]{index=1}
+        $bookingTrxId = $request->query('booking_trx_id');
+
+        if (!$bookingTrxId) {
+            return redirect()->route('front.check_booking')
+                ->withErrors(['error' => 'Invalid link.']);
+        }
+
+        $data = $this->bookingService->getBookingDetailsWithGroupAndCapacity([
+            'booking_trx_id' => $bookingTrxId,
+        ]);
+
+        if ($data) {
+            return view('booking.check_booking_details', $data);
+        }
+
+        return redirect()->route('front.check_booking')
+            ->withErrors(['error' => 'Transaction not found']);
+    }
+
     public function booking(Product $product, Request $request)
     {
         if (! \Illuminate\Support\Facades\Auth::check()) {

@@ -41,8 +41,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
     Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
 
-
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
+
+    Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+        ->name('front.check_booking_auto')
+        ->middleware('signed');
 });
 
 require __DIR__ . '/auth.php';

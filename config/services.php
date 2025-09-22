@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token'   => env('FONNTE_TOKEN'),
+        'base'    => rtrim(env('FONNTE_BASE_URL', 'https://api.fonnte.com'), '/'),
+        'country' => env('FONNTE_DEFAULT_COUNTRY', '62'),
+    ],
+
+    'support' => [
+        'whatsapp' => env('SUPPORT_WHATSAPP', '6285117309055'),
+        'email'    => env('SUPPORT_EMAIL', 'pakebareng.id@gmail.com'),
+        'website'  => rtrim(env('APP_URL', 'https://pakebareng.id'), '/'),
+        'promo'    => env('PROMO_CODE', 'PESANLAGI10'),
+    ],
+
+
 ];
