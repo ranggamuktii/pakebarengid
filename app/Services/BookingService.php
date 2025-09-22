@@ -313,6 +313,20 @@ class BookingService
 
             $sub = ProductSubscription::create($payload);
 
+            // Kirim notifikasi ke semua admin
+            try {
+                $admins = \App\Models\User::query()->where('is_admin', true)->get();
+                if ($admins->isNotEmpty()) {
+                    \Illuminate\Support\Facades\Notification::send(
+                        $admins,
+                        new \App\Notifications\Admin\NewSubscriptionCreated($sub)
+                    );
+                }
+            } catch (\Throwable $e) {
+                \Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
+            }
+
+
             // AUTO-GROUP setelah auto-approve
             $this->autoPlaceToGroup($sub);
 
