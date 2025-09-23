@@ -52,13 +52,22 @@
         <x-input-error :messages="$errors->get('code')" class="mt-3 text-center" />
 
         {{-- Tombol submit: type="submit", awalnya disabled --}}
-        <x-primary-button id="otpVerifyBtn" type="submit" class="w-full mt-4 flex items-center justify-center disabled:opacity-60 disabled:pointer-events-none" disabled>
+        <x-primary-button
+            id="otpVerifyBtn"
+            type="submit"
+            class="w-full mt-4 flex items-center justify-center disabled:opacity-60"
+            disabled>
             Verifikasi
         </x-primary-button>
 
         <p class="mt-3 text-center text-sm text-patungan-grey">
             Tidak menerima email?
-            <button id="resendBtn" type="submit" formaction="{{ route('verification.code.send') }}" formmethod="POST" class="font-medium text-violet-600 hover:underline ml-1">
+            <button
+                id="resendBtn"
+                type="submit"
+                formaction="{{ route('verification.code.send') }}"
+                formmethod="POST"
+                class="font-medium text-violet-600 hover:underline ml-1">
                 Kirim Ulang
             </button>
             <span id="resendHint" class="ml-2"></span>
@@ -66,20 +75,26 @@
     </form>
 </x-guest-layout>
 
-@push('scripts')
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        // ===== Resend cooldown (persist localStorage) =====
+    (function() {
+        // ====== Resend cooldown (persist localStorage) ======
         const COOLDOWN = 60,
             KEY = "otp_resend_until";
         const resendBtn = document.getElementById("resendBtn");
         const resendHint = document.getElementById("resendHint");
         let cdTimer = null;
 
+        function setBtnState(btn, enabled) {
+            if (!btn) return;
+            btn.disabled = !enabled;
+            btn.style.pointerEvents = enabled ? "auto" : "none";
+            btn.style.opacity = enabled ? "1" : "0.6";
+        }
+
         function startCooldown(seconds) {
             if (!resendBtn || !resendHint) return;
             let s = seconds;
-            resendBtn.setAttribute("disabled", "disabled");
+            setBtnState(resendBtn, false);
             resendHint.textContent = `Tunggu ${s} detik untuk kirim ulang.`;
             clearInterval(cdTimer);
             cdTimer = setInterval(() => {
@@ -87,7 +102,7 @@
                 resendHint.textContent = `Tunggu ${s} detik untuk kirim ulang.`;
                 if (s <= 0) {
                     clearInterval(cdTimer);
-                    resendBtn.removeAttribute("disabled");
+                    setBtnState(resendBtn, true);
                     resendHint.textContent = "Kamu bisa kirim ulang kode.";
                     localStorage.removeItem(KEY);
                 }
@@ -101,11 +116,12 @@
             resendBtn.addEventListener("click", () => {
                 const untilAt = Date.now() + COOLDOWN * 1000;
                 localStorage.setItem(KEY, String(untilAt));
+                // biarkan form submit; UI cooldown mulai
                 setTimeout(() => startCooldown(COOLDOWN), 0);
             });
         }
 
-        // ===== OTP behaviour =====
+        // ====== OTP behaviour ======
         const form = document.getElementById("otpForm");
         const root = document.getElementById("otp-group");
         const hidden = document.getElementById("otp_code");
@@ -115,10 +131,14 @@
         const inputs = Array.from(root.querySelectorAll("input.otp-input"));
         const len = parseInt(root.dataset.length || "6", 10);
 
+        function enableVerify(enabled) {
+            setBtnState(btn, enabled);
+        }
+
         const sync = () => {
             const code = inputs.map(i => i.value.replace(/\D/g, "")).join("").slice(0, len);
             hidden.value = code;
-            btn.disabled = (code.length !== len);
+            enableVerify(code.length === len);
         };
 
         const fillFromString = (str) => {
@@ -130,7 +150,7 @@
             sync();
         };
 
-        inputs[0]?.focus();
+        inputs[0] && inputs[0].focus();
 
         inputs.forEach((el, idx) => {
             el.addEventListener("focus", () => el.select());
@@ -140,7 +160,7 @@
                 if (v.length > 1) {
                     fillFromString(v);
                     return;
-                } // paste banyak digit ke satu kotak
+                } // paste multi-digit ke satu kotak
                 el.value = v.slice(-1);
                 if (el.value && idx < inputs.length - 1) {
                     inputs[idx + 1].focus();
@@ -161,7 +181,9 @@
                 if (e.key === "Enter") {
                     const code = inputs.map(i => i.value.replace(/\D/g, "")).join("").slice(0, len);
                     hidden.value = code;
-                    if (code.length === len) form.requestSubmit ? form.requestSubmit() : form.submit();
+                    if (code.length === len) {
+                        form.requestSubmit ? form.requestSubmit() : form.submit();
+                    }
                 }
             });
 
@@ -202,35 +224,33 @@
             hidden.value = code;
             if (code.length !== len) {
                 e.preventDefault();
-                btn.disabled = true;
+                enableVerify(false);
             }
         });
 
-        // (opsional) polling verifikasi
-        const notice = document.getElementById('verify-notice');
+        // ====== (opsional) polling verifikasi ======
+        const notice = document.getElementById("verify-notice");
         if (notice) {
             const pollUrl = notice.dataset.pollUrl;
             const statusUrl = notice.dataset.statusUrl;
-            const intervalMs = 3000;
             if (pollUrl && statusUrl) {
                 setInterval(async () => {
                     try {
                         const res = await fetch(pollUrl, {
                             headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
+                                "X-Requested-With": "XMLHttpRequest"
                             },
-                            cache: 'no-store'
+                            cache: "no-store"
                         });
                         if (res.status === 401) return;
                         const data = await res.json();
-                        if (data?.verified) window.location.href = statusUrl;
+                        if (data && data.verified) window.location.href = statusUrl;
                     } catch {}
-                }, intervalMs);
+                }, 3000);
             }
         }
-    });
+    })();
 </script>
-@endpush
 
 
 
