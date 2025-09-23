@@ -20,6 +20,7 @@ class NewSubscriptionCreated extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
+        // return ['database', 'mail'];
         return ['database', 'mail'];
     }
 
@@ -45,44 +46,23 @@ class NewSubscriptionCreated extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $s = $this->subscription;
+        $s   = $this->subscription;
         $url = url(sprintf('/%s/product-subscriptions/%d', env('ADMIN_PATH', 'admin'), $s->id));
 
         return (new MailMessage)
-            // 1. Subject email yang lebih jelas dan mudah disaring
             ->subject("[Pesanan Baru] Transaksi #{$s->booking_trx_id}")
             ->greeting('Halo Admin,')
             ->line('Sebuah pesanan baru telah masuk melalui website. Ini adalah notifikasi otomatis untuk Anda.')
-            ->line('---') // Garis pemisah untuk visual
-
-            // 2. Gunakan panel untuk menyorot informasi paling penting di bagian atas
-            ->panel(
-                '**ID Transaksi:** ' . $s->booking_trx_id . "\n" .
-                    '**Nama Pelanggan:** ' . $s->name . "\n" .
-                    '**Total Pembayaran:** Rp ' . number_format((int) $s->total_amount, 0, ',', '.')
-            )
-
-            // 3. Tombol aksi yang jelas dan utama
+            ->line('—')
+            ->line("ID Transaksi: {$s->booking_trx_id}")
+            ->line("Nama Pelanggan: {$s->name}")
+            ->line('Total Pembayaran: Rp ' . number_format((int) $s->total_amount, 0, ',', '.'))
             ->action('Lihat Detail Lengkap di Admin Panel', $url)
-
-            // 4. Gunakan markdown table untuk menyajikan semua detail dengan rapi
-            ->line('**Rincian Lengkap Pesanan:**')
-            ->table(
-                [
-                    'Deskripsi',
-                    'Detail' // Header tabel
-                ],
-                [
-                    // Baris-baris data
-                    ['ID Transaksi', "`{$s->booking_trx_id}`"],
-                    ['Produk', $s->product?->name ?? '-'],
-                    ['Tanggal Pesanan', $s->created_at?->format('d F Y, H:i') . ' WIB'],
-                    ['Total Pembayaran', '**Rp ' . number_format((int) $s->total_amount, 0, ',', '.') . '**'],
-                    ['Nama Pelanggan', $s->name],
-                    ['Email Pelanggan', $s->email],
-                    ['Telepon Pelanggan', $s->phone ?? '-'], // Diasumsikan ada field 'phone'
-                ]
-            )
-            ->line('Mohon untuk segera ditindaklanjuti. Terima kasih!');
+            ->line('Rincian Lengkap Pesanan:')
+            ->line("• Produk: " . ($s->product?->name ?? '-'))
+            ->line('• Tanggal Pesanan: ' . optional($s->created_at)->format('d F Y, H:i') . ' WIB')
+            ->line('• Email: ' . $s->email)
+            ->line('• Telepon: ' . ($s->phone ?? '-'))
+            ->salutation('Terima kasih!');
     }
 }

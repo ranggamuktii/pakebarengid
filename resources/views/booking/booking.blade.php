@@ -115,9 +115,22 @@
                         <button id="order-button"
                             type="button"
                             disabled
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 px-6 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2">
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 px-6 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2
+         disabled:bg-slate-300 disabled:hover:bg-slate-300 disabled:text-white disabled:cursor-not-allowed">
                             <span id="order-button-text">Pilih Metode Pembayaran</span>
                         </button>
+
+                        <!-- <button
+                            id="order-button-mobile"
+                            type="button"
+                            disabled
+                            class="group relative w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg py-5 px-8 rounded-2xl shadow-sm transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/30
+         disabled:bg-slate-300 disabled:hover:bg-slate-300 disabled:cursor-not-allowed">
+                            <span id="order-button-text-mobile" class="relative flex items-center justify-center gap-3">
+                                Pilih Metode Pembayaran
+                            </span>
+                        </button> -->
+
                     </div>
                 </div>
             </aside>
@@ -125,9 +138,7 @@
             <!-- Mobile sticky pay bar -->
             <div class="xl:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-sm">
                 <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-
-
-                    <div class=" rounded-lg border border-slate-200 text-slate-700 flex items-center gap-1">
+                    <div class="rounded-lg border border-slate-200 text-slate-700 flex items-center gap-1">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -135,14 +146,18 @@
                     </div>
 
                     <button
-                        type="submit"
-                        class="group relative w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg py-5 px-8 rounded-2xl shadow-sm transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/30">
-                        <span class="relative flex items-center justify-center gap-3">
-                            Pesan Sekarang
+                        id="order-button-mobile"
+                        type="button"
+                        disabled
+                        class="group relative w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg py-5 px-8 rounded-2xl shadow-sm transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/30
+             disabled:bg-slate-300 disabled:hover:bg-slate-300 disabled:cursor-not-allowed">
+                        <span id="order-button-text-mobile" class="relative flex items-center justify-center gap-3">
+                            Pilih Metode Pembayaran
                         </span>
                     </button>
                 </div>
             </div>
+
 
 
             <!-- ===== Left: Info Produk + Form ===== -->
@@ -197,16 +212,9 @@
                             </div>
 
                             <!-- Kanan: kartu harga ringkas -->
-                            <div class="flex items-center justify-center gap-4">
-                                <div class="space-y-0.5">
-                                    <div class="text-2xl font-bold text-slate-900">
-                                        Rp {{ number_format(!empty($picked) ? $picked['price'] : $product->price_per_person, 0, ',', '.') }}
-                                    </div>
-                                    <div class="text-xs text-slate-500 font-medium">
-                                        @if(!empty($picked) && $picked['is_sharing']) per person @endif
-                                    </div>
-                                </div>
-                                <div class="mt-2 space-y-2">
+                            <div class="flex items-center justify-center gap-16">
+
+                                <div class="space-y-2">
                                     @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
                                     <div class="flex items-center gap-3">
                                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,6 +224,14 @@
                                         <span class="text-slate-600 font-medium">{{ $picked['seats'] }} People Max</span>
                                     </div>
                                     @endif
+                                </div>
+                                <div class="space-y-0.5">
+                                    <div class="flex items-center gap-2 text-2xl font-bold text-slate-900">
+                                        Rp {{ number_format(!empty($picked) ? $picked['price'] : $product->price_per_person, 0, ',', '.') }}
+                                        <div class="text-xs text-slate-500 font-medium">
+                                            @if(!empty($picked) && $picked['is_sharing']) / per person @endif
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -298,7 +314,8 @@
                                             type="email"
                                             name="email"
                                             value="{{ $prefill['email'] }}"
-                                            class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                                            readonly aria-readonly="true"
+                                            class="w-full pl-12 pr-4 py-4 bg-slate-100 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
                                             placeholder="Enter your email address"
                                             required
                                             autocomplete="email">
@@ -541,50 +558,21 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const accordions = document.querySelectorAll('#payment-accordions .payment-group');
+        // --- Elemen utama
+        const form = document.getElementById('checkout-form');
         const hiddenMethod = document.getElementById('payment_method');
-        const submitBtn = document.querySelector('button[type="submit"]');
 
-        // Toggle accordion
-        accordions.forEach(group => {
-            const header = group.querySelector('.group-header');
-            const content = group.querySelector('.group-content');
-            const icon = group.querySelector('.group-icon');
+        // Buttons + labels
+        const sideButton = document.getElementById('order-button');
+        const sideBtnText = document.getElementById('order-button-text');
+        const mobileButton = document.getElementById('order-button-mobile');
+        const mobileBtnText = document.getElementById('order-button-text-mobile');
 
-            header.addEventListener('click', () => {
-                const isOpen = !content.classList.contains('hidden');
-                document.querySelectorAll('#payment-accordions .group-content').forEach(c => c.classList.add('hidden'));
-                document.querySelectorAll('#payment-accordions .group-icon').forEach(i => i?.classList.remove('rotate-180'));
-                if (!isOpen) {
-                    content.classList.remove('hidden');
-                    icon?.classList.add('rotate-180');
-                }
-            });
+        // Timers
+        const timerDesktop = document.getElementById('cooldown-timer');
+        const timerMobile = document.getElementById('cooldown-timer-mobile');
 
-            // buka group pertama
-            if (accordions[0] === group) {
-                content.classList.remove('hidden');
-                icon?.classList.add('rotate-180');
-            }
-        });
-
-        // Pilih item → set hidden input + highlight + refresh tombol samping
-        document.querySelectorAll('#payment-accordions .payment-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const radio = item.querySelector('input[type="radio"]');
-                const value = radio.value;
-
-                document.querySelectorAll('#payment-accordions .payment-item .select-indicator').forEach(el => {
-                    el.classList.remove('bg-emerald-600', 'border-emerald-600');
-                });
-                item.querySelector('.select-indicator').classList.add('bg-emerald-600', 'border-emerald-600');
-
-                hiddenMethod.value = value;
-                if (window.__refreshPayButton) window.__refreshPayButton();
-            });
-        });
-
-        // QRIS modal helpers
+        // QRIS modal (opsional—default kita submit langsung biar email terkirim)
         const modal = document.getElementById('qris-modal');
         const openQris = () => {
             if (modal) {
@@ -600,46 +588,48 @@
         };
         document.querySelectorAll('.qris-close').forEach(b => b.addEventListener('click', closeQris));
 
-        // Guard sebelum submit: wajib pilih metode
-        submitBtn?.addEventListener('click', (e) => {
-            const method = hiddenMethod.value;
-            if (!method) {
-                e.preventDefault();
-                alert('Pilih metode pembayaran terlebih dahulu.');
-                document.getElementById('payment-accordions')?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-                return;
-            }
-            if (method === 'qris') {
-                e.preventDefault();
-                openQris();
+        // --- Accordion pembayaran
+        document.querySelectorAll('#payment-accordions .payment-group').forEach((group, i) => {
+            const header = group.querySelector('.group-header');
+            const content = group.querySelector('.group-content');
+            const icon = group.querySelector('.group-icon');
+
+            header.addEventListener('click', () => {
+                const isOpen = !content.classList.contains('hidden');
+                document.querySelectorAll('#payment-accordions .group-content').forEach(c => c.classList.add('hidden'));
+                document.querySelectorAll('#payment-accordions .group-icon').forEach(ic => ic?.classList.remove('rotate-180'));
+                if (!isOpen) {
+                    content.classList.remove('hidden');
+                    icon?.classList.add('rotate-180');
+                }
+            });
+
+            if (i === 0) {
+                content.classList.remove('hidden');
+                icon?.classList.add('rotate-180');
             }
         });
-    });
-</script>
 
-<!-- COOLDOWN + tombol samping -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
+        // --- Pilih metode → simpan value + styling + enable tombol
+        document.querySelectorAll('#payment-accordions .payment-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const radio = item.querySelector('input[type="radio"]');
+                const value = radio.value;
+
+                document.querySelectorAll('#payment-accordions .payment-item .select-indicator')
+                    .forEach(el => el.classList.remove('bg-emerald-600', 'border-emerald-600'));
+                item.querySelector('.select-indicator').classList.add('bg-emerald-600', 'border-emerald-600');
+
+                hiddenMethod.value = value;
+                refreshButtons();
+            });
+        });
+
+        // --- Timer + state tombol
         const COOLDOWN_SECONDS = 300;
-
-        const form = document.getElementById('checkout-form');
-        const hiddenMethod = document.getElementById('payment_method');
-
-        // Desktop
-        const sideButton = document.getElementById('order-button');
-        const sideBtnText = document.getElementById('order-button-text');
-        const timerDesktop = document.getElementById('cooldown-timer');
-
-        // Mobile
-        const mobileButton = document.getElementById('order-button-mobile');
-        const mobileBtnText = document.getElementById('order-button-text-mobile');
-        const timerMobile = document.getElementById('cooldown-timer-mobile');
-
         let remaining = COOLDOWN_SECONDS;
         let timerId = null;
+        const redirectUrl = "{{ route('front.details', $product->slug) }}";
 
         const fmt = (s) => {
             const m = Math.floor(s / 60),
@@ -647,18 +637,14 @@
             return `${m<10?'0'+m:m}:${r<10?'0'+r:r}`;
         };
 
-        function setBtnState(enabled, textWhenEnabled = 'Bayar Sekarang', textWhenDisabled = 'Pilih Metode Pembayaran') {
-            // Desktop
+        function setBtnState(enabled, labelOn = 'Bayar Sekarang', labelOff = 'Pilih Metode Pembayaran') {
             if (sideButton) {
-                if (enabled) sideButton.removeAttribute('disabled');
-                else sideButton.setAttribute('disabled', 'disabled');
-                if (sideBtnText) sideBtnText.textContent = enabled ? textWhenEnabled : textWhenDisabled;
+                sideButton.disabled = !enabled;
+                if (sideBtnText) sideBtnText.textContent = enabled ? labelOn : labelOff;
             }
-            // Mobile
             if (mobileButton) {
-                if (enabled) mobileButton.removeAttribute('disabled');
-                else mobileButton.setAttribute('disabled', 'disabled');
-                if (mobileBtnText) mobileBtnText.textContent = enabled ? textWhenEnabled : textWhenDisabled;
+                mobileButton.disabled = !enabled;
+                if (mobileBtnText) mobileBtnText.textContent = enabled ? labelOn : labelOff;
             }
         }
 
@@ -676,6 +662,8 @@
 
             if (remaining <= 0) {
                 setBtnState(false, 'Bayar Sekarang', 'Waktu Habis — Muat Ulang');
+                // auto-redirect saat habis
+                window.location.href = redirectUrl;
             }
         }
 
@@ -689,17 +677,32 @@
         }
         startTimer();
 
-        // Klik tombol bayar → submit form (keduanya)
-        const trySubmit = () => {
-            if (!hiddenMethod?.value) return;
-            if (remaining <= 0) return;
-            form?.submit();
-        };
-        sideButton?.addEventListener('click', trySubmit);
-        mobileButton?.addEventListener('click', trySubmit);
+        // --- Submit helper (desktop + mobile)
+        function handlePayClick(e) {
+            const method = hiddenMethod.value;
+            if (!method) {
+                e.preventDefault();
+                alert('Pilih metode pembayaran terlebih dahulu.');
+                document.getElementById('payment-accordions')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                return;
+            }
+            if (remaining <= 0) {
+                e.preventDefault();
+                return;
+            }
 
-        // Ekspor untuk dipanggil saat user pilih metode di accordion
-        window.__refreshPayButton = refreshButtons;
+            // Jika mau preview QRIS dulu, bisa openQris() di sini — tetapi tetap submit agar email terkirim.
+            // if (method === 'qris') { openQris(); }
+
+            form?.submit();
+        }
+        sideButton?.addEventListener('click', handlePayClick);
+        mobileButton?.addEventListener('click', handlePayClick);
+
+        // initial state
         refreshButtons();
     });
 </script>

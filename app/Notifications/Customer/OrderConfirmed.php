@@ -29,44 +29,23 @@ class OrderConfirmed extends Notification implements ShouldQueue
 
         $signedUrl = URL::temporarySignedRoute(
             'front.check_booking_auto',
-            now()->addDays(30), // Perpanjang durasi link untuk kenyamanan customer
+            now()->addDays(30),
             ['booking_trx_id' => $s->booking_trx_id]
         );
 
         return (new MailMessage)
-            // 1. Subject yang menarik perhatian dengan emoji
             ->subject("✅ Pesanan Anda di Pakebareng (#{$s->booking_trx_id}) Telah Dikonfirmasi!")
             ->greeting('Terima Kasih, ' . $s->name . '!')
             ->line('Pesanan Anda telah berhasil kami konfirmasi. Kami sangat senang Anda memilih layanan kami.')
-
-            // 2. Tombol Aksi utama di bagian atas agar mudah diakses
             ->action('Lihat Detail & Status Pesanan', $signedUrl)
-            ->line('---') // Garis pemisah
-
-            // 3. Ringkasan pesanan dalam format tabel yang rapi
-            ->line('**Berikut adalah ringkasan pesanan Anda:**')
-            ->table(
-                [
-                    'Deskripsi',
-                    'Detail' // Header tabel
-                ],
-                [
-                    // Baris-baris data
-                    ['ID Pesanan', "`{$s->booking_trx_id}`"],
-                    ['Produk Dipesan', $s->product?->name ?? '-'],
-                    ['Tanggal Pesanan', $s->created_at?->format('d F Y, H:i') . ' WIB'],
-                    ['Total Pembayaran', '**Rp ' . number_format((int) $s->total_amount, 0, ',', '.') . '**'],
-                ]
-            )
-
-            // 4. Panel untuk informasi tambahan yang penting
-            ->panel(
-                "**Informasi Penting (Simpan Untuk Garansi):**\n" .
-                    "Mohon lakukan *screenshot (tangkap layar)* halaman profil Akun Anda di website kami. Simpan bukti ini untuk mempermudah proses klaim garansi di kemudian hari jika diperlukan."
-            )
-            ->line('Jika Anda memiliki pertanyaan, jangan ragu untuk membalas email ini atau menghubungi customer support kami.')
-
-            // 5. Gunakan salutation untuk penutup yang lebih formal
+            ->line('—')
+            ->line('Ringkasan pesanan Anda:')
+            ->line('• ID Pesanan: ' . $s->booking_trx_id)
+            ->line('• Produk: ' . ($s->product->name ?? '-'))
+            ->line('• Tanggal: ' . optional($s->created_at)->timezone('Asia/Jakarta')->format('d F Y, H:i') . ' WIB')
+            ->line('• Total: Rp ' . number_format((int) $s->total_amount, 0, ',', '.'))
+            ->line('Informasi Penting (Simpan Untuk Garansi):')
+            ->line('Mohon lakukan screenshot halaman profil akun Anda di website kami sebagai bukti klaim garansi jika diperlukan.')
             ->salutation('Hormat kami, Tim Pakebareng');
     }
 }

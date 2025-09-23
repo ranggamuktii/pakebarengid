@@ -152,11 +152,11 @@ class BookingService
         return compact('booking', 'product', 'package', 'detail');
     }
 
-    protected function autoPlaceToGroup(\App\Models\ProductSubscription $sub): void
+    protected function autoPlaceToGroup(ProductSubscription $sub): void
     {
         // Ambil seats/capacity dengan fallback aman
-        $package = !empty($sub->product_package_id) ? \App\Models\ProductPackage::find($sub->product_package_id) : null;
-        $product = \App\Models\Product::find($sub->product_id);
+        $package = !empty($sub->product_package_id) ? ProductPackage::find($sub->product_package_id) : null;
+        $product = Product::find($sub->product_id);
 
         $cap = null;
         if ($package && !empty($package->seats)) {
@@ -175,7 +175,7 @@ class BookingService
          */
         try {
             // === Skema BARU
-            $group = \App\Models\SubscriptionGroup::create([
+            $group = SubscriptionGroup::create([
                 'product_id'              => $sub->product_id,
                 'product_subscription_id' => $sub->id,
                 'max_capacity'            => $cap,
@@ -183,8 +183,8 @@ class BookingService
             ]);
 
             // Buat peserta pertama (JANGAN gunakan product_subscription_id di participants)
-            if (class_exists(\App\Models\GroupParticipant::class)) {
-                \App\Models\GroupParticipant::firstOrCreate(
+            if (class_exists(GroupParticipant::class)) {
+                GroupParticipant::firstOrCreate(
                     [
                         'subscription_group_id' => $group->id,
                         'email'                 => $sub->email,
@@ -206,15 +206,15 @@ class BookingService
         } catch (\Throwable $e) {
             // === Skema LAMA (fallback)
             try {
-                $group = \App\Models\SubscriptionGroup::create([
+                $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
                     'product_package_id' => $sub->product_package_id ?? null,
                     'max_capacity'       => $cap,
                     'status'             => 'active',
                 ]);
 
-                if (class_exists(\App\Models\GroupParticipant::class)) {
-                    \App\Models\GroupParticipant::firstOrCreate(
+                if (class_exists(GroupParticipant::class)) {
+                    GroupParticipant::firstOrCreate(
                         [
                             'subscription_group_id' => $group->id,
                             'email'                 => $sub->email,
@@ -249,29 +249,52 @@ class BookingService
 
         $subId = DB::transaction(function () use ($validated, $booking) {
             // Map method -> nama bank
-            $paymentMethod = $validated['payment_method'] ?? null;
-            $bankMap = [
-                'qris' => 'QRIS',
-                'va_bca' => 'BCA',
-                'va_bri' => 'BRI',
-                'va_bni' => 'BNI',
-                'va_mandiri' => 'Mandiri',
-                'va_cimb' => 'CIMB Niaga',
-                'va_permata' => 'Permata',
-                'va_maybank' => 'Maybank',
-                'va_megasyariah' => 'Bank Mega/Syariah',
-                'va_btn' => 'BTN',
-                'va_danamon' => 'Danamon',
-                'ew_gopay' => 'GoPay',
-                'ew_ovo' => 'OVO',
-                'ew_dana' => 'DANA',
-                'ew_shopeepay' => 'ShopeePay',
-                'ew_linkaja' => 'LinkAja',
-                'ew_sakuku' => 'Sakuku',
-                'mm_indomaret' => 'Indomaret',
-                'mm_alfamart' => 'Alfamart',
+            $paymentMethod = strtolower($validated['payment_method'] ?? '');
+
+            $aliases = [
+                // e-wallet from UI → internal
+                'ewallet_gopay'     => 'ew_gopay',
+                'ewallet_ovo'       => 'ew_ovo',
+                'ewallet_dana'      => 'ew_dana',
+                'ewallet_shopeepay' => 'ew_shopeepay',
+                'ewallet_linkaja'   => 'ew_linkaja',
+                'ewallet_sakuku'    => 'ew_sakuku',
+
+                // minimarket from UI → internal
+                'indomaret'         => 'mm_indomaret',
+                'alfamart'          => 'mm_alfamart',
             ];
-            $customerBankName    = $validated['customer_bank_name'] ?? ($paymentMethod ? ($bankMap[$paymentMethod] ?? strtoupper($paymentMethod)) : 'N/A');
+
+            $normalizedMethod = $aliases[$paymentMethod] ?? $paymentMethod;
+
+            $bankMap = [
+                'qris'              => 'QRIS',
+                'va_bca'            => 'BCA',
+                'va_bri'            => 'BRI',
+                'va_bni'            => 'BNI',
+                'va_mandiri'        => 'Mandiri',
+                'va_cimb'           => 'CIMB Niaga',
+                'va_permata'        => 'Permata',
+                'va_maybank'        => 'Maybank',
+                'va_megasyariah'    => 'Bank Mega/Syariah',
+                'va_btn'            => 'BTN',
+                'va_danamon'        => 'Danamon',
+
+                // internal e-wallet keys (legacy-compatible)
+                'ew_gopay'          => 'GoPay',
+                'ew_ovo'            => 'OVO',
+                'ew_dana'           => 'DANA',
+                'ew_shopeepay'      => 'ShopeePay',
+                'ew_linkaja'        => 'LinkAja',
+                'ew_sakuku'         => 'Sakuku',
+
+                // internal minimarket keys (legacy-compatible)
+                'mm_indomaret'      => 'Indomaret',
+                'mm_alfamart'       => 'Alfamart',
+            ];
+
+            // resolve friendly bank/wallet name
+            $customerBankName    = $validated['customer_bank_name'] ?? ($normalizedMethod ? ($bankMap[$normalizedMethod] ?? strtoupper($normalizedMethod)) : 'N/A');
             $customerBankAccount = (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? ''));
             $customerBankNumber  = (string)($validated['customer_bank_number']  ?? '');
 
@@ -297,7 +320,7 @@ class BookingService
                 'customer_bank_name'        => $customerBankName,
                 'customer_bank_account'     => $customerBankAccount,
                 'customer_bank_number'      => $customerBankNumber,
-                'payment_method'            => $paymentMethod,
+                'payment_method'            => $normalizedMethod,
                 'is_paid'                   => true, // auto-approve
             ];
 
