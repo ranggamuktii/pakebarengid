@@ -50,12 +50,15 @@
         </div>
 
         <x-input-error :messages="$errors->get('code')" class="mt-3 text-center" />
+    </form>
 
+    <form id="resendForm" method="POST" action="{{ route('verification.code.send') }}" class="mt-4 text-center">
+        @csrf
         {{-- Tombol submit: type="submit", awalnya disabled --}}
         <x-primary-button
             id="otpVerifyBtn"
             type="submit"
-            class="w-full mt-4 flex items-center justify-center disabled:opacity-60"
+            class="w-full flex items-center justify-center disabled:opacity-60"
             disabled>
             Verifikasi
         </x-primary-button>
@@ -77,7 +80,7 @@
 
 <script>
     (function() {
-        // ====== Resend cooldown (persist localStorage) ======
+        // ... (bagian resend cooldown tidak berubah)
         const COOLDOWN = 60,
             KEY = "otp_resend_until";
         const resendBtn = document.getElementById("resendBtn");
@@ -116,7 +119,6 @@
             resendBtn.addEventListener("click", () => {
                 const untilAt = Date.now() + COOLDOWN * 1000;
                 localStorage.setItem(KEY, String(untilAt));
-                // biarkan form submit; UI cooldown mulai
                 setTimeout(() => startCooldown(COOLDOWN), 0);
             });
         }
@@ -160,7 +162,7 @@
                 if (v.length > 1) {
                     fillFromString(v);
                     return;
-                } // paste multi-digit ke satu kotak
+                }
                 el.value = v.slice(-1);
                 if (el.value && idx < inputs.length - 1) {
                     inputs[idx + 1].focus();
@@ -172,7 +174,11 @@
             el.addEventListener("keydown", (e) => {
                 const allowed = ["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete", "Home", "End", "Enter"];
                 const isDigit = e.key >= "0" && e.key <= "9";
-                if (!isDigit && !allowed.includes(e.key)) e.preventDefault();
+
+                // --- PERBAIKAN DI SINI ---
+                if (!isDigit && !allowed.includes(e.key) && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                }
 
                 if (e.key === "Backspace" && !el.value && idx > 0) {
                     inputs[idx - 1].focus();
@@ -228,7 +234,7 @@
             }
         });
 
-        // ====== (opsional) polling verifikasi ======
+        // ... (bagian polling tidak berubah)
         const notice = document.getElementById("verify-notice");
         if (notice) {
             const pollUrl = notice.dataset.pollUrl;
