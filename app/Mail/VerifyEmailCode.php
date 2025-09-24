@@ -10,20 +10,16 @@ class VerifyEmailCode extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public string $code) {}
+    public function __construct(public string $code, public int $minutes = 10) {}
 
     public function build()
     {
-        $app = config('app.name');
-        $logoUrl = config('app.email_logo_url') ?? asset('images/logo/email-logo.png'); // pakai URL absolut dari public/
-
-        return $this->subject("Kode Verifikasi $app")
+        return $this->subject('Kode Verifikasi Pakebareng: ' . $this->code)
             ->view('emails.verify-email-code')
             ->with([
-                'code'    => $this->code,
-                'minutes' => 10,
-                'app'     => $app,
-                'logoUrl' => $logoUrl,
+                'code'    => (string) $this->code,
+                'minutes' => $this->minutes,
+                'appName' => (string) config('app.name'),
             ]);
     }
 }

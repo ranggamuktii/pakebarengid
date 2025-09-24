@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class EmailVerificationCodeController extends Controller
@@ -17,8 +18,10 @@ class EmailVerificationCodeController extends Controller
      */
     public function send(Request $request)
     {
+        Log::info('RESEND HIT', ['uid' => $request->user()?->id]);
         $user = $request->user();
         if (!$user) {
+            Log::warning('RESEND UNAUTH');
             // Session habis → ke login untuk full-page; untuk AJAX balas 401
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
@@ -28,6 +31,10 @@ class EmailVerificationCodeController extends Controller
 
         // Jika sudah verified, arahkan ke status (ini normal)
         if ($user->hasVerifiedEmail()) {
+            Log::info('RESEND ALREADY VERIFIED', [
+                'uid' => $user->id,
+                'verified_at' => $user->email_verified_at?->toDateTimeString(),
+            ]);
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Already verified'], 200);
             }
@@ -38,20 +45,30 @@ class EmailVerificationCodeController extends Controller
         // Ambil/siapkan record
         /** @var EmailVerificationCode $record */
         $record = EmailVerificationCode::firstOrNew(['user_id' => $user->id]);
-
+        $COOLDOWN = 60;
         // Manual cooldown 60 detik selain throttle middleware
-        if ($record->last_sent_at && now()->diffInSeconds($record->last_sent_at) < 60) {
-            $msg = 'Tunggu sebentar sebelum meminta kode lagi.';
+        if ($record->last_sent_at && $record->last_sent_at->gt(now()->subSeconds($COOLDOWN))) {
+            // sisa detik server-side (pastikan non-negatif)
+            $remain = max(0, $COOLDOWN - $record->last_sent_at->diffInRealSeconds(now()));
+
+            Log::info('RESEND COOLDOWN', [
+                'uid'         => $user->id,
+                'last_sent_at' => $record->last_sent_at?->toDateTimeString(),
+                'remain'      => $remain,
+            ]);
 
             if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['message' => $msg], 429);
+                return response()->json(['message' => 'Cooldown', 'remain' => $remain], 429);
             }
-            // flash status khusus agar gampang dibaca di Blade
-            return back()->with('status', 'resend-cooldown')->with('resend_message', $msg);
+
+            return back()
+                ->with('status', 'resend-cooldown')
+                ->with('resend_message', "Tunggu {$remain} detik untuk kirim ulang.");
         }
 
         // Generate kode baru & reset attempts
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        Log::debug('RESEND CODE GENERATED', ['uid' => $user->id, 'len' => strlen($code)]);
 
         $record->fill([
             'code_hash'     => Hash::make($code),
@@ -61,11 +78,21 @@ class EmailVerificationCodeController extends Controller
             'last_sent_at'  => now(),
         ]);
         $record->save();
+        Log::debug('RESEND RECORD SAVED', [
+            'uid' => $user->id,
+            'expires_at' => $record->expires_at?->toDateTimeString(),
+            'last_sent_at' => $record->last_sent_at?->toDateTimeString(),
+        ]);
 
         // Kirim email
         try {
             Mail::to($user->email)->send(new VerifyEmailCode($code));
+            Log::info('RESEND MAIL SENT', ['to' => $user->email]);
         } catch (\Throwable $e) {
+            Log::error('MAIL SEND FAILED', [
+                'err' => $e->getMessage(),
+                'class' => get_class($e),
+            ]);
             $msg = 'Gagal mengirim email verifikasi. Coba lagi nanti.';
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $msg], 500);
@@ -88,18 +115,22 @@ class EmailVerificationCodeController extends Controller
     {
         $user = $request->user();
         if (!$user) {
-            // aman: balas error yang ramah
+            // Aman untuk AJAX maupun full-page
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
             return redirect()->route('login');
         }
 
+        // Jika sudah verified, langsung ke status "already"
         if ($user->hasVerifiedEmail()) {
             if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['message' => 'Already verified'], 200);
+                return response()->json([
+                    'message' => 'Already verified',
+                    'redirect' => route('verification.status', ['result' => 'already']),
+                ], 200);
             }
-            return redirect()->route('verification.status');
+            return redirect()->route('verification.status', ['result' => 'already']);
         }
 
         $validated = $request->validate([
@@ -109,25 +140,25 @@ class EmailVerificationCodeController extends Controller
             'code.digits'   => 'Kode harus 6 digit.',
         ]);
 
-        /** @var EmailVerificationCode|null $record */
-        $record = EmailVerificationCode::where('user_id', $user->id)->first();
+        /** @var \App\Models\EmailVerificationCode|null $record */
+        $record = \App\Models\EmailVerificationCode::where('user_id', $user->id)->first();
 
         if (!$record || $record->expires_at->isPast()) {
-            throw ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'code' => 'Kode kedaluwarsa. Silakan kirim ulang.',
             ]);
         }
 
         if ($record->attempts >= $record->max_attempts) {
-            throw ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'code' => 'Terlalu banyak percobaan. Kirim ulang kode.',
             ]);
         }
 
         // Cek kode — attempts hanya naik kalau SALAH
-        if (!Hash::check($validated['code'], $record->code_hash)) {
+        if (!\Illuminate\Support\Facades\Hash::check($validated['code'], $record->code_hash)) {
             $record->increment('attempts');
-            throw ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'code' => 'Kode salah. Coba lagi.',
             ]);
         }
@@ -137,10 +168,13 @@ class EmailVerificationCodeController extends Controller
         $record->delete();
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['message' => 'Verified'], 200);
+            return response()->json([
+                'message'  => 'Verified',
+                'redirect' => route('verification.status', ['result' => 'success']),
+            ], 200);
         }
 
-        session()->flash('verification_status', 'success');
-        return to_route('verification.status');
+        // Redirect ke halaman status dengan query result=success
+        return redirect()->route('verification.status', ['result' => 'success']);
     }
 }

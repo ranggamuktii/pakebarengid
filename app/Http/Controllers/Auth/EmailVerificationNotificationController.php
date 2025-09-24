@@ -9,12 +9,19 @@ class EmailVerificationNotificationController extends Controller
 {
     public function store(Request $request)
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        $user = $request->user();
+
+        if (!$user) {
+            return to_route('login');
+        }
+
+        if ($user->hasVerifiedEmail()) {
             session()->flash('verification_status', 'already');
             return to_route('verification.status');
         }
 
-        $request->user()->sendEmailVerificationNotification(); // <- sekarang kirim KODE
-        return back()->with('status', 'verification-code-sent');
+        // Kirim KODE (reuse logic di controller OTP)
+        return app(EmailVerificationCodeController::class)->send($request);
+        // Catatan: method send() kamu sudah meng-handle flash & redirect (verification-code-sent / cooldown / failed)
     }
 }

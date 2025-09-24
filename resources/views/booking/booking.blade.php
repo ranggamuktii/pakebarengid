@@ -517,12 +517,15 @@
                                         </span>
                                     </div>
 
+                                    @if (!empty($discountAmount) && $discountAmount > 0)
                                     <div class="flex justify-between items-center">
-                                        <span class="text-gray-600">Platform Fee</span>
+                                        <span class="text-gray-600">Discount</span>
                                         <span class="font-semibold text-gray-900">
-                                            Rp {{ number_format(($grandTotalAmount ?? 0) - $originalPrice, 0, ',', '.') }}
+                                            - Rp {{ number_format($discountAmount, 0, ',', '.') }}
                                         </span>
                                     </div>
+                                    @endif
+
 
                                     <div class="border-t border-gray-200 pt-4">
                                         <div class="flex justify-between items-center">
