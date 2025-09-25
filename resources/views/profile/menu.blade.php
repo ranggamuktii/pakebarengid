@@ -53,7 +53,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
                   <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
                   @endif
                 </div>
-                <span class="font-semibold text-base">Langganan Saya</span>
+                <span class="font-semibold text-base">Transaksi Saya</span>
               </a>
 
               <a href="{{ route('profile.edit') }}"
@@ -158,7 +158,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
             <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
             @endif
           </div>
-          <span class="font-medium">Langganan</span>
+          <span class="font-medium">Transaksi</span>
         </a>
       </li>
       <li>
