@@ -8,12 +8,19 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserSubscriptionsController;
 use App\Http\Controllers\ProfileMenuController;
+use App\Http\Controllers\Auth\GoogleController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
 Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name('front.details');
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
+
+Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
+    ->name('oauth.google.redirect');
+
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->name('oauth.google.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
