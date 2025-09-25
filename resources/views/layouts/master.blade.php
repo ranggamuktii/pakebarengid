@@ -15,7 +15,7 @@
   @vite(['resources/css/app.css'])
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" href="{{ asset('assets/images/logos/square-logo.png') }}">
+  <link rel="icon" href="{{ asset('assets/images/logos/square-logo.webp') }}">
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
     rel="stylesheet" />

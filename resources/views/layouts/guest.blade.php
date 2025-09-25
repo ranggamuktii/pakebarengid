@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Pakebareng | Platform akun premium murah</title>
-    <link rel="icon" href="{{ asset('assets/images/logos/square-logo.png') }}">
+    <link rel="icon" href="{{ asset('assets/images/logos/square-logo') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
