@@ -165,74 +165,98 @@
                         $groups = $groupsByPackage[$pkg->id] ?? [];
                         @endphp
 
-                        <section class="space-y-4" data-group-wrap data-pkg-id="{{ $pkg->id }}" style="display:none">
-                            <h4 class="text-lg font-bold">{{ $pkg->name }} — Group Tersedia</h4>
+                        <section class="space-y-3" data-group-wrap data-pkg-id="{{ $pkg->id }}" style="display:none">
+                            <!-- <h4 class="text-base lg:text-lg font-bold">{{ $pkg->name }} — Group Tersedia</h4> -->
 
                             @if(empty($groups))
-                            <div class="w-full rounded-2xl border border-gray-100 bg-gray-50 p-6">
-                                <p class="text-gray-700">Belum ada group untuk paket ini.</p>
+                            <div class="w-full rounded-xl border border-gray-100 bg-gray-50 p-4">
+                                <p class="text-gray-700 text-sm">Belum ada group untuk paket ini.</p>
                             </div>
                             @else
-                            @foreach ($groups as $g)
-                            @php
-                            // Normalisasi participants jadi Collection
-                            $participants = ($g['participants'] ?? null) instanceof \Illuminate\Support\Collection
-                            ? $g['participants']
-                            : collect($g['participants'] ?? []);
+                            <div class="relative">
+                                {{-- Controls (optional, non-intrusive) --}}
+                                <button type="button"
+                                    class="js-scroll-left hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 shadow border border-gray-200 items-center justify-center"
+                                    aria-label="Scroll kiri">
+                                    <svg class="h-4 w-4 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M12.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L8.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </button>
+                                <button type="button"
+                                    class="js-scroll-right hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 shadow border border-gray-200 items-center justify-center"
+                                    aria-label="Scroll kanan">
+                                    <svg class="h-4 w-4 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0L14 9.586l-5.293 5.293a1 1 0 01-1.414-1.414L11.172 10 7.293 6.121a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </button>
 
-                            $count = $participants->count();
-                            if ($count === 0) {
-                            $count = (int) ($g['participant_count'] ?? 0);
-                            }
+                                {{-- H-Scroll container --}}
+                                <div class="js-hscroll flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-2 px-2 scroll-smooth"
+                                    style="scrollbar-width: thin;">
+                                    @foreach ($groups as $g)
+                                    @php
+                                    $participants = ($g['participants'] ?? null) instanceof \Illuminate\Support\Collection
+                                    ? $g['participants']
+                                    : collect($g['participants'] ?? []);
+                                    $count = $participants->count();
+                                    if ($count === 0) {
+                                    $count = (int)($g['participant_count'] ?? 0);
+                                    }
+                                    $cap = (int)($g['max_capacity'] ?? 0);
+                                    $remaining = max(0, $cap - $count);
+                                    @endphp
 
-                            $cap = (int) ($g['max_capacity'] ?? 0);
-                            $remaining = max(0, $cap - $count);
-                            @endphp
-
-                            <div class="flex flex-col w-full max-w-[446px] rounded-[32px] overflow-hidden border border-gray-100">
-                                <div class="relative flex items-center text-center px-6 pt-8 pb-16 -mb-8 bg-[linear-gradient(113.19deg,#E25520_0%,#A83279_100.41%)] overflow-hidden">
-                                    <img src="{{ asset('assets/images/backgrounds/header-lines-bg-small.svg') }}" class="absolute top-0 w-full h-full object-cover object-top" alt="background">
-                                    <div class="relative w-full">
-                                        <p class="font-semibold text-xl leading-[25px] text-[#E2B9BB]">Group ID:</p>
-                                        <p class="font-bold text-[32px] leading-10 text-white">{{ $g['id'] }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="relative flex flex-col rounded-[32px] p-8 gap-6 bg-white">
-                                    <h2 class="font-bold text-xl leading-[25px]">Group Member {{ $count }}/{{ $cap }}</h2>
-                                    <hr class="border-patungan-border">
-
-                                    <div class="flex flex-col gap-6">
-                                        @if($participants->isNotEmpty())
-                                        @foreach ($participants as $p)
-                                        <div class="flex items-center gap-4">
-                                            <div class="w-16 h-16 flex shrink-0 rounded-full overflow-hidden">
-                                                <img src="{{ asset('assets/images/icons/member.svg') }}" class="w-full h-full object-cover" alt="icon">
-                                            </div>
-                                            <div class="flex flex-col gap-[6px]">
-                                                <p class="font-bold text-xl leading-[25px]">{{ $p->name ?? 'Member' }}</p>
-                                                <p class="font-semibold text-lg leading-[22px] text-patungan-grey">
-                                                    Joined {{ optional($p->created_at)->format('D, d M Y') }}
-                                                </p>
+                                    {{-- Card diperkecil, fixed width, snap-start, tidak membesar ke bawah --}}
+                                    <div class="group-card flex-none w-72 md:w-80 snap-start rounded-2xl overflow-hidden border border-gray-100 bg-white">
+                                        <div class="relative text-center px-4 pt-6 pb-12 -mb-6 bg-[linear-gradient(113.19deg,#E25520_0%,#A83279_100.41%)]">
+                                            <img src="{{ asset('assets/images/backgrounds/header-lines-bg-small.svg') }}"
+                                                class="absolute inset-0 w-full h-full object-cover object-top opacity-70" alt="background">
+                                            <div class="relative">
+                                                <p class="font-semibold text-sm text-[#E2B9BB]">Group ID</p>
+                                                <p class="font-bold text-2xl leading-7 text-white tracking-wide">{{ $g['id'] }}</p>
                                             </div>
                                         </div>
-                                        @endforeach
-                                        @endif
 
-                                        @for ($i = 0; $i < $remaining; $i++)
-                                            <div class="flex items-center gap-4" style="animation: pulseSoft 2.4s ease-in-out infinite;">
-                                            <div class="w-16 h-16 flex shrink-0 rounded-full overflow-hidden">
-                                                <img src="{{ asset('assets/images/icons/waiting-member.svg') }}" class="w-full h-full object-cover" alt="icon">
+                                        <div class="relative rounded-2xl p-5 bg-white">
+                                            <h2 class="font-bold text-base">Member {{ $count }}/{{ $cap }}</h2>
+                                            <hr class="my-3 border-patungan-border">
+
+                                            <div class="flex flex-col gap-4">
+                                                @if($participants->isNotEmpty())
+                                                @foreach ($participants as $p)
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">
+                                                        <img src="{{ asset('assets/images/icons/member.svg') }}"
+                                                            class="w-full h-full object-cover" alt="icon">
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <p class="font-semibold text-sm truncate">{{ $p->name ?? 'Member' }}</p>
+                                                        <p class="text-xs font-medium text-patungan-grey">
+                                                            Joined {{ optional($p->created_at)->format('D, d M Y') }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                @endforeach
+                                                @endif
+
+                                                @for ($i = 0; $i < $remaining; $i++)
+                                                    <div class="flex items-center gap-3" style="animation: pulseSoft 2.4s ease-in-out infinite;">
+                                                    <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">
+                                                        <img src="{{ asset('assets/images/icons/waiting-member.svg') }}"
+                                                            class="w-full h-full object-cover" alt="icon">
+                                                    </div>
+                                                    <p class="text-sm font-medium italic text-patungan-grey">Waiting someone...</p>
                                             </div>
-                                            <p class="font-semibold text-xl italic leading-[25px] text-patungan-grey">Waiting someone...</p>
+                                            @endfor
+                                        </div>
                                     </div>
-                                    @endfor
                                 </div>
+                                @endforeach
                             </div>
                     </div>
-                    @endforeach
                     @endif
                     </section>
+
                     @endforeach
                 </div>
             </div>
@@ -658,4 +682,27 @@
         });
     })();
 </script>
+
+<script>
+    (function() {
+        document.querySelectorAll('[data-group-wrap]').forEach(function(section) {
+            const scroller = section.querySelector('.js-hscroll');
+            const leftBtn = section.querySelector('.js-scroll-left');
+            const rightBtn = section.querySelector('.js-scroll-right');
+            if (!scroller) return;
+
+            const step = () => Math.max(scroller.clientWidth * 0.9, 240);
+
+            leftBtn && leftBtn.addEventListener('click', () => scroller.scrollBy({
+                left: -step(),
+                behavior: 'smooth'
+            }));
+            rightBtn && rightBtn.addEventListener('click', () => scroller.scrollBy({
+                left: step(),
+                behavior: 'smooth'
+            }));
+        });
+    })();
+</script>
+
 @endpush

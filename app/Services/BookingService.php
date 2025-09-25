@@ -8,6 +8,7 @@ use App\Models\ProductSubscription;
 use App\Models\ProductPackage;
 use App\Models\ProductPackageDetail;
 use App\Models\SubscriptionGroup;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -154,91 +155,126 @@ class BookingService
 
     protected function autoPlaceToGroup(ProductSubscription $sub): void
     {
-        // Ambil seats/capacity dengan fallback aman
-        $package = !empty($sub->product_package_id) ? ProductPackage::find($sub->product_package_id) : null;
-        $product = Product::find($sub->product_id);
+        DB::transaction(function () use ($sub) {
+            // 1) Resolve product & package
+            $product = Product::find($sub->product_id);
 
-        $cap = null;
-        if ($package && !empty($package->seats)) {
-            $cap = (int) $package->seats;
-        } elseif ($product && !empty($product->capacity)) {
-            $cap = (int) $product->capacity;
-        }
-        $cap = max((int)($cap ?? 1), 1);
-
-        /**
-         * Skema tabel SubscriptionGroup:
-         * 1) Baru  : product_id, product_subscription_id, max_capacity, participant_count
-         * 2) Lama  : product_id, product_package_id, max_capacity, current_capacity, status
-         *
-         * Coba skema baru dulu; jika gagal → fallback skema lama.
-         */
-        try {
-            // === Skema BARU
-            $group = SubscriptionGroup::create([
-                'product_id'              => $sub->product_id,
-                'product_subscription_id' => $sub->id,
-                'max_capacity'            => $cap,
-                'participant_count'       => 0,
-            ]);
-
-            // Buat peserta pertama (JANGAN gunakan product_subscription_id di participants)
-            if (class_exists(GroupParticipant::class)) {
-                GroupParticipant::firstOrCreate(
-                    [
-                        'subscription_group_id' => $group->id,
-                        'email'                 => $sub->email,
-                    ],
-                    [
-                        'booking_trx_id'        => $sub->booking_trx_id ?? null, // jika kolom ada, aman diisi
-                        'name'                  => $sub->name ?? null,
-                    ]
-                );
-
-                // Naikkan participant_count jika kolom ada
-                try {
-                    $group->increment('participant_count');
-                } catch (\Throwable $ignored) {
-                }
+            $package = null;
+            if ($sub->product_package_id) {
+                $package = ProductPackage::find($sub->product_package_id);
+            } elseif ($sub->product_package_detail_id) {
+                $det = ProductPackageDetail::with('package')->find($sub->product_package_detail_id);
+                $package = $det?->package;
             }
 
-            return;
-        } catch (\Throwable $e) {
-            // === Skema LAMA (fallback)
-            try {
+            // 2) Kapasitas (seats) dengan fallback ke product->capacity
+            $cap = $package && $package->seats ? (int)$package->seats
+                : ($product && $product->capacity ? (int)$product->capacity : 1);
+            $cap = max($cap, 1);
+
+            // 3) Deteksi private vs patungan
+            $isPrivate = isset($package->is_private)
+                ? (bool)$package->is_private
+                : (($package->type ?? null) === 'private');
+
+            // 4) PRIVATE → selalu buat group baru
+            if ($isPrivate) {
                 $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
-                    'product_package_id' => $sub->product_package_id ?? null,
+                    'product_package_id' => $package?->id,
                     'max_capacity'       => $cap,
-                    'status'             => 'active',
                 ]);
 
-                if (class_exists(GroupParticipant::class)) {
-                    GroupParticipant::firstOrCreate(
-                        [
-                            'subscription_group_id' => $group->id,
-                            'email'                 => $sub->email,
-                        ],
-                        [
-                            'booking_trx_id'        => $sub->booking_trx_id ?? null,
-                            'name'                  => $sub->name ?? null,
-                        ]
-                    );
+                GroupParticipant::firstOrCreate(
+                    ['subscription_group_id' => $group->id, 'email' => $sub->email],
+                    ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
+                );
 
-                    // current_capacity +1 jika kolom tersedia
-                    try {
-                        $group->increment('current_capacity');
-                    } catch (\Throwable $ignored) {
+                if (Schema::hasColumn('subscription_groups', 'participant_count')) {
+                    $group->increment('participant_count');
+                } elseif (Schema::hasColumn('subscription_groups', 'current_capacity')) {
+                    $group->increment('current_capacity');
+                }
+                return;
+            }
+
+            // 5) PATUNGAN → cari grup existing (paket sama) yang belum penuh
+            $query = SubscriptionGroup::query()
+                ->where('product_id', $sub->product_id)
+                ->when($package?->id, fn($q) => $q->where('product_package_id', $package->id))
+                ->orderBy('id')
+                ->lockForUpdate();
+
+            // constraint "belum penuh" — kondisional berdasarkan kolom yang ada
+            $hasParticipant = Schema::hasColumn('subscription_groups', 'participant_count');
+            $hasCurrent     = Schema::hasColumn('subscription_groups', 'current_capacity');
+
+            if ($hasParticipant && $hasCurrent) {
+                $query->where(function ($qq) {
+                    $qq->whereColumn('participant_count', '<', 'max_capacity')
+                        ->orWhereColumn('current_capacity', '<', 'max_capacity');
+                });
+            } elseif ($hasParticipant) {
+                $query->whereColumn('participant_count', '<', 'max_capacity');
+            } elseif ($hasCurrent) {
+                $query->whereColumn('current_capacity', '<', 'max_capacity');
+            } else {
+                // tidak ada kolom kapasitas terpakai → paksa tidak match agar bikin grup baru
+                $query->whereRaw('1=0');
+            }
+
+            $group = $query->first();
+
+            // 6) Fallback: skema “baru” — grup hanya punya product_subscription_id
+            if (!$group && Schema::hasColumn('subscription_groups', 'product_subscription_id')) {
+                $group = SubscriptionGroup::query()
+                    // PERHATIAN: tidak mengalias subscription_groups agar SoftDeletes scope aman
+                    ->join('product_subscriptions as ps', 'ps.id', '=', 'subscription_groups.product_subscription_id')
+                    ->where('subscription_groups.product_id', $sub->product_id)
+                    ->when($package?->id, fn($q) => $q->where('ps.product_package_id', $package->id))
+                    ->orderBy('subscription_groups.id')
+                    ->lockForUpdate()
+                    ->select('subscription_groups.*')
+                    ->first();
+
+                if ($group) {
+                    // Pastikan belum penuh (cek manual sesuai kolom yang ada)
+                    $filled = 0;
+                    if ($hasParticipant && isset($group->participant_count)) {
+                        $filled = (int) $group->participant_count;
+                    } elseif ($hasCurrent && isset($group->current_capacity)) {
+                        $filled = (int) $group->current_capacity;
+                    }
+                    if ($filled >= (int) $group->max_capacity) {
+                        $group = null;
                     }
                 }
-            } catch (\Throwable $e2) {
-                Log::error('Auto place to group failed', [
-                    'primary'  => $e->getMessage(),
-                    'fallback' => $e2->getMessage(),
+            }
+
+            // 7) Jika tetap tidak ada grup → buat baru (paket sama)
+            if (!$group) {
+                $group = SubscriptionGroup::create([
+                    'product_id'         => $sub->product_id,
+                    'product_package_id' => $package?->id,
+                    'max_capacity'       => $cap,
                 ]);
             }
-        }
+
+            // 8) Tambahkan participant (hindari duplikat per email di group)
+            GroupParticipant::firstOrCreate(
+                ['subscription_group_id' => $group->id, 'email' => $sub->email],
+                ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
+            );
+
+            // 9) Increment kapasitas sesuai kolom yang tersedia
+            if ($hasParticipant) {
+                $group->increment('participant_count');
+            } elseif ($hasCurrent) {
+                $group->increment('current_capacity');
+            }
+        });
     }
+
     public function paymentStore(array $validated): ?int
     {
         $booking = Session::get('booking_data');
