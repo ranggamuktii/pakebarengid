@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Services\FrontService;
+use App\Services\BookingService;
 
 class FrontController extends Controller
 {
@@ -51,22 +52,26 @@ class FrontController extends Controller
         ]);
     }
 
-    public function details(Product $product)
+    public function details(Product $product, BookingService $bookingService)
     {
+        // load relasi yang dibutuhkan oleh view
         $product->load(['keypoints', 'packages.details']);
 
+        // paket aktif + detail aktif, berurutan
         $packages = $product->packages()
             ->where('is_enabled', true)
             ->with(['details' => fn($q) => $q->where('is_active', true)->orderBy('price')])
             ->orderBy('id')
             ->get();
 
-        // $defaultPackage = $packages->firstWhere('is_default', true) ?? $packages->first();
-
-        $price = $product->price_per_person;
-
+        // harga dasar (tetap seperti sebelumnya)
+        $price      = (int) $product->price_per_person;
         $grandTotal = $price;
 
-        return view('front.details', compact('product', 'packages', 'grandTotal'));
+        // 🔸 ambil seluruh grup, dikelompokkan per product_package_id (untuk Group Patungan tab)
+        $groupsByPackage = $bookingService->getGroupsByProductForDetails($product->id);
+
+        // kirim ke view
+        return view('front.details', compact('product', 'packages', 'grandTotal', 'groupsByPackage'));
     }
 }

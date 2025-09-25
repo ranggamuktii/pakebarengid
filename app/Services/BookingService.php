@@ -588,4 +588,76 @@ class BookingService
             return $group;
         });
     }
+
+    public function getGroupsByProductForDetails(int $productId): array
+    {
+        // Ambil grup skema BARU: punya product_subscription_id (tanpa product_package_id)
+        $newGroups = \App\Models\SubscriptionGroup::query()
+            ->where('product_id', $productId)
+            ->whereNotNull('product_subscription_id')
+            ->with(['groupParticipants']) // load peserta
+            ->get();
+
+        // Join ke ProductSubscription agar tahu package_id-nya
+        $newGroupsMapped = $newGroups->map(function ($g) {
+            $sub = \App\Models\ProductSubscription::select(['id', 'product_package_id'])
+                ->find($g->product_subscription_id);
+
+            // Jika tidak ketemu, fallback package_id = null
+            $pkgId = $sub?->product_package_id;
+
+            return [
+                'group'                => $g,
+                'product_package_id'   => $pkgId,
+                'max_capacity'         => (int)($g->max_capacity ?? 0),
+                'participant_count'    => $g->groupParticipants?->count()
+                    ?? (int)($g->participant_count ?? 0),
+                'schema'               => 'new',
+            ];
+        });
+
+        // Ambil grup skema LAMA: punya product_package_id langsung
+        $oldGroups = \App\Models\SubscriptionGroup::query()
+            ->where('product_id', $productId)
+            ->whereNotNull('product_package_id')
+            ->with(['groupParticipants'])
+            ->get()
+            ->map(function ($g) {
+                return [
+                    'group'                => $g,
+                    'product_package_id'   => (int)$g->product_package_id,
+                    'max_capacity'         => (int)($g->max_capacity ?? 0),
+                    // beberapa skema lama pakai current_capacity/participant_count
+                    'participant_count'    => $g->groupParticipants?->count()
+                        ?? (int)($g->participant_count ?? 0)
+                        ?? (int)($g->current_capacity ?? 0),
+                    'schema'               => 'old',
+                ];
+            });
+
+        $all = $newGroupsMapped->merge($oldGroups)
+            // buang grup yang tidak bisa dipetakan ke package manapun
+            ->filter(fn($x) => !empty($x['product_package_id']))
+            ->values();
+
+        // Kelompokkan per product_package_id
+        $grouped = $all->groupBy('product_package_id')->map(function ($items) {
+            // Normalisasi struktur untuk Blade
+            return $items->map(function ($row) {
+                /** @var \App\Models\SubscriptionGroup $g */
+                $g = $row['group'];
+                $participants = $g->groupParticipants ?? collect();
+                return [
+                    'id'                 => $g->id,
+                    'max_capacity'       => (int)$row['max_capacity'],
+                    'participant_count'  => (int)$row['participant_count'],
+                    'participants'       => $participants, // collection of GroupParticipant
+                    'schema'             => $row['schema'],
+                ];
+            })->values();
+        })->toArray();
+
+        // Hasil: [ package_id => [ [id, max_capacity, participant_count, participants, schema], ... ] ]
+        return $grouped;
+    }
 }
