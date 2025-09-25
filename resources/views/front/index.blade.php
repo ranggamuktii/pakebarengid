@@ -5,31 +5,15 @@
 <header
     class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
-    <img loading="lazy" src="{{ asset('assets/images/icons/canva.webp') }}" alt="canva"
-        class="w-[20px] absolute left-6 top-[124px] md:w-[60px] md:left-[84px] md:top-[127px] 2xl:left-[200px]" />
-    <img loading="lazy" src="{{ asset('assets/images/icons/claude.webp') }}" alt="claude"
-        class="w-[20px] absolute left-16 top-[217px] md:w-[60px] md:left-[200px] md:top-[300px] 2xl:left-[300px]" />
-    <img loading="lazy" src="{{ asset('assets/images/icons/netflix.webp') }}" alt="netflix"
-        class="w-[20px] absolute left-6 top-[336px] md:w-[60px] md:left-[60px] md:top-[580px] 2xl:left-[80px]" />
-    <img loading="lazy" src="{{ asset('assets/images/icons/chatgpt.webp') }}" alt="chatgpt"
-        class="w-[20px] absolute right-8 top-[112px] md:w-[60px] md:right-[100px] md:top-[133px] 2xl:right-[200px]" />
-    <img loading="lazy" src="{{ asset('assets/images/icons/perplexity.webp') }}" alt="perplexity"
-        class="w-[20px] absolute right-[75px] top-[220px] md:w-[60px] md:right-[150px] md:top-[368px] 2xl:right-[300px]" />
-    <img loading="lazy" src="{{ asset('assets/images/icons/capcut.webp') }}" alt="capcut"
-        class="w-[20px] absolute right-[51px] top-[331px] md:w-[60px] md:right-[50px] md:top-[543px] 2xl:right-[100px]" />
 
 
     <h1
-        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[10800px] leading-tight md:leading-18">
+    class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
         <span class="!block">Nikmatin Layanan</span>
 
-        <span id="slider-container" class="!block relative overflow-hidden text-nowrap md:ml-6 z-10 h-[1.2em]">
-            <span id="slider" class="absolute z-10 flex transition-all duration-500">
-                <span class="text-transparent bg-clip-text bg-patungan-orange whitespace-nowrap">Streaming,</span>
-                <span class="text-transparent bg-clip-text bg-patungan-orange whitespace-nowrap">Education,</span>
-                <span class="text-transparent bg-clip-text bg-patungan-orange whitespace-nowrap">Music,</span>
-            </span>
-        </span>
+        {{-- Ini adalah target untuk animasi ketik kita. --}}
+        {{-- Class gradient tetap ada agar warnanya sesuai. --}}
+        <span id="typed-text" class="bg-gradient-to-r from-green-500 to-green-500 bg-clip-text text-transparent whitespace-nowrap md:ml-4"></span>
 
         <span class="!block w-full"> Hemat Biaya, Tanpa Berduka</span>
     </h1>
@@ -683,6 +667,30 @@
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
+<script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Opsi untuk animasi ketik
+        var options = {
+            strings: [
+                'Streaming,',
+                'Education,',
+                'Music,'
+            ],
+            typeSpeed: 60,      // Kecepatan mengetik
+            backSpeed: 40,      // Kecepatan menghapus
+            backDelay: 2000,    // Waktu jeda setelah selesai mengetik
+            startDelay: 500,    // Waktu jeda sebelum mulai
+            loop: true,         // Ulangi animasi terus menerus
+            smartBackspace: true, // Hanya hapus teks yang berbeda
+            showCursor: true,
+            cursorChar: '|',
+        };
+
+        // Inisialisasi Typed.js pada elemen dengan id="typed-text"
+        var typed = new Typed('#typed-text', options);
+    });
+</script>
 {{-- SCRIPT UNTUK FITUR PRODUK --}}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
