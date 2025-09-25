@@ -115,24 +115,35 @@ class EmailVerificationCodeController extends Controller
     {
         $user = $request->user();
         if (!$user) {
-            // Aman untuk AJAX maupun full-page
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
             return redirect()->route('login');
         }
 
-        // Jika sudah verified, langsung ke status "already"
+        // Sudah verified
         if ($user->hasVerifiedEmail()) {
+            $payload = [
+                'message'  => 'Already verified',
+                'redirect' => route('verification.status', ['result' => 'already']),
+            ];
             if ($request->expectsJson() || $request->ajax()) {
-                return response()->json([
-                    'message' => 'Already verified',
-                    'redirect' => route('verification.status', ['result' => 'already']),
-                ], 200);
+                return response()->json($payload, 200);
             }
             return redirect()->route('verification.status', ['result' => 'already']);
         }
 
+        // ==== Normalisasi input code (array/string -> string 6 digit) ====
+        $raw = $request->input('code');
+        if (is_array($raw)) {
+            $raw = implode('', $raw); // gabungkan 6 kotak OTP
+        }
+        // Sisakan digit saja (aman untuk unicode & paste)
+        $normalized = preg_replace('/\D/u', '', (string) $raw);
+        // Masukkan kembali ke request agar rules digits:6 bekerja
+        $request->merge(['code' => $normalized]);
+
+        // Validasi
         $validated = $request->validate([
             'code' => ['required', 'digits:6'],
         ], [
@@ -140,41 +151,43 @@ class EmailVerificationCodeController extends Controller
             'code.digits'   => 'Kode harus 6 digit.',
         ]);
 
+        // Ambil record TERBARU untuk user ini
         /** @var \App\Models\EmailVerificationCode|null $record */
-        $record = \App\Models\EmailVerificationCode::where('user_id', $user->id)->first();
+        $record = \App\Models\EmailVerificationCode::where('user_id', $user->id)
+            ->latest('id')
+            ->first();
 
         if (!$record || $record->expires_at->isPast()) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'code' => 'Kode kedaluwarsa. Silakan kirim ulang.',
             ]);
         }
 
         if ($record->attempts >= $record->max_attempts) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'code' => 'Terlalu banyak percobaan. Kirim ulang kode.',
             ]);
         }
 
-        // Cek kode — attempts hanya naik kalau SALAH
-        if (!\Illuminate\Support\Facades\Hash::check($validated['code'], $record->code_hash)) {
+        // Cek kode (attempts hanya naik jika SALAH)
+        if (!Hash::check($validated['code'], $record->code_hash)) {
             $record->increment('attempts');
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'code' => 'Kode salah. Coba lagi.',
             ]);
         }
 
-        // Sukses → verifikasi email & hapus record
+        // Sukses: verifikasi email & hapus record
         $user->markEmailAsVerified();
         $record->delete();
 
+        $payload = [
+            'message'  => 'Verified',
+            'redirect' => route('verification.status', ['result' => 'success']),
+        ];
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'message'  => 'Verified',
-                'redirect' => route('verification.status', ['result' => 'success']),
-            ], 200);
+            return response()->json($payload, 200);
         }
-
-        // Redirect ke halaman status dengan query result=success
         return redirect()->route('verification.status', ['result' => 'success']);
     }
 }

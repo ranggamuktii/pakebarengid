@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         ProductSubscription::observe(ProductSubscriptionObserver::class);
 
-        if ($this->app->environment('production')) {
+        if ($this->app->environment('production') && !$this->app->runningInConsole()) {
             URL::forceScheme('https');
         }
     }
