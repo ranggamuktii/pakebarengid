@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path(env('ADMIN_PATH'))
+            ->path('admin')
             ->login()
             ->authGuard('web')
             ->colors([

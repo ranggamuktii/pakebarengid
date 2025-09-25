@@ -20,6 +20,7 @@ class NewSubscriptionCreated extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
+        // return ['database', 'mail'];
         return ['database', 'mail'];
     }
 
@@ -45,17 +46,23 @@ class NewSubscriptionCreated extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $s = $this->subscription;
+        $s   = $this->subscription;
         $url = url(sprintf('/%s/product-subscriptions/%d', env('ADMIN_PATH', 'admin'), $s->id));
 
         return (new MailMessage)
-            ->subject('Pesanan Baru #' . $s->booking_trx_id)
-            ->greeting('Hi Admin,')
-            ->line('Ada pesanan baru dibuat.')
-            ->line('Nama: ' . $s->name)
-            ->line('Email: ' . $s->email)
-            ->line('Total: Rp ' . number_format((int) $s->total_amount, 0, ',', '.'))
-            ->action('Lihat di Admin', $url)
-            ->line('ID Transaksi: ' . $s->booking_trx_id);
+            ->subject("[Pesanan Baru] Transaksi #{$s->booking_trx_id}")
+            ->greeting('Halo Admin,')
+            ->line('Sebuah pesanan baru telah masuk melalui website. Ini adalah notifikasi otomatis untuk Anda.')
+            ->line('—')
+            ->line("ID Transaksi: {$s->booking_trx_id}")
+            ->line("Nama Pelanggan: {$s->name}")
+            ->line('Total Pembayaran: Rp ' . number_format((int) $s->total_amount, 0, ',', '.'))
+            ->action('Lihat Detail Lengkap di Admin Panel', $url)
+            ->line('Rincian Lengkap Pesanan:')
+            ->line("• Produk: " . ($s->product?->name ?? '-'))
+            ->line('• Tanggal Pesanan: ' . optional($s->created_at)->format('d F Y, H:i') . ' WIB')
+            ->line('• Email: ' . $s->email)
+            ->line('• Telepon: ' . ($s->phone ?? '-'))
+            ->salutation('Terima kasih!');
     }
 }

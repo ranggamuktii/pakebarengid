@@ -10,6 +10,7 @@ use App\Models\ProductPackageDetail;
 use App\Models\SubscriptionGroup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Session;
 
 class BookingService
@@ -151,11 +152,11 @@ class BookingService
         return compact('booking', 'product', 'package', 'detail');
     }
 
-    protected function autoPlaceToGroup(\App\Models\ProductSubscription $sub): void
+    protected function autoPlaceToGroup(ProductSubscription $sub): void
     {
         // Ambil seats/capacity dengan fallback aman
-        $package = !empty($sub->product_package_id) ? \App\Models\ProductPackage::find($sub->product_package_id) : null;
-        $product = \App\Models\Product::find($sub->product_id);
+        $package = !empty($sub->product_package_id) ? ProductPackage::find($sub->product_package_id) : null;
+        $product = Product::find($sub->product_id);
 
         $cap = null;
         if ($package && !empty($package->seats)) {
@@ -174,7 +175,7 @@ class BookingService
          */
         try {
             // === Skema BARU
-            $group = \App\Models\SubscriptionGroup::create([
+            $group = SubscriptionGroup::create([
                 'product_id'              => $sub->product_id,
                 'product_subscription_id' => $sub->id,
                 'max_capacity'            => $cap,
@@ -182,8 +183,8 @@ class BookingService
             ]);
 
             // Buat peserta pertama (JANGAN gunakan product_subscription_id di participants)
-            if (class_exists(\App\Models\GroupParticipant::class)) {
-                \App\Models\GroupParticipant::firstOrCreate(
+            if (class_exists(GroupParticipant::class)) {
+                GroupParticipant::firstOrCreate(
                     [
                         'subscription_group_id' => $group->id,
                         'email'                 => $sub->email,
@@ -205,15 +206,15 @@ class BookingService
         } catch (\Throwable $e) {
             // === Skema LAMA (fallback)
             try {
-                $group = \App\Models\SubscriptionGroup::create([
+                $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
                     'product_package_id' => $sub->product_package_id ?? null,
                     'max_capacity'       => $cap,
                     'status'             => 'active',
                 ]);
 
-                if (class_exists(\App\Models\GroupParticipant::class)) {
-                    \App\Models\GroupParticipant::firstOrCreate(
+                if (class_exists(GroupParticipant::class)) {
+                    GroupParticipant::firstOrCreate(
                         [
                             'subscription_group_id' => $group->id,
                             'email'                 => $sub->email,
@@ -238,9 +239,6 @@ class BookingService
             }
         }
     }
-
-
-
     public function paymentStore(array $validated): ?int
     {
         $booking = Session::get('booking_data');
@@ -251,31 +249,54 @@ class BookingService
 
         $subId = DB::transaction(function () use ($validated, $booking) {
             // Map method -> nama bank
-            $paymentMethod = $validated['payment_method'] ?? null;
-            $bankMap = [
-                'qris' => 'QRIS',
-                'va_bca' => 'BCA',
-                'va_bri' => 'BRI',
-                'va_bni' => 'BNI',
-                'va_mandiri' => 'Mandiri',
-                'va_cimb' => 'CIMB Niaga',
-                'va_permata' => 'Permata',
-                'va_maybank' => 'Maybank',
-                'va_megasyariah' => 'Bank Mega/Syariah',
-                'va_btn' => 'BTN',
-                'va_danamon' => 'Danamon',
-                'ew_gopay' => 'GoPay',
-                'ew_ovo' => 'OVO',
-                'ew_dana' => 'DANA',
-                'ew_shopeepay' => 'ShopeePay',
-                'ew_linkaja' => 'LinkAja',
-                'ew_sakuku' => 'Sakuku',
-                'mm_indomaret' => 'Indomaret',
-                'mm_alfamart' => 'Alfamart',
+            $paymentMethod = strtolower($validated['payment_method'] ?? '');
+
+            $aliases = [
+                // e-wallet from UI → internal
+                'ewallet_gopay'     => 'ew_gopay',
+                'ewallet_ovo'       => 'ew_ovo',
+                'ewallet_dana'      => 'ew_dana',
+                'ewallet_shopeepay' => 'ew_shopeepay',
+                'ewallet_linkaja'   => 'ew_linkaja',
+                'ewallet_sakuku'    => 'ew_sakuku',
+
+                // minimarket from UI → internal
+                'indomaret'         => 'mm_indomaret',
+                'alfamart'          => 'mm_alfamart',
             ];
-            $customerBankName   = $validated['customer_bank_name'] ?? ($paymentMethod ? ($bankMap[$paymentMethod] ?? strtoupper($paymentMethod)) : 'N/A');
+
+            $normalizedMethod = $aliases[$paymentMethod] ?? $paymentMethod;
+
+            $bankMap = [
+                'qris'              => 'QRIS',
+                'va_bca'            => 'BCA',
+                'va_bri'            => 'BRI',
+                'va_bni'            => 'BNI',
+                'va_mandiri'        => 'Mandiri',
+                'va_cimb'           => 'CIMB Niaga',
+                'va_permata'        => 'Permata',
+                'va_maybank'        => 'Maybank',
+                'va_megasyariah'    => 'Bank Mega/Syariah',
+                'va_btn'            => 'BTN',
+                'va_danamon'        => 'Danamon',
+
+                // internal e-wallet keys (legacy-compatible)
+                'ew_gopay'          => 'GoPay',
+                'ew_ovo'            => 'OVO',
+                'ew_dana'           => 'DANA',
+                'ew_shopeepay'      => 'ShopeePay',
+                'ew_linkaja'        => 'LinkAja',
+                'ew_sakuku'         => 'Sakuku',
+
+                // internal minimarket keys (legacy-compatible)
+                'mm_indomaret'      => 'Indomaret',
+                'mm_alfamart'       => 'Alfamart',
+            ];
+
+            // resolve friendly bank/wallet name
+            $customerBankName    = $validated['customer_bank_name'] ?? ($normalizedMethod ? ($bankMap[$normalizedMethod] ?? strtoupper($normalizedMethod)) : 'N/A');
             $customerBankAccount = (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? ''));
-            $customerBankNumber = (string)($validated['customer_bank_number'] ?? '');
+            $customerBankNumber  = (string)($validated['customer_bank_number']  ?? '');
 
             $priceForDb    = $booking['price_per_person'] ?? $booking['price'] ?? 0;
             $durationForDb = (int)(
@@ -299,7 +320,7 @@ class BookingService
                 'customer_bank_name'        => $customerBankName,
                 'customer_bank_account'     => $customerBankAccount,
                 'customer_bank_number'      => $customerBankNumber,
-                'payment_method'            => $paymentMethod,
+                'payment_method'            => $normalizedMethod,
                 'is_paid'                   => true, // auto-approve
             ];
 
@@ -311,24 +332,111 @@ class BookingService
             return $sub->id;
         });
 
-        // === KIRIM NOTIFIKASI SETELAH COMMIT ===
+        // === AFTER COMMIT ===
         try {
             $sub = ProductSubscription::with('product')->find($subId);
             if ($sub) {
-                $admins = \App\Models\User::where('is_admin', true)->get();
-                if ($admins->isNotEmpty()) {
-                    \Illuminate\Support\Facades\Notification::send(
-                        $admins,
-                        new \App\Notifications\Admin\NewSubscriptionCreated($sub)
-                    );
+                // 1) Notifikasi admin (database + email)
+                try {
+                    $admins = \App\Models\User::where('is_admin', true)->get();
+                    if ($admins->isNotEmpty()) {
+                        \Illuminate\Support\Facades\Notification::send(
+                            $admins,
+                            new \App\Notifications\Admin\NewSubscriptionCreated($sub)
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
+                }
+
+                try {
+                    \Illuminate\Support\Facades\Notification::route('mail', $sub->email)
+                        ->notify(new \App\Notifications\Customer\OrderConfirmed($sub));
+                } catch (\Throwable $e) {
+                    Log::warning('Send customer email failed', ['error' => $e->getMessage()]);
+                }
+
+                // 2) WhatsApp via Fonnte (customer + admin)
+                if (config('services.fonnte.enabled') && filled(config('services.fonnte.token'))) {
+                    try {
+                        /** @var \App\Services\FonnteService $wa */
+                        $wa = app(\App\Services\FonnteService::class);
+
+                        // Signed URL berlaku 7 hari (atur sesuai kebutuhan) :contentReference[oaicite:2]{index=2}
+                        $signedUrl = URL::temporarySignedRoute(
+                            'front.check_booking_auto',
+                            now()->addDays(7),
+                            ['booking_trx_id' => $sub->booking_trx_id]
+                        );
+
+                        // (opsional) link langsung ke halaman produk
+                        $productUrl = $sub->product?->slug
+                            ? route('front.details', $sub->product->slug)
+                            : url('/');
+
+                        $adminWhatsapp = config('services.support.whatsapp');
+                        $adminEmail    = config('services.support.email');
+                        $websiteUrl    = config('services.support.website');
+                        $promoCode     = config('services.support.promo');
+
+                        // Pesan ke customer
+                        $msgCustomer =
+                            "*Konfirmasi Pesanan Berhasil*\n" .
+                            "_" . ($sub->product->name ?? '-') . " - {$sub->booking_trx_id}_" . "\n\n" .
+
+                            "Halo {$sub->name},\n" .
+                            "Terima kasih! Pesanan Anda telah kami terima dan berhasil dikonfirmasi.\n\n" .
+
+                            "*Rincian Pesanan:*\n" .
+                            "*- Kode Booking:* `{$sub->booking_trx_id}`\n" .
+                            "*- Produk:* " . ($sub->product->name ?? '-') . "\n" .
+                            "*- Total Pembayaran:* Rp " . number_format((int)$sub->total_amount, 0, ',', '.') . "\n\n" .
+
+                            "*Cara Melihat Detail Pesanan:*\n" .
+                            "Anda dapat melihat status pesanan melalui akun Anda di website kami:\n" .
+                            "1. Login lalu masuk ke menu *\"Langganan Saya\"*.\n" .
+                            "2. Pilih transaksi dengan kode booking di atas.\n\n" .
+                            "Atau, akses cepat melalui tautan aman berikut:\n" .
+                            "{$signedUrl}\n\n" .
+
+                            "*PENTING (Untuk Klaim Garansi):*\n" .
+                            "Mohon *lakukan screenshot (tangkap layar)* halaman profil Akun Anda yang menunjukkan nama/email terdaftar. Simpan bukti ini dan kirimkan ke WhatsApp Admin saat Anda perlu melakukan klaim garansi.\n\n" .
+
+                            "*Butuh Bantuan?*\n" .
+                            "Hubungi kami melalui:\n" .
+                            "*- WhatsApp:* {$adminWhatsapp}\n" .
+                            "*- Email:* {$adminEmail}\n" .
+                            "*- Website:* {$websiteUrl}\n\n" .
+
+                            "Terima kasih atas kepercayaan Anda! ✨\n" .
+                            "---\n" .
+                            "_Psst... Gunakan kode `{$promoCode}` untuk mendapatkan diskon 10% pada pesanan berikutnya!_";
+
+                        // Gunakan countryCode '62' (default) agar target '08xxxx' diprefix otomatis
+                        $wa->send($sub->phone, $msgCustomer, ['countryCode' => config('services.fonnte.country', '62')]);
+
+                        // — opsional: broadcast ke admin (CSV env: FONNTE_ADMIN_NUMBERS=62812xxxx,62895xxxx)
+                        $adminsCsv = env('FONNTE_ADMIN_NUMBERS');
+                        if ($adminsCsv) {
+                            $msgAdmin =
+                                "[PESANAN BARU] {$sub->booking_trx_id}\n" .
+                                "{$sub->name} ({$sub->email})\n" .
+                                "Produk: " . ($sub->product->name ?? '-') . "\n" .
+                                "Total: Rp " . number_format((int)$sub->total_amount, 0, ',', '.');
+                            $wa->sendToMany($adminsCsv, $msgAdmin);
+                        }
+                    } catch (\Throwable $e) {
+                        Log::warning('Send WhatsApp via Fonnte failed', ['error' => $e->getMessage()]);
+                    }
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
+            Log::warning('Post-commit handlers failed', ['error' => $e->getMessage()]);
         }
 
         return $subId;
     }
+
     public function getBookingDetailsWithGroupAndCapacity(array $validatedData): ?array
     {
         $booking = ProductSubscription::with(['product'])
