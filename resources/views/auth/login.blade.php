@@ -66,17 +66,15 @@
                             data-toggle="password" data-target="#password"
                             aria-label="Tampilkan password" aria-pressed="false">
                             {{-- eye --}}
-                            <svg class="h-5 w-5 icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <svg class="h-5 w-5 icon-eye hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
                                     <path d="M15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0" />
                                     <path d="M2 12c1.6-4.097 5.336-7 10-7s8.4 2.903 10 7c-1.6 4.097-5.336 7-10 7s-8.4-2.903-10-7" />
                                 </g>
                             </svg>
+                            
                             {{-- eye-off --}}
-                            <svg class="h-5 w-5 icon-eye-off hidden" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
-                                <path d="M432 448a15.92 15.92 0 0 1-11.31-4.69l-352-352a16 16 0 0 1 22.62-22.62l352 352A16 16 0 0 1 432 448" />
-                                <path d="M79.4 355.17C122 402 207.9 416 255.66 416a239.1 239.1 0 0 0 75.8-12.58l-25.4-25.4a205 205 0 0 1-51.16 6.47c-41.49 0-81.5-12.28-118.92-36.5-34.07-22-64.74-53.51-88.7-91 19.94-28.57 41.78-52.73 65.24-72.21l-23-23c-24.92 21-48.05 46.76-69.08 76.92a32 32 0 0 0-.64 35.54c26.41 41.33 60.4 76.14 98.28 100.65Z" />
-                            </svg>
+                            <svg  class="h-5 w-5 icon-eye-off " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M5.45 16.92a10.8 10.8 0 0 1-2.55-3.71a1.85 1.85 0 0 1 0-1.46A10.6 10.6 0 0 1 6.62 7.1A9 9 0 0 1 12 5.48a8.8 8.8 0 0 1 4 .85m2.56 1.72a10.85 10.85 0 0 1 2.54 3.7a1.85 1.85 0 0 1 0 1.46a10.6 10.6 0 0 1-3.72 4.65A9 9 0 0 1 12 19.48a8.8 8.8 0 0 1-4-.85"/><path d="M8.71 13.65a3.3 3.3 0 0 1-.21-1.17a3.5 3.5 0 0 1 3.5-3.5c.4-.002.796.07 1.17.21m2.12 2.12c.14.374.212.77.21 1.17a3.5 3.5 0 0 1-3.5 3.5a3.3 3.3 0 0 1-1.17-.21M3 20L19 4"/></g></svg>
                         </button>
                     </div>
                     <x-input-error :messages="$errors->get('password')" class="mt-2 text-patungan-red text-sm" />
@@ -134,8 +132,8 @@
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-toggle="password"]').forEach((btn) => {
                 const input = document.querySelector(btn.getAttribute('data-target'));
-                const eye = btn.querySelector('.icon-eye');
-                const eyeOff = btn.querySelector('.icon-eye-off');
+                const eye = btn.querySelector('.icon-eye-off');
+                const eyeOff = btn.querySelector('.icon-eye');
                 if (!input || !eye || !eyeOff) return;
 
                 btn.addEventListener('click', () => {
