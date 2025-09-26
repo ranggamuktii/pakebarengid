@@ -218,7 +218,10 @@ class BookingController extends Controller
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
-        return view('booking.booking_finished', compact('productSubscription'));
+        // Render halaman "booking finished" sambil bawa data yang diperlukan untuk redirect berikutnya
+        return view('booking.booking_finished', [
+            'productSubscription' => $productSubscription
+        ]);
     }
 
     public function checkBooking()
