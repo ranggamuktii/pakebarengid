@@ -49,11 +49,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
 
-    if (config('services.fonnte.enabled')) {
-        Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
-            ->name('front.check_booking_auto')
-            ->middleware('signed');
-    }
+    Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+        ->name('front.check_booking_auto')
+        ->middleware('signed');
+
+    // if (config('services.fonnte.enabled')) {
+    //     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+    //         ->name('front.check_booking_auto')
+    //         ->middleware('signed');
+    // }
 });
 
 require __DIR__ . '/auth.php';
