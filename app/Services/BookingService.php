@@ -167,6 +167,11 @@ class BookingService
                 $package = $det?->package;
             }
 
+            $nextSeq = (int) DB::table('subscription_groups')
+                ->where('product_id', $sub->product_id)
+                ->lockForUpdate()
+                ->max('seq_no');
+
             // 2) Kapasitas (seats) dengan fallback ke product->capacity
             $cap = $package && $package->seats ? (int)$package->seats
                 : ($product && $product->capacity ? (int)$product->capacity : 1);
@@ -181,8 +186,11 @@ class BookingService
             if ($isPrivate) {
                 $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
+                    'product_subscription_id' => $sub->id,
                     'product_package_id' => $package?->id,
                     'max_capacity'       => $cap,
+                    'participant_count'  => 0,
+                    'seq_no'             => $nextSeq + 1,
                 ]);
 
                 GroupParticipant::firstOrCreate(
@@ -255,8 +263,11 @@ class BookingService
             if (!$group) {
                 $group = SubscriptionGroup::create([
                     'product_id'         => $sub->product_id,
+                    'product_subscription_id' => $sub->id,
                     'product_package_id' => $package?->id,
                     'max_capacity'       => $cap,
+                    'participant_count'  => 0,
+                    'seq_no'             => $nextSeq + 1,
                 ]);
             }
 
@@ -536,28 +547,36 @@ class BookingService
         $sub = ProductSubscription::findOrFail($subscriptionId);
         $cap = max((int) ($package->seats ?? 1), 1);
 
+        $nextSeq = (int) DB::table('subscription_groups')
+            ->where('product_id', $sub->product_id)
+            ->lockForUpdate()
+            ->max('seq_no');
+
         if (!empty($package->is_private)) {
-            // Private: selalu grup baru
             $group = SubscriptionGroup::create([
-                'product_id'         => $sub->product_id,
-                'product_package_id' => $package->id,
-                'max_capacity'       => $cap,
-                'status'             => 'active',
+                'product_id'               => $sub->product_id,
+                'product_subscription_id'  => $sub->id,
+                'product_package_id'       => $package->id,
+                'max_capacity'             => $cap,
+                'participant_count'        => 0,
+                'seq_no'                   => $nextSeq + 1,
             ]);
         } else {
-            // Patungan: cari grup yang belum penuh
             $group = SubscriptionGroup::where('product_id', $sub->product_id)
                 ->where('product_package_id', $package->id)
-                ->whereColumn('current_capacity', '<', 'max_capacity')
+                ->whereColumn('participant_count', '<', 'max_capacity')
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->first();
 
             if (!$group) {
                 $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
                 ]);
             }
         }
@@ -568,7 +587,7 @@ class BookingService
             'email'                   => $sub->email,
         ]);
 
-        $group->increment('current_capacity');
+        $group->increment('participant_count');
     }
 
     public function placeToGroupByPackage(int $productSubscriptionId, int $productPackageId): SubscriptionGroup
@@ -581,34 +600,42 @@ class BookingService
                 ->where('is_enabled', true)
                 ->firstOrFail();
 
-            // Gunakan is_private (tetap kompatibel bila field 'type' ada)
             $isPrivate = isset($package->is_private)
                 ? (bool) $package->is_private
                 : ($package->type ?? null) === 'private';
 
             $cap = max((int) ($package->seats ?? 1), 1);
 
+            $nextSeq = (int) DB::table('subscription_groups')
+                ->where('product_id', $sub->product_id)
+                ->lockForUpdate()
+                ->max('seq_no');
+
             if ($isPrivate) {
                 $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
                 ]);
             } else {
                 $group = SubscriptionGroup::where('product_id', $sub->product_id)
                     ->where('product_package_id', $package->id)
-                    ->whereColumn('current_capacity', '<', 'max_capacity')
+                    ->whereColumn('participant_count', '<', 'max_capacity')
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->first();
 
                 if (!$group) {
                     $group = SubscriptionGroup::create([
-                        'product_id'         => $sub->product_id,
-                        'product_package_id' => $package->id,
-                        'max_capacity'       => $cap,
-                        'status'             => 'active',
+                        'product_id'               => $sub->product_id,
+                        'product_subscription_id'  => $sub->id,
+                        'product_package_id'       => $package->id,
+                        'max_capacity'             => $cap,
+                        'participant_count'        => 0,
+                        'seq_no'                   => $nextSeq + 1,
                     ]);
                 }
             }
@@ -619,11 +646,12 @@ class BookingService
                 'email'                   => $sub->email,
             ]);
 
-            $group->increment('current_capacity');
+            $group->increment('participant_count');
 
             return $group;
         });
     }
+
 
     public function getGroupsByProductForDetails(int $productId): array
     {
@@ -648,6 +676,7 @@ class BookingService
                 'max_capacity'         => (int)($g->max_capacity ?? 0),
                 'participant_count'    => $g->groupParticipants?->count()
                     ?? (int)($g->participant_count ?? 0),
+                'seq_no'              => (int)($g->seq_no ?? 0),
                 'schema'               => 'new',
             ];
         });
@@ -667,6 +696,7 @@ class BookingService
                     'participant_count'    => $g->groupParticipants?->count()
                         ?? (int)($g->participant_count ?? 0)
                         ?? (int)($g->current_capacity ?? 0),
+                    'seq_no'              => (int)($g->seq_no ?? 0),
                     'schema'               => 'old',
                 ];
             });
@@ -678,20 +708,27 @@ class BookingService
 
         // Kelompokkan per product_package_id
         $grouped = $all->groupBy('product_package_id')->map(function ($items) {
-            // Normalisasi struktur untuk Blade
-            return $items->map(function ($row) {
-                /** @var \App\Models\SubscriptionGroup $g */
-                $g = $row['group'];
-                $participants = $g->groupParticipants ?? collect();
-                return [
-                    'id'                 => $g->id,
-                    'max_capacity'       => (int)$row['max_capacity'],
-                    'participant_count'  => (int)$row['participant_count'],
-                    'participants'       => $participants, // collection of GroupParticipant
-                    'schema'             => $row['schema'],
-                ];
-            })->values();
+            return $items
+                ->sortBy(function ($x) {
+                    $seq = (int)($x['seq_no'] ?? 0);
+                    // kalau belum ada seq_no, urutkan pakai id group biar stabil
+                    return $seq > 0 ? $seq : ($x['group']->id ?? PHP_INT_MAX);
+                })
+                ->map(function ($row) {
+                    $g = $row['group'];
+                    $participants = $g->groupParticipants ?? collect();
+                    return [
+                        'id'                => $g->id,
+                        'seq_no'            => (int)($row['seq_no'] ?? 0), // <-- ikutkan
+                        'max_capacity'      => (int)$row['max_capacity'],
+                        'participant_count' => (int)$row['participant_count'],
+                        'participants'      => $participants,
+                        'schema'            => $row['schema'],
+                    ];
+                })
+                ->values();
         })->toArray();
+
 
         // Hasil: [ package_id => [ [id, max_capacity, participant_count, participants, schema], ... ] ]
         return $grouped;

@@ -17,6 +17,7 @@ class SubscriptionGroup extends Model
         'product_subscription_id',
         'max_capacity',
         'participant_count',
+        'seq_no',
     ];
 
     public function product(): BelongsTo

@@ -71,115 +71,122 @@ class ProductSubscriptionObserver
      */
     public function updated(ProductSubscription $sub)
     {
-        // Trigger hanya saat status pembayaran berubah -> paid
         if (!($sub->isDirty('is_paid') && $sub->is_paid)) {
             return;
         }
 
         DB::transaction(function () use ($sub) {
-            // ----- Resolve product & package -----
-            $product = Product::find($sub->product_id);
+            $product = \App\Models\Product::find($sub->product_id);
 
             $package = null;
             if ($sub->product_package_id) {
-                $package = ProductPackage::find($sub->product_package_id);
+                $package = \App\Models\ProductPackage::find($sub->product_package_id);
             } elseif ($sub->product_package_detail_id) {
-                $det = ProductPackageDetail::with('package')->find($sub->product_package_detail_id);
+                $det = \App\Models\ProductPackageDetail::with('package')->find($sub->product_package_detail_id);
                 $package = $det?->package;
             }
 
-            // Kapasitas (seats) fallback → product capacity
-            $cap = $package?->seats ? (int) $package->seats
-                : ($product?->capacity ? (int) $product->capacity : 1);
+            $nextSeq = (int) DB::table('subscription_groups')
+                ->where('product_id', $sub->product_id)
+                ->lockForUpdate()
+                ->max('seq_no');
+
+            $cap = $package?->seats ? (int)$package->seats
+                : ($product?->capacity ? (int)$product->capacity : 1);
             $cap = max($cap, 1);
 
-            // Deteksi private vs patungan
             $isPrivate = isset($package->is_private)
                 ? (bool) $package->is_private
                 : (($package->type ?? null) === 'private');
 
-            // ----- PRIVATE: selalu grup baru -----
+            // --- PRIVATE -> grup baru
             if ($isPrivate) {
-                $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package?->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
-                ]);
+                $payload = [
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package?->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
+                ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_groups', 'status')) {
+                    $payload['status'] = 'active';
+                }
 
-                GroupParticipant::firstOrCreate(
+                $group = \App\Models\SubscriptionGroup::create($payload);
+
+                \App\Models\GroupParticipant::firstOrCreate(
                     ['subscription_group_id' => $group->id, 'email' => $sub->email],
                     ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
                 );
 
-                // Increment sesuai kolom yang ada
-                try {
-                    $group->increment('participant_count');
-                } catch (\Throwable) {
-                    try {
-                        $group->increment('current_capacity');
-                    } catch (\Throwable) {
-                    }
-                }
-
+                $group->increment('participant_count');
                 return;
             }
 
-            // ----- PATUNGAN: cari grup existing dengan paket yang sama & belum penuh -----
+            // --- PATUNGAN -> cari grup existing yg belum penuh
+            $hasParticipant = \Illuminate\Support\Facades\Schema::hasColumn('subscription_groups', 'participant_count');
 
-            // 1) Skema lama: group punya product_package_id langsung
-            $group = SubscriptionGroup::query()
+            $groupQuery = \App\Models\SubscriptionGroup::query()
                 ->where('product_id', $sub->product_id)
                 ->when($package?->id, fn($q) => $q->where('product_package_id', $package->id))
-                ->when(Schema::hasColumn('subscription_groups', 'status'), fn($q) => $q->where('status', 'active'))
-                ->whereColumn(DB::raw('COALESCE(participant_count, current_capacity, 0)'), '<', 'max_capacity')
-                ->orderBy('id')               // isi yang paling tua dulu
-                ->lockForUpdate()
-                ->first();
+                ->orderBy('id')
+                ->lockForUpdate();
 
-            // 2) Skema “baru”: group punya product_subscription_id → join ke subscriptions utk tahu package_id
-            if (!$group && Schema::hasColumn('subscription_groups', 'product_subscription_id')) {
-                $group = SubscriptionGroup::query()
+            if ($hasParticipant) {
+                $groupQuery->whereColumn('participant_count', '<', 'max_capacity');
+            } else {
+                // kalau gak ada kolom penanda terisi, paksa bikin group baru
+                $groupQuery->whereRaw('1=0');
+            }
+
+            $group = $groupQuery->first();
+
+            // Skema "baru": group terhubung via product_subscription_id (tanpa product_package_id)
+            if (!$group && \Illuminate\Support\Facades\Schema::hasColumn('subscription_groups', 'product_subscription_id')) {
+                $subq = \App\Models\SubscriptionGroup::query()
                     ->from('subscription_groups as sg')
                     ->join('product_subscriptions as ps', 'ps.id', '=', 'sg.product_subscription_id')
                     ->where('sg.product_id', $sub->product_id)
                     ->when($package?->id, fn($q) => $q->where('ps.product_package_id', $package->id))
-                    ->when(Schema::hasColumn('subscription_groups', 'status'), fn($q) => $q->where('sg.status', 'active'))
-                    ->whereColumn(DB::raw('COALESCE(sg.participant_count, sg.current_capacity, 0)'), '<', 'sg.max_capacity')
                     ->orderBy('sg.id')
                     ->lockForUpdate()
-                    ->select('sg.*')
-                    ->first();
+                    ->select('sg.*');
+
+                if ($hasParticipant) {
+                    $subq->whereColumn('sg.participant_count', '<', 'sg.max_capacity');
+                } else {
+                    $subq->whereRaw('1=0');
+                }
+
+                $group = $subq->first();
             }
 
-            // 3) Jika tidak ada satupun → buat grup baru (skema lama)
             if (!$group) {
-                $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package?->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
-                ]);
+                $payload = [
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package?->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
+                ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_groups', 'status')) {
+                    $payload['status'] = 'active';
+                }
+                $group = \App\Models\SubscriptionGroup::create($payload);
             }
 
-            // Tambah participant (hindari duplikat)
-            GroupParticipant::firstOrCreate(
+            \App\Models\GroupParticipant::firstOrCreate(
                 ['subscription_group_id' => $group->id, 'email' => $sub->email],
                 ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
             );
 
-            // Update terisi
-            try {
+            if ($hasParticipant) {
                 $group->increment('participant_count');
-            } catch (\Throwable) {
-                try {
-                    $group->increment('current_capacity');
-                } catch (\Throwable) {
-                }
             }
         });
     }
-
 
     /**
      * Handle the ProductSubscription "deleted" event.
