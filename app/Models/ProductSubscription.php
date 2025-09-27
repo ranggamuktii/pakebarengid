@@ -13,6 +13,7 @@ class ProductSubscription extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'user_id',
         'product_id',
         'product_package_id',
         'product_package_detail_id',
@@ -29,6 +30,11 @@ class ProductSubscription extends Model
         'is_paid',
         'booking_trx_id',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
 
     public function product(): BelongsTo
     {

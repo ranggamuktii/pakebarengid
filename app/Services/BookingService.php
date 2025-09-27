@@ -17,6 +17,7 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\User;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class BookingService
 {
@@ -426,6 +427,7 @@ class BookingService
             // ===== Simpan subscription =====
             /** @var \App\Models\ProductSubscription $sub */
             $sub = \App\Models\ProductSubscription::create([
+                'user_id'                   => Auth::id(),
                 'name'                      => $booking['name'],
                 'email'                     => $booking['email'],
                 'phone'                     => $booking['phone'],

@@ -14,10 +14,14 @@ use Illuminate\Validation\Rule;
 use App\Services\CouponService;
 use Illuminate\Support\Facades\Log;
 use App\Models\CouponUsage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class BookingController extends Controller
 {
     protected $bookingService;
+
+    use AuthorizesRequests;
 
     public function __construct(BookingService $bookingService)
     {
@@ -291,8 +295,25 @@ class BookingController extends Controller
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
-        return view('booking.booking_finished', compact('productSubscription'));
+        $this->authorize('view', $productSubscription);
+
+        $bookingTrxId = $productSubscription->booking_trx_id ?? $productSubscription->trx_id ?? null;
+        $phone        = $productSubscription->phone ?? (Auth::user()->phone ?? null);
+
+        // Signed URL GET → /check-booking/auto (route ini sudah pakai middleware 'signed')
+        $autoUrl = $bookingTrxId
+            ? URL::signedRoute('front.check_booking_auto', ['booking_trx_id' => $bookingTrxId])
+            : null;
+
+        // ⬇️ INI YANG WAJIB: kirim variabelnya ke view
+        return view('booking.booking_finished', compact(
+            'productSubscription',
+            'bookingTrxId',
+            'phone',
+            'autoUrl'
+        ));
     }
+
 
     public function checkBooking()
     {
