@@ -9,6 +9,7 @@ use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserSubscriptionsController;
 use App\Http\Controllers\ProfileMenuController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CouponController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -52,6 +53,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
         ->name('front.check_booking_auto')
         ->middleware('signed');
+
+    Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
+        ->name('coupons.validate');
 
     // if (config('services.fonnte.enabled')) {
     //     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])

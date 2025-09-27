@@ -11,6 +11,9 @@ use App\Http\Requests\StoreCheckBookingRequest;
 use App\Models\ProductSubscription;
 use App\Models\ProductPackageDetail;
 use Illuminate\Validation\Rule;
+use App\Services\CouponService;
+use Illuminate\Support\Facades\Log;
+use App\Models\CouponUsage;
 
 class BookingController extends Controller
 {
@@ -43,9 +46,9 @@ class BookingController extends Controller
             ->withErrors(['error' => 'Transaction not found']);
     }
 
-    public function booking(Product $product, Request $request)
+    public function booking(Product $product, Request $request, CouponService $couponService)
     {
-        if (! \Illuminate\Support\Facades\Auth::check()) {
+        if (! Auth::check()) {
             session()->flash('toast', [
                 'type'    => 'warning',
                 'title'   => 'Login untuk pengalaman lebih baik',
@@ -53,10 +56,32 @@ class BookingController extends Controller
             ]);
         }
 
+        $seats        = (int)($picked['seats'] ?? 1);
+        $perPerson    = (int)($picked['price'] ?? $basePrice ?? 0);
+        $isSharing    = (bool)($picked['is_sharing'] ?? false);
+        $originalPrice = $isSharing ? ($perPerson * max($seats, 1)) : $perPerson;
+
         $basePrice         = (int) $product->price_per_person;
         $grandTotalAmount  = $basePrice;
 
-        // (Baru) pilihan paket dari details (varian)
+        $couponApplied = null;
+        $couponError   = null;
+        $discountAmount = 0;
+
+        $couponCode = trim((string) $request->query('coupon', ''));
+        if ($couponCode !== '') {
+            $subtotal    = (int) $originalPrice;
+            $packageType = $isSharing ? 'sharing' : 'private';
+            try {
+                $result = $couponService->validateAndCompute($couponCode, (int)$product->id, $subtotal, $packageType);
+                $discountAmount   = $result->discountAmount;
+                $couponApplied    = $result->coupon;
+                $grandTotalAmount = max(0, $subtotal - $discountAmount);
+            } catch (\Throwable $e) {
+                $couponError = $e->getMessage();
+            }
+        }
+
         $picked = null;
         if ($request->filled('package_detail_id')) {
             $detail = ProductPackageDetail::with('package')
@@ -86,8 +111,8 @@ class BookingController extends Controller
 
         // Prefill form (name/email/phone)
         $prefill = [
-            'name'  => old('name', \Illuminate\Support\Facades\Auth::user()->name  ?? ''),
-            'email' => old('email', \Illuminate\Support\Facades\Auth::user()->email ?? ''),
+            'name'  => old('name', Auth::user()->name  ?? ''),
+            'email' => old('email', Auth::user()->email ?? ''),
             'phone' => old('phone', ''),
         ];
 
@@ -96,13 +121,15 @@ class BookingController extends Controller
             'basePrice',
             'grandTotalAmount',
             'picked',
-            'prefill'
+            'prefill',
+            'discountAmount',
+            'couponApplied',
+            'couponError'
         ));
     }
 
     public function bookingStore(Product $product, Request $request)
     {
-        // Wajib login
         if (! Auth::check()) {
             return redirect()->route('login')
                 ->with('toast', [
@@ -112,7 +139,6 @@ class BookingController extends Controller
                 ]);
         }
 
-        // Validasi data + pastikan detail milik product & aktif
         $validated = $request->validate([
             'name'  => ['required', 'string', 'max:255'],
             'email' => ['required', 'email'],
@@ -123,62 +149,109 @@ class BookingController extends Controller
                 Rule::exists('product_package_details', 'id')->where(function ($q) use ($product) {
                     $q->where('is_active', true)
                         ->whereIn('product_package_id', function ($sub) use ($product) {
-                            $sub->select('id')
-                                ->from('product_packages')
+                            $sub->select('id')->from('product_packages')
                                 ->where('product_id', $product->id)
                                 ->where('is_enabled', true);
                         });
                 }),
             ],
-            // ↓ ini penting untuk single-page
             'payment_method' => ['required', 'string', 'max:50'],
-            // 'coupon' => ['nullable','string','max:50'],
+            'coupon' => ['nullable', 'string', 'max:50'],
         ]);
 
-        // Ambil detail (sudah terjamin valid oleh rule di atas)
         $detail = ProductPackageDetail::with('package')
             ->where('is_active', true)
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id)->where('is_enabled', true))
             ->findOrFail((int) $validated['package_detail_id']);
 
-        // Simpan snapshot booking ke session (agar BookingService tetap kompatibel)
+        // simpan snapshot (bagian service sudah membagi ke per-seat untuk sharing)
         $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
-            'name'  => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
-            // 'coupon' => $request->string('coupon')->toString() ?: null,
+            'name'   => $validated['name'],
+            'email'  => $validated['email'],
+            'phone'  => $validated['phone'],
+            'coupon' => $validated['coupon'] ?? null,
         ]);
 
-        // === Langsung SELesaikan & buat ProductSubscription ===
-        // Di flow lama, ini dilakukan di paymentStore(StorePaymentRequest).
-        // Kita panggil servicenya langsung, dengan payload minimal yang diperlukan.
-        $orderId = now()->format('ymdHis') . '-' . $product->id;
+        // ===== Kupon (basis per-seat untuk sharing) =====
+        $couponApplied  = null;
+        $discountAmount = 0;
+        $grandTotal     = null;
 
-        // Sesuaikan key payload di bawah dengan yang diharapkan StorePaymentRequest / BookingService kamu.
-        // Paling umum: payment_method + reference/notes.
-        $paymentPayload = [
+        if (!empty($validated['coupon'])) {
+            $coupon = \App\Models\Coupon::where('code', trim($validated['coupon']))->first();
+
+            $seats      = (int) ($detail->package->seats ?? 1);
+            $isPrivate  = (bool) ($detail->package->is_private ?? false);
+            $packageType = $isPrivate ? 'private' : 'sharing';
+
+            $rawPrice  = (int) $detail->price;                           // total
+            $perSeat   = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats)); // ← basis kupon
+
+            if ($coupon) {
+                $check = $coupon->validateFor(
+                    productId: (int) $product->id,
+                    subtotal: (int) $perSeat,           // ← DISKON DIKENAKAN PER-SEAT
+                    packageType: $packageType,
+                    customerEmail: (string) $validated['email']
+                );
+
+                if (!empty($check['ok'])) {
+                    $perSeatDiscount = (int)($check['discount'] ?? 0);
+                    $perSeatTotal    = (int)($check['total']    ?? ($perSeat - $perSeatDiscount));
+
+                    if ($isPrivate) {
+                        $discountAmount = $perSeatDiscount;
+                        $grandTotal     = $perSeatTotal;
+                    } else {
+                        $discountAmount = $perSeatDiscount * max(1, $seats);
+                        $grandTotal     = $perSeatTotal    * max(1, $seats);
+                    }
+
+                    $couponApplied = $coupon;
+
+                    // update session agar service tidak menghitung ulang
+                    $booking = session('booking_data', []);
+                    $booking['coupon_id']       = $couponApplied->id;
+                    $booking['coupon_code']     = $couponApplied->code;
+                    $booking['discount_amount'] = $discountAmount;
+                    $booking['total_amount']    = $grandTotal;
+                    session(['booking_data' => $booking]);
+                } else {
+                    session()->flash('toast', [
+                        'type'    => 'warning',
+                        'title'   => 'Kupon tidak dapat digunakan',
+                        'message' => $check['message'] ?? 'Kupon tidak valid.',
+                    ]);
+                }
+            } else {
+                session()->flash('toast', [
+                    'type'    => 'warning',
+                    'title'   => 'Kupon tidak ditemukan',
+                    'message' => 'Kode kupon tidak dikenali.',
+                ]);
+            }
+        }
+
+        // lanjutkan proses pembayaran
+        $orderId = now()->format('ymdHis') . '-' . $product->id;
+        $payload = [
             'payment_method'    => $validated['payment_method'],
-            'payment_reference' => 'SP-' . $orderId,   // bebas: referensi internal
-            'notes'             => 'Single-page checkout', // opsional
+            'payment_reference' => 'SP-' . $orderId,
+            'notes'             => 'Single-page checkout',
         ];
 
-        // Buat subscription melalui service
-        $productSubscriptionId = $this->bookingService->paymentStore($paymentPayload);
+        $productSubscriptionId = $this->bookingService->paymentStore($payload);
 
         if ($productSubscriptionId) {
-            // Bersihkan snapshot agar tidak dobel-submit
-            session()->forget('booking_data');
 
-            // Redirect ke halaman selesai (booking_finished.blade.php)
+
+            session()->forget('booking_data');
             return redirect()->route('front.booking_finished', $productSubscriptionId);
         }
 
-        // Kalau gagal (service mengembalikan null/false), tampilkan error
         return back()->withErrors(['error' => 'Payment/creation failed. Please try again.']);
     }
 
-
-    // === ROUTE PAYMENT LAMA (boleh dipertahankan untuk kompatibilitas, tapi TIDAK dipakai di single-page) ===
     public function payment()
     {
         $data = $this->bookingService->payment();
