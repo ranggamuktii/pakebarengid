@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 use App\Models\CouponUsage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use App\Services\MidtransService;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
@@ -132,7 +134,7 @@ class BookingController extends Controller
         ));
     }
 
-    public function bookingStore(Product $product, Request $request)
+    public function bookingStore(Product $product, Request $request, MidtransService $mid)
     {
         if (! Auth::check()) {
             return redirect()->route('login')
@@ -168,7 +170,7 @@ class BookingController extends Controller
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id)->where('is_enabled', true))
             ->findOrFail((int) $validated['package_detail_id']);
 
-        // simpan snapshot (bagian service sudah membagi ke per-seat untuk sharing)
+        // Snapshot booking (service sudah hitung per-seat utk sharing)
         $this->bookingService->storeBookingInSessionByDetail($product, $detail->id, [
             'name'   => $validated['name'],
             'email'  => $validated['email'],
@@ -177,24 +179,20 @@ class BookingController extends Controller
         ]);
 
         // ===== Kupon (basis per-seat untuk sharing) =====
-        $couponApplied  = null;
-        $discountAmount = 0;
-        $grandTotal     = null;
-
         if (!empty($validated['coupon'])) {
             $coupon = \App\Models\Coupon::where('code', trim($validated['coupon']))->first();
 
-            $seats      = (int) ($detail->package->seats ?? 1);
-            $isPrivate  = (bool) ($detail->package->is_private ?? false);
+            $seats       = (int) ($detail->package->seats ?? 1);
+            $isPrivate   = (bool) ($detail->package->is_private ?? false);
             $packageType = $isPrivate ? 'private' : 'sharing';
 
-            $rawPrice  = (int) $detail->price;                           // total
-            $perSeat   = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats)); // ← basis kupon
+            $rawPrice = (int) $detail->price; // total
+            $perSeat  = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats));
 
             if ($coupon) {
                 $check = $coupon->validateFor(
                     productId: (int) $product->id,
-                    subtotal: (int) $perSeat,           // ← DISKON DIKENAKAN PER-SEAT
+                    subtotal: (int) $perSeat,           // ← DISKON PER-SEAT
                     packageType: $packageType,
                     customerEmail: (string) $validated['email']
                 );
@@ -203,20 +201,13 @@ class BookingController extends Controller
                     $perSeatDiscount = (int)($check['discount'] ?? 0);
                     $perSeatTotal    = (int)($check['total']    ?? ($perSeat - $perSeatDiscount));
 
-                    if ($isPrivate) {
-                        $discountAmount = $perSeatDiscount;
-                        $grandTotal     = $perSeatTotal;
-                    } else {
-                        $discountAmount = $perSeatDiscount * max(1, $seats);
-                        $grandTotal     = $perSeatTotal    * max(1, $seats);
-                    }
+                    $discountAmount = $isPrivate ? $perSeatDiscount : ($perSeatDiscount * max(1, $seats));
+                    $grandTotal     = $isPrivate ? $perSeatTotal    : ($perSeatTotal    * max(1, $seats));
 
-                    $couponApplied = $coupon;
-
-                    // update session agar service tidak menghitung ulang
+                    // simpan ke session agar tidak dihitung ulang di layer lain
                     $booking = session('booking_data', []);
-                    $booking['coupon_id']       = $couponApplied->id;
-                    $booking['coupon_code']     = $couponApplied->code;
+                    $booking['coupon_id']       = $coupon->id;
+                    $booking['coupon_code']     = $coupon->code;
                     $booking['discount_amount'] = $discountAmount;
                     $booking['total_amount']    = $grandTotal;
                     session(['booking_data' => $booking]);
@@ -236,25 +227,83 @@ class BookingController extends Controller
             }
         }
 
-        // lanjutkan proses pembayaran
-        $orderId = now()->format('ymdHis') . '-' . $product->id;
-        $payload = [
-            'payment_method'    => $validated['payment_method'],
-            'payment_reference' => 'SP-' . $orderId,
-            'notes'             => 'Single-page checkout',
-        ];
-
-        $productSubscriptionId = $this->bookingService->paymentStore($payload);
-
-        if ($productSubscriptionId) {
-
-
-            session()->forget('booking_data');
-            return redirect()->route('front.booking_finished', $productSubscriptionId);
+        // === Buat ProductSubscription PENDING, lalu redirect ke Midtrans Snap ===
+        $booking = session('booking_data', []);
+        if (!$booking) {
+            return back()->withErrors(['error' => 'Session booking tidak ditemukan. Silakan ulangi dari halaman produk.']);
         }
 
-        return back()->withErrors(['error' => 'Payment/creation failed. Please try again.']);
+        $durationForDb = (int)(
+            $booking['duration_value']
+            ?? (is_numeric($booking['duration'] ?? null)
+                ? $booking['duration']
+                : (int) preg_replace('/\D+/', '', (string)($booking['duration'] ?? 0))
+            )
+        );
+
+        $perSeat   = (int)($booking['price_per_person'] ?? $booking['price'] ?? 0);
+        $seats     = (int)($booking['seats'] ?? (int)($detail->package->seats ?? 1));
+        $isPrivate = (bool)($detail->package->is_private ?? false);
+
+        $finalTotal = isset($booking['total_amount'])
+            ? (int)$booking['total_amount']
+            : ($isPrivate ? $perSeat : $perSeat * max(1, $seats));
+
+        // Unik order_id untuk Midtrans
+        $orderId = 'PB-' . now()->timezone('Asia/Jakarta')->format('YmdHis') . '-' . $product->id . '-' . Str::upper(Str::random(4));
+
+        // Simpan subscription pending
+        $sub = \App\Models\ProductSubscription::create([
+            'user_id'                    => Auth::id(),
+            'name'                       => $booking['name'],
+            'email'                      => $booking['email'],
+            'phone'                      => $booking['phone'],
+            'product_id'                 => $booking['product_id'],
+            'product_package_id'         => $booking['product_package_id'] ?? null,
+            'product_package_detail_id'  => $booking['product_package_detail_id'] ?? null,
+            'duration'                   => $durationForDb,
+            'price'                      => $perSeat,           // per-seat (sharing) / total (private)
+            'total_amount'               => $finalTotal,        // total akhir (setelah kupon)
+            'customer_bank_name'         => null,
+            'customer_bank_number'       => null,
+            'customer_bank_account'      => null,
+            'payment_method'             => $validated['payment_method'],
+            'payment_gateway'            => 'midtrans',
+            'booking_trx_id'             => now()->format('ymdHis') . '-' . $product->id,
+            'is_paid'                    => false,
+            'gateway_order_id'           => $orderId,
+        ]);
+
+        try {
+            // Buat Snap token & redirect URL
+            [$token, $redirectUrl] = $mid->createSnapForSubscription($sub, $validated['payment_method']);
+
+            $sub->update([
+                'snap_token'        => $token,
+                'snap_redirect_url' => $redirectUrl,
+            ]);
+
+            // Bersihkan snapshot agar tidak double-submit
+            session()->forget('booking_data');
+
+            // Redirect ke Hosted Payment Page Midtrans
+            return redirect()->away($redirectUrl);
+        } catch (\Throwable $e) {
+            Log::error('Create Midtrans transaction failed', [
+                'order_id' => $orderId,
+                'error'    => $e->getMessage(),
+            ]);
+
+            // Opsional: hapus subscription yg pending jika Snap gagal
+            try {
+                $sub->delete();
+            } catch (\Throwable $ignored) {
+            }
+
+            return back()->withErrors(['error' => 'Gagal membuat transaksi pembayaran. Silakan coba lagi.']);
+        }
     }
+
 
     public function payment()
     {
@@ -297,15 +346,20 @@ class BookingController extends Controller
     {
         $this->authorize('view', $productSubscription);
 
-        $bookingTrxId = $productSubscription->booking_trx_id ?? $productSubscription->trx_id ?? null;
-        $phone        = $productSubscription->phone ?? (Auth::user()->phone ?? null);
+        $bookingTrxId = $productSubscription->booking_trx_id
+            ?? $productSubscription->trx_id
+            ?? null;
 
-        // Signed URL GET → /check-booking/auto (route ini sudah pakai middleware 'signed')
+        $phone = $productSubscription->phone
+            ?? (Auth::user()->phone ?? null);
+
+        // Signed URL GET → /check-booking/auto (berlaku 30 hari)
         $autoUrl = $bookingTrxId
-            ? URL::signedRoute('front.check_booking_auto', ['booking_trx_id' => $bookingTrxId])
+            ? URL::temporarySignedRoute('front.check_booking_auto', now()->addDays(30), [
+                'booking_trx_id' => $bookingTrxId,
+            ])
             : null;
 
-        // ⬇️ INI YANG WAJIB: kirim variabelnya ke view
         return view('booking.booking_finished', compact(
             'productSubscription',
             'bookingTrxId',
@@ -313,7 +367,6 @@ class BookingController extends Controller
             'autoUrl'
         ));
     }
-
 
     public function checkBooking()
     {
