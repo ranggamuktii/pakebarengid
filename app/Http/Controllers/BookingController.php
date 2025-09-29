@@ -344,12 +344,6 @@ class BookingController extends Controller
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
-<<<<<<< HEAD
-        // Render halaman "booking finished" sambil bawa data yang diperlukan untuk redirect berikutnya
-        return view('booking.booking_finished', [
-            'productSubscription' => $productSubscription
-        ]);
-=======
         $this->authorize('view', $productSubscription);
 
         $bookingTrxId = $productSubscription->booking_trx_id
@@ -372,7 +366,6 @@ class BookingController extends Controller
             'phone',
             'autoUrl'
         ));
->>>>>>> 893d6df83b522cff3e396efbcafeca0e657d7a8a
     }
 
     public function checkBooking()

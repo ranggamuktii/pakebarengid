@@ -3,8 +3,8 @@
 
 @php
 $rawTab = $tab ?? request('tab');
-$rawTab = is_string($rawTab) ? strtolower(trim($rawTab)) : 'dashboard';
-$tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawTab : 'dashboard';
+$rawTab = is_string($rawTab) ? strtolower(trim($rawTab)) : 'subscriptions';
+$tab = in_array($rawTab, ['subscriptions','settings'], true) ? $rawTab : 'subscriptions';
 @endphp
 
 <x-navbar />
@@ -19,25 +19,6 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
         <div class="sticky top-6">
           <nav class="bg-white border border-patungan-border rounded-3xl p-3 shadow-sm">
             <div class="space-y-2">
-              <a href="{{ route('dashboard') }}"
-                aria-current="{{ $tab==='dashboard' ? 'page' : 'false' }}"
-                @class([ 'group flex items-center gap-4 px-4 py-4 rounded-2xl transition-all duration-200 relative overflow-hidden' , 'bg-gradient-to-r from-patungan-green/10 to-patungan-green/5 text-patungan-green border-l-4 border-patungan-green shadow-sm'=> $tab==='dashboard',
-                'text-patungan-grey hover:bg-patungan-bg-grey hover:text-patungan-black border-l-4 border-transparent hover:border-patungan-green/30' => $tab!=='dashboard',
-                ])>
-                {{-- Enhanced dashboard icon --}}
-                <div class="relative">
-                  <svg class="w-6 h-6 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2" />
-                  </svg>
-                  @if($tab==='dashboard')
-                  <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
-                  @endif
-                </div>
-                <span class="font-semibold text-base">Dashboard</span>
-              </a>
 
               <a href="{{ route('subscriptions.index') }}"
                 aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"
@@ -99,9 +80,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
 
       {{-- Enhanced main content area --}}
       <main class="min-w-0">
-        @if ($tab === 'dashboard')
-        @include('profile.partials.dashboard-content')
-        @elseif ($tab === 'subscriptions')
+        @if ($tab === 'subscriptions')
         @include('profile.partials.subscriptions-content')
         @elseif ($tab === 'settings')
         @include('profile.partials.settings-content')
@@ -127,24 +106,7 @@ $tab = in_array($rawTab, ['dashboard','subscriptions','settings'], true) ? $rawT
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-patungan-green/20 via-patungan-green to-patungan-green/20"></div>
 
     <ul class="grid grid-cols-3 px-2 py-1">
-      <li>
-        <a href="{{ route('dashboard') }}"
-          aria-current="{{ $tab==='dashboard' ? 'page' : 'false' }}"
-          class="group flex flex-col items-center gap-1 py-3 px-2 text-xs transition-all duration-200 {{ $tab==='dashboard' ? 'text-patungan-green' : 'text-patungan-grey' }}">
-          <div class="relative p-2 rounded-2xl transition-all duration-200 {{ $tab==='dashboard' ? 'bg-patungan-green/10 scale-110' : 'group-hover:bg-patungan-bg-grey group-hover:scale-105' }}">
-            <svg class="w-5 h-5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2" />
-              <rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2" />
-              <rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2" />
-              <rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2" />
-            </svg>
-            @if($tab==='dashboard')
-            <div class="absolute -top-1 -right-1 w-2 h-2 bg-patungan-green rounded-full animate-pulse"></div>
-            @endif
-          </div>
-          <span class="font-medium">Dashboard</span>
-        </a>
-      </li>
+      
       <li>
         <a href="{{ route('subscriptions.index') }}"
           aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"
