@@ -67,9 +67,14 @@ class BookingController extends Controller
         $isSharing    = (bool)($picked['is_sharing'] ?? false);
         $originalPrice = $isSharing ? ($perPerson * max($seats, 1)) : $perPerson;
 
-        $basePrice         = (int) $product->price_per_person;
-        $grandTotalAmount  = $basePrice;
+        $basePrice      = (int) ($product->price_per_person ?? 0);
+        $picked         = null;
+        $seats          = 1;
+        $perPerson      = $basePrice;
+        $isSharing      = false;
+        $originalPrice  = $perPerson;
 
+        $grandTotalAmount  = $basePrice;
         $couponApplied = null;
         $couponError   = null;
         $discountAmount = 0;
@@ -80,7 +85,7 @@ class BookingController extends Controller
             $packageType = $isSharing ? 'sharing' : 'private';
             try {
                 $result = $couponService->validateAndCompute($couponCode, (int)$product->id, $subtotal, $packageType);
-                $discountAmount   = $result->discountAmount;
+                $discountAmount   = (int) $result->discountAmount;
                 $couponApplied    = $result->coupon;
                 $grandTotalAmount = max(0, $subtotal - $discountAmount);
             } catch (\Throwable $e) {
@@ -105,14 +110,18 @@ class BookingController extends Controller
                 'package_name'   => $detail->package->name,
                 'duration_value' => (int) $detail->duration_value,
                 'duration_unit'  => $detail->duration_unit,
-                'price'          => (int) $detail->price,                 // harga varian (per-orang / total sesuai paket)
-                'seats'          => (int) ($detail->package->seats ?? 0), // utk tampilkan kapasitas bila sharing
+                'price'          => (int) $detail->price,
+                'seats'          => (int) ($detail->package->seats ?? 0),
                 'is_sharing'     => $detail->package->name === 'Sharing Pakebareng',
             ];
 
-            // override panel harga dengan harga varian
-            $basePrice         = $picked['price'];
-            $grandTotalAmount  = $basePrice;
+            // override panel harga
+            $basePrice        = (int) $picked['price'];
+            $perPerson        = $basePrice;
+            $seats            = (int) ($picked['seats'] ?: 1);
+            $isSharing        = (bool) $picked['is_sharing'];
+            $originalPrice    = $isSharing ? ($perPerson * max(1, $seats)) : $perPerson;
+            $grandTotalAmount = $basePrice;
         }
 
         // Prefill form (name/email/phone)

@@ -33,7 +33,7 @@ class MidtransService
 
         $params = [
             'transaction_details' => [
-                'order_id'     => $sub->gateway_order_id,  // sudah kamu simpan di subscription
+                'order_id'     => $sub->gateway_order_id,
                 'gross_amount' => (int) $sub->total_amount,
             ],
             'customer_details' => [
@@ -41,41 +41,42 @@ class MidtransService
                 'email'      => $sub->email,
                 'phone'      => $sub->phone,
             ],
+            // Samakan item_details dengan gross_amount (atau pakai per-seat + quantity)
             'item_details' => [[
                 'id'       => (string) $sub->product_id,
-                'price'    => (int) $sub->price,
+                'price'    => (int) $sub->total_amount,
                 'quantity' => 1,
                 'name'     => substr($sub->product?->name ?? 'Paket', 0, 50),
             ]],
-            // batasi pilihan sesuai radio yang dipilih user
             'enabled_payments' => $enabled ?: null,
             'callbacks' => [
-                // optional: set di MAP juga
                 'finish' => route('midtrans.finish'),
             ],
-            // opsional: custom expiry, dsb.
+            'expiry' => [
+                'unit'     => 'minute',
+                'duration' => 15, // sesuai flow kamu
+            ],
         ];
 
-        $snapResponse = Snap::createTransaction($params); // punya ->token & ->redirect_url
+        $snapResponse = Snap::createTransaction($params); // ->token & ->redirect_url
         return [$snapResponse->token, $snapResponse->redirect_url];
     }
 
     private function mapEnabledPayments(string $method): array
     {
-        // mapping ke key Snap (bca_va, bri_va, gopay, shopeepay, qris, alfamart, indomaret, echannel (Mandiri))
         return match ($method) {
-            'qris'          => ['qris'],         // QRIS (bisa dibayar OVO/DANA/GoPay/LinkAja via QR). :contentReference[oaicite:2]{index=2}
-            'va_bca'        => ['bca_va'],
-            'va_bri'        => ['bri_va'],
-            'va_bni'        => ['bni_va'],
-            'va_mandiri'    => ['echannel'],     // Mandiri bill payment
-            'ewallet_gopay' => ['gopay'],
-            'ewallet_dana'  => ['qris'],         // DANA via QRIS
-            'ewallet_ovo'   => ['qris'],         // OVO via QRIS (direct OVO by Snap tidak selalu tersedia)
-            'ewallet_shopeepay' => ['shopeepay'],
-            'alfamart'      => ['alfamart'],
-            'indomaret'     => ['indomaret'],
-            default         => [],               // fallback: biarkan Snap tampilkan semua yg aktif
+            'qris'               => ['qris'],
+            'va_bca'             => ['bca_va'],
+            'va_bri'             => ['bri_va'],
+            'va_bni'             => ['bni_va'],
+            'va_mandiri'         => ['echannel'],
+            'ewallet_gopay'      => ['gopay'],
+            'ewallet_dana'       => ['qris'],
+            'ewallet_ovo'        => ['qris'],
+            'ewallet_shopeepay'  => ['shopeepay'],
+            'alfamart'           => ['alfamart'],
+            'indomaret'          => ['indomaret'],
+            default              => [],
         };
     }
 
@@ -87,6 +88,6 @@ class MidtransService
     {
         $serverKey = config('services.midtrans.server_key');
         $check = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
-        return hash_equals($check, $signatureKey); // sesuai dokumen Midtrans. :contentReference[oaicite:3]{index=3}
+        return hash_equals($check, $signatureKey);
     }
 }

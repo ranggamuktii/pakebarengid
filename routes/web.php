@@ -11,6 +11,7 @@ use App\Http\Controllers\ProfileMenuController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\MidtransController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -24,11 +25,11 @@ Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
     ->name('oauth.google.callback');
 
-Route::post('/payments/midtrans/notify', [MidtransController::class, 'notify'])
-    ->name('midtrans.notify'); // set di Midtrans MAP > Notification URL
+Route::post('/midtrans/notify', [MidtransController::class, 'notify'])
+    ->name('midtrans.notify')
+    ->withoutMiddleware([VerifyCsrfToken::class]); // ← penting untuk Laravel 11
 
-Route::get('/payments/midtrans/finish', [MidtransController::class, 'finish'])
-    ->name('midtrans.finish'); // set di MAP > Finish URL (optional; bisa juga dari callbacks)
+Route::get('/midtrans/finish', [MidtransController::class, 'finish'])->name('midtrans.finish');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');

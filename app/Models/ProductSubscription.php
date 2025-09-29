@@ -51,14 +51,10 @@ class ProductSubscription extends Model
         'duration'                   => 'integer',
         'price'                      => 'integer',
         'total_amount'               => 'integer',
-        'gateway_gross_amount'       => 'integer',
 
-        // status & waktu
         'is_paid'   => 'boolean',
         'paid_at'   => 'datetime',
-        // SoftDeletes akan otomatis cast deleted_at ke datetime
-
-        // payload Midtrans (kolom tipe JSON)
+        'gateway_gross_amount'       => 'integer',
         'gateway_raw' => 'array',
     ];
 
