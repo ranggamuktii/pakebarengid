@@ -230,7 +230,7 @@
                 </div>
             </div>
 
-            <a href="#"
+            <a href="{{ url('/#Products') }}"
                 class="flex items-center rounded-full h-11 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center">
                 <span class="text-base font-bold leading-5 text-white md:text-lg">Pesan Sekarang</span>
                 <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}"
@@ -492,7 +492,7 @@
              md:left-0 md:translate-x-0 md:w-full
              h-40 md:h-[457px] flex items-end justify-center
              bg-[linear-gradient(180deg,rgba(245,243,246,0)_0%,#F5F3F6_100%)]">
-            <a href="#"
+            <a href="{{ url('/#Products') }}"
                 class="pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-4 md:mb-0">
                 <span class="text-base font-bold leading-5 text-white md:text-lg">Pesan Sekarang</span>
                 <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}"
