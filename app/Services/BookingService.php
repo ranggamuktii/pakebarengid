@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Session;
+use App\Models\Coupon;
+use App\Models\CouponUsage;
+use App\Models\User;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class BookingService
 {
@@ -102,9 +107,13 @@ class BookingService
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id))
             ->findOrFail($detailId);
 
-        $durVal  = (int) $detail->duration_value;
-        $durUnit = (string) $detail->duration_unit;
-        $price   = (int) $detail->price;
+        $durVal   = (int) $detail->duration_value;
+        $durUnit  = (string) $detail->duration_unit;
+
+        $seats      = (int) ($detail->package->seats ?? 1);
+        $isPrivate  = (bool) ($detail->package->is_private ?? false);
+        $rawPrice   = (int) $detail->price;
+        $perSeat    = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats));
 
         $booking = [
             'product_id'                 => $product->id,
@@ -113,22 +122,21 @@ class BookingService
             'product_package_id'         => $detail->product_package_id,
             'product_package_detail_id'  => $detail->id,
             'package_name'               => $detail->package->name,
-            'seats'                      => (int) ($detail->package->seats ?? 1),
+            'seats'                      => $seats,
 
             'duration_value'             => $durVal,
             'duration_unit'              => $durUnit,
-            'duration'                   => $durVal . ' ' . $durUnit, // untuk kompat paymentStore
+            'duration'                   => $durVal . ' ' . $durUnit,
 
-            'price'                      => $price,      // generik
-            'price_per_person'           => $price,      // agar paymentStore selalu punya nilai
+            'price'                      => $perSeat,
+            'price_per_person'           => $perSeat,
 
-            // data customer
             'name'                       => $customer['name'],
             'email'                      => $customer['email'],
             'phone'                      => $customer['phone'],
 
-            'sub_total'                  => $price,
-            'total_amount'               => $price,
+            'sub_total'                  => $isPrivate ? $perSeat : ($perSeat * $seats),
+            'total_amount'               => $isPrivate ? $perSeat : ($perSeat * $seats),
         ];
 
         Session::put('booking_data', $booking);
@@ -295,57 +303,62 @@ class BookingService
         }
 
         $subId = DB::transaction(function () use ($validated, $booking) {
-            // Map method -> nama bank
-            $paymentMethod = strtolower($validated['payment_method'] ?? '');
+            $product = \App\Models\Product::findOrFail($booking['product_id']);
 
+            $package = !empty($booking['product_package_id'])
+                ? \App\Models\ProductPackage::find($booking['product_package_id'])
+                : null;
+
+            if (!$package && !empty($booking['product_package_detail_id'])) {
+                $det     = \App\Models\ProductPackageDetail::with('package')->find($booking['product_package_detail_id']);
+                $package = $det?->package;
+            }
+
+            // Normalisasi payment method
+            $paymentMethod = strtolower($validated['payment_method'] ?? '');
             $aliases = [
-                // e-wallet from UI → internal
                 'ewallet_gopay'     => 'ew_gopay',
                 'ewallet_ovo'       => 'ew_ovo',
                 'ewallet_dana'      => 'ew_dana',
                 'ewallet_shopeepay' => 'ew_shopeepay',
                 'ewallet_linkaja'   => 'ew_linkaja',
                 'ewallet_sakuku'    => 'ew_sakuku',
-
-                // minimarket from UI → internal
                 'indomaret'         => 'mm_indomaret',
                 'alfamart'          => 'mm_alfamart',
             ];
-
             $normalizedMethod = $aliases[$paymentMethod] ?? $paymentMethod;
 
             $bankMap = [
-                'qris'              => 'QRIS',
-                'va_bca'            => 'BCA',
-                'va_bri'            => 'BRI',
-                'va_bni'            => 'BNI',
-                'va_mandiri'        => 'Mandiri',
-                'va_cimb'           => 'CIMB Niaga',
-                'va_permata'        => 'Permata',
-                'va_maybank'        => 'Maybank',
-                'va_megasyariah'    => 'Bank Mega/Syariah',
-                'va_btn'            => 'BTN',
-                'va_danamon'        => 'Danamon',
-
-                // internal e-wallet keys (legacy-compatible)
-                'ew_gopay'          => 'GoPay',
-                'ew_ovo'            => 'OVO',
-                'ew_dana'           => 'DANA',
-                'ew_shopeepay'      => 'ShopeePay',
-                'ew_linkaja'        => 'LinkAja',
-                'ew_sakuku'         => 'Sakuku',
-
-                // internal minimarket keys (legacy-compatible)
-                'mm_indomaret'      => 'Indomaret',
-                'mm_alfamart'       => 'Alfamart',
+                'qris'           => 'QRIS',
+                'va_bca'         => 'BCA',
+                'va_bri'         => 'BRI',
+                'va_bni'         => 'BNI',
+                'va_mandiri'     => 'Mandiri',
+                'va_cimb'        => 'CIMB Niaga',
+                'va_permata'     => 'Permata',
+                'va_maybank'     => 'Maybank',
+                'va_megasyariah' => 'Bank Mega/Syariah',
+                'va_btn'         => 'BTN',
+                'va_danamon'     => 'Danamon',
+                'ew_gopay'       => 'GoPay',
+                'ew_ovo'         => 'OVO',
+                'ew_dana'        => 'DANA',
+                'ew_shopeepay'   => 'ShopeePay',
+                'ew_linkaja'     => 'LinkAja',
+                'ew_sakuku'      => 'Sakuku',
+                'mm_indomaret'   => 'Indomaret',
+                'mm_alfamart'    => 'Alfamart',
             ];
 
-            // resolve friendly bank/wallet name
             $customerBankName    = $validated['customer_bank_name'] ?? ($normalizedMethod ? ($bankMap[$normalizedMethod] ?? strtoupper($normalizedMethod)) : 'N/A');
             $customerBankAccount = (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? ''));
             $customerBankNumber  = (string)($validated['customer_bank_number']  ?? '');
 
-            $priceForDb    = $booking['price_per_person'] ?? $booking['price'] ?? 0;
+            // ===== Snapshot pricing =====
+            $perSeat   = (int)($booking['price_per_person'] ?? $booking['price'] ?? 0); // per-seat untuk sharing; total untuk private
+            $seats     = (int)($booking['seats'] ?? ($package->seats ?? 1));
+            $isPrivate = (bool)($package->is_private ?? false);
+
             $durationForDb = (int)(
                 $booking['duration_value']
                 ?? (is_numeric($booking['duration'] ?? null)
@@ -354,7 +367,67 @@ class BookingService
                 )
             );
 
-            $payload = [
+            $subtotalPerSeat   = $perSeat;                            // basis diskon (sesuai requirement)
+            $subtotalOverall   = $isPrivate ? $perSeat : ($perSeat * max(1, $seats));
+
+            // ===== Kupon dari session (jika ada) =====
+            $couponIdInSession   = $booking['coupon_id']      ?? null;
+            $couponCodeInSession = $booking['coupon_code']    ?? ($booking['coupon'] ?? null);
+            $discountInSession   = isset($booking['discount_amount']) ? (int)$booking['discount_amount'] : null; // overall
+            $totalInSession      = isset($booking['total_amount'])    ? (int)$booking['total_amount']    : null; // overall
+
+            /** @var \App\Models\Coupon|null $coupon */
+            $coupon        = null;
+            $discountTotal = 0;   // overall discount
+            $finalTotal    = null; // overall total
+
+            if ($couponIdInSession) {
+                $coupon = \App\Models\Coupon::find($couponIdInSession);
+            } elseif (!empty($couponCodeInSession)) {
+                $coupon = \App\Models\Coupon::where('code', trim($couponCodeInSession))->first();
+            }
+
+            if ($coupon) {
+                // Jika controller sudah menghitung (overall), pakai itu
+                if (!is_null($discountInSession) || !is_null($totalInSession)) {
+                    $finalTotal    = !is_null($totalInSession) ? (int)$totalInSession : max(0, $subtotalOverall - (int)$discountInSession);
+                    $discountTotal = !is_null($discountInSession) ? (int)$discountInSession : max(0, $subtotalOverall - $finalTotal);
+                } else {
+                    // Hitung di sini: DISKON PER SEAT untuk sharing
+                    $packageType = $isPrivate ? 'private' : 'sharing';
+                    $check = $coupon->validateFor(
+                        productId: (int)$product->id,
+                        subtotal: (int)$subtotalPerSeat,       // per-seat basis!
+                        packageType: $packageType,
+                        customerEmail: (string)($booking['email'] ?? '')
+                    );
+
+                    if (!empty($check['ok'])) {
+                        $perSeatDiscount = (int)($check['discount'] ?? 0);
+                        $perSeatTotal    = (int)($check['total']    ?? $subtotalPerSeat);
+
+                        $discountTotal = $isPrivate ? $perSeatDiscount : ($perSeatDiscount * max(1, $seats));
+                        $finalTotal    = $isPrivate ? $perSeatTotal    : ($perSeatTotal    * max(1, $seats));
+                    } else {
+                        // kupon tidak valid → abaikan
+                        $coupon        = null;
+                        $discountTotal = 0;
+                        $finalTotal    = null;
+                    }
+                }
+            }
+
+            if (is_null($finalTotal)) {
+                // tanpa kupon
+                $finalTotal = $subtotalOverall;
+            }
+            $finalTotal    = max(0, (int)$finalTotal);
+            $discountTotal = max(0, (int)$discountTotal);
+
+            // ===== Simpan subscription =====
+            /** @var \App\Models\ProductSubscription $sub */
+            $sub = \App\Models\ProductSubscription::create([
+                'user_id'                   => Auth::id(),
                 'name'                      => $booking['name'],
                 'email'                     => $booking['email'],
                 'phone'                     => $booking['phone'],
@@ -362,18 +435,35 @@ class BookingService
                 'product_package_id'        => $booking['product_package_id'] ?? null,
                 'product_package_detail_id' => $booking['product_package_detail_id'] ?? null,
                 'duration'                  => $durationForDb,
-                'price'                     => $priceForDb,
-                'total_amount'              => $booking['total_amount'],
+                'price'                     => $perSeat,       // unit price: per-seat (sharing) / total (private)
+                'total_amount'              => $finalTotal,    // overall total setelah diskon
                 'customer_bank_name'        => $customerBankName,
                 'customer_bank_account'     => $customerBankAccount,
                 'customer_bank_number'      => $customerBankNumber,
                 'payment_method'            => $normalizedMethod,
                 'is_paid'                   => true, // auto-approve
-            ];
+                'coupon_id'                 => $coupon?->id,
+                'coupon_code'               => $coupon?->code,
+                'discount_amount'           => $discountTotal, // overall discount
+            ]);
 
-            $sub = ProductSubscription::create($payload);
+            // ===== Catat pemakaian kupon (single source, idempotent) =====
+            if ($coupon && $discountTotal > 0) {
+                \App\Models\CouponUsage::firstOrCreate(
+                    [
+                        'coupon_id'               => $coupon->id,
+                        'product_subscription_id' => $sub->id,
+                    ],
+                    [
+                        'email'           => $sub->email,
+                        'phone'           => $sub->phone,
+                        'discount_amount' => (int)$discountTotal,
+                        'used_at'         => now(),
+                    ]
+                );
+            }
 
-            // Auto group
+            // Auto place ke group
             $this->autoPlaceToGroup($sub);
 
             return $sub->id;
@@ -381,9 +471,9 @@ class BookingService
 
         // === AFTER COMMIT ===
         try {
-            $sub = ProductSubscription::with('product')->find($subId);
+            $sub = \App\Models\ProductSubscription::with('product')->find($subId);
             if ($sub) {
-                // 1) Notifikasi admin (database + email)
+                // Notifikasi admin
                 try {
                     $admins = \App\Models\User::where('is_admin', true)->get();
                     if ($admins->isNotEmpty()) {
@@ -396,6 +486,7 @@ class BookingService
                     Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
                 }
 
+                // Email ke customer
                 try {
                     \Illuminate\Support\Facades\Notification::route('mail', $sub->email)
                         ->notify(new \App\Notifications\Customer\OrderConfirmed($sub));
@@ -403,79 +494,7 @@ class BookingService
                     Log::warning('Send customer email failed', ['error' => $e->getMessage()]);
                 }
 
-                // 2) WhatsApp via Fonnte (customer + admin)
-                if (config('services.fonnte.enabled') && filled(config('services.fonnte.token'))) {
-                    try {
-                        /** @var \App\Services\FonnteService $wa */
-                        $wa = app(\App\Services\FonnteService::class);
-
-                        // Signed URL berlaku 7 hari (atur sesuai kebutuhan) :contentReference[oaicite:2]{index=2}
-                        $signedUrl = URL::temporarySignedRoute(
-                            'front.check_booking_auto',
-                            now()->addDays(7),
-                            ['booking_trx_id' => $sub->booking_trx_id]
-                        );
-
-                        // (opsional) link langsung ke halaman produk
-                        $productUrl = $sub->product?->slug
-                            ? route('front.details', $sub->product->slug)
-                            : url('/');
-
-                        $adminWhatsapp = config('services.support.whatsapp');
-                        $adminEmail    = config('services.support.email');
-                        $websiteUrl    = config('services.support.website');
-                        $promoCode     = config('services.support.promo');
-
-                        // Pesan ke customer
-                        $msgCustomer =
-                            "*Konfirmasi Pesanan Berhasil*\n" .
-                            "_" . ($sub->product->name ?? '-') . " - {$sub->booking_trx_id}_" . "\n\n" .
-
-                            "Halo {$sub->name},\n" .
-                            "Terima kasih! Pesanan Anda telah kami terima dan berhasil dikonfirmasi.\n\n" .
-
-                            "*Rincian Pesanan:*\n" .
-                            "*- Kode Booking:* `{$sub->booking_trx_id}`\n" .
-                            "*- Produk:* " . ($sub->product->name ?? '-') . "\n" .
-                            "*- Total Pembayaran:* Rp " . number_format((int)$sub->total_amount, 0, ',', '.') . "\n\n" .
-
-                            "*Cara Melihat Detail Pesanan:*\n" .
-                            "Anda dapat melihat status pesanan melalui akun Anda di website kami:\n" .
-                            "1. Login lalu masuk ke menu *\"Langganan Saya\"*.\n" .
-                            "2. Pilih transaksi dengan kode booking di atas.\n\n" .
-                            "Atau, akses cepat melalui tautan aman berikut:\n" .
-                            "{$signedUrl}\n\n" .
-
-                            "*PENTING (Untuk Klaim Garansi):*\n" .
-                            "Mohon *lakukan screenshot (tangkap layar)* halaman profil Akun Anda yang menunjukkan nama/email terdaftar. Simpan bukti ini dan kirimkan ke WhatsApp Admin saat Anda perlu melakukan klaim garansi.\n\n" .
-
-                            "*Butuh Bantuan?*\n" .
-                            "Hubungi kami melalui:\n" .
-                            "*- WhatsApp:* {$adminWhatsapp}\n" .
-                            "*- Email:* {$adminEmail}\n" .
-                            "*- Website:* {$websiteUrl}\n\n" .
-
-                            "Terima kasih atas kepercayaan Anda! ✨\n" .
-                            "---\n" .
-                            "_Psst... Gunakan kode `{$promoCode}` untuk mendapatkan diskon 10% pada pesanan berikutnya!_";
-
-                        // Gunakan countryCode '62' (default) agar target '08xxxx' diprefix otomatis
-                        $wa->send($sub->phone, $msgCustomer, ['countryCode' => config('services.fonnte.country', '62')]);
-
-                        // — opsional: broadcast ke admin (CSV env: FONNTE_ADMIN_NUMBERS=62812xxxx,62895xxxx)
-                        $adminsCsv = env('FONNTE_ADMIN_NUMBERS');
-                        if ($adminsCsv) {
-                            $msgAdmin =
-                                "[PESANAN BARU] {$sub->booking_trx_id}\n" .
-                                "{$sub->name} ({$sub->email})\n" .
-                                "Produk: " . ($sub->product->name ?? '-') . "\n" .
-                                "Total: Rp " . number_format((int)$sub->total_amount, 0, ',', '.');
-                            $wa->sendToMany($adminsCsv, $msgAdmin);
-                        }
-                    } catch (\Throwable $e) {
-                        Log::warning('Send WhatsApp via Fonnte failed', ['error' => $e->getMessage()]);
-                    }
-                }
+                // ❌ Blok WA Fonnte dihapus sesuai permintaan
             }
         } catch (\Throwable $e) {
             Log::warning('Post-commit handlers failed', ['error' => $e->getMessage()]);
@@ -732,5 +751,47 @@ class BookingService
 
         // Hasil: [ package_id => [ [id, max_capacity, participant_count, participants, schema], ... ] ]
         return $grouped;
+    }
+
+    protected function findValidCoupon(?string $rawCode, Product $product, ?ProductPackage $package, int $subtotal, string $email): ?\App\Models\Coupon
+    {
+        if (!$rawCode) return null;
+
+        $code = mb_strtoupper(trim($rawCode)); // case-insensitive
+        $coupon = \App\Models\Coupon::whereRaw('UPPER(code)=?', [$code])->first();
+        if (!$coupon) return null;
+
+        if (!$coupon->is_active || !$coupon->isWithinWindow()) return null;
+
+        // scope by product (null = global, otherwise must match)
+        if ($coupon->product_id && (int)$coupon->product_id !== (int)$product->id) return null;
+
+        // minimal amount
+        if ($subtotal < (int)$coupon->min_amount) return null;
+
+        // batas total penggunaan
+        if (!is_null($coupon->max_uses) && $coupon->usage_count >= $coupon->max_uses) return null;
+
+        // batas per user
+        if (!is_null($coupon->max_uses_per_user)) {
+            $used = \App\Models\CouponRedemption::where('coupon_id', $coupon->id)->where('email', $email)->count();
+            if ($used >= $coupon->max_uses_per_user) return null;
+        }
+
+        // batasi tipe paket (sharing/private)
+        if ($coupon->only_sharing && !($package && !$package->is_private)) return null;
+        if ($coupon->only_private && !($package && $package->is_private)) return null;
+
+        return $coupon;
+    }
+
+    protected function computeDiscount(\App\Models\Coupon $coupon, int $subtotal): int
+    {
+        if ($coupon->type === 'percent') {
+            $pct = max(0, min(100, (int)$coupon->value));
+            return (int) floor($subtotal * $pct / 100);
+        }
+        // fixed
+        return max(0, min($subtotal, (int)$coupon->value));
     }
 }

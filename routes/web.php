@@ -9,6 +9,8 @@ use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\UserSubscriptionsController;
 use App\Http\Controllers\ProfileMenuController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CouponController;
+use App\Http\Controllers\MidtransController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -21,6 +23,12 @@ Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
 
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
     ->name('oauth.google.callback');
+
+Route::post('/payments/midtrans/notify', [MidtransController::class, 'notify'])
+    ->name('midtrans.notify'); // set di Midtrans MAP > Notification URL
+
+Route::get('/payments/midtrans/finish', [MidtransController::class, 'finish'])
+    ->name('midtrans.finish'); // set di MAP > Finish URL (optional; bisa juga dari callbacks)
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
@@ -47,13 +55,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
     Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
 
-    Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])->name('front.booking_finished');
+    Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])
+        ->name('front.booking_finished')
+        ->middleware('can:view,productSubscription');
 
-    if (config('services.fonnte.enabled')) {
-        Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
-            ->name('front.check_booking_auto')
-            ->middleware('signed');
-    }
+    Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+        ->name('front.check_booking_auto')
+        ->middleware('signed');
+
+    Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
+        ->name('coupons.validate');
+
+    // if (config('services.fonnte.enabled')) {
+    //     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
+    //         ->name('front.check_booking_auto')
+    //         ->middleware('signed');
+    // }
 });
 
 require __DIR__ . '/auth.php';

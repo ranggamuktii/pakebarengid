@@ -41,30 +41,30 @@
             <div class="space-y-4" id="subscription-list">
                 @foreach($subscriptions as $s)
                 @php
-                    $status = 'unpaid';
-                    $statusText = 'Belum Lunas';
-                    $statusClasses = 'bg-yellow-100 text-yellow-800';
+                $status = 'unpaid';
+                $statusText = 'Belum Lunas';
+                $statusClasses = 'bg-yellow-100 text-yellow-800';
 
-                    if (!empty($s->status)) {
-                        if ($s->status == 'paid') {
-                            $status = 'paid';
-                            $statusText = 'Lunas';
-                            $statusClasses = 'bg-green-100 text-green-800';
-                        } elseif ($s->status == 'cancelled') {
-                            $status = 'cancelled';
-                            $statusText = 'Dibatalkan';
-                            $statusClasses = 'bg-red-100 text-red-800';
-                        }
-                    } elseif ($s->is_paid) {
-                        $status = 'paid';
-                        $statusText = 'Lunas';
-                        $statusClasses = 'bg-green-100 text-green-800';
-                    }
+                if (!empty($s->status)) {
+                if ($s->status == 'paid') {
+                $status = 'paid';
+                $statusText = 'Lunas';
+                $statusClasses = 'bg-green-100 text-green-800';
+                } elseif ($s->status == 'cancelled') {
+                $status = 'cancelled';
+                $statusText = 'Dibatalkan';
+                $statusClasses = 'bg-red-100 text-red-800';
+                }
+                } elseif ($s->is_paid) {
+                $status = 'paid';
+                $statusText = 'Lunas';
+                $statusClasses = 'bg-green-100 text-green-800';
+                }
                 @endphp
 
                 <form method="POST" action="{{ route('front.check_booking_details') }}"
-                      class="subscription-card group"
-                      data-status="{{ $status }}">
+                    class="subscription-card group"
+                    data-status="{{ $status }}">
                     @csrf
                     <input type="hidden" name="booking_trx_id" value="{{ $s->booking_trx_id }}">
                     <input type="hidden" name="phone" value="{{ $s->phone ?? auth()->user()->phone }}">
@@ -83,18 +83,24 @@
                         <div class="flex items-center justify-between gap-4 p-4 sm:p-5">
                             <div class="flex-grow min-w-0 space-y-[4px]">
                                 <div class="flex items-center gap-3">
-                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M22 3H2v6h1v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9h1zM4 5h16v2H4zm15 15H5V9h14zM9 11h6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2"/></svg>
+                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M22 3H2v6h1v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9h1zM4 5h16v2H4zm15 15H5V9h14zM9 11h6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2" />
+                                    </svg>
                                     <p class="font-bold text-base sm:text-lg text-patungan-black truncate" title="{{ $s->product->name ?? 'Produk' }}">{{ $s->product->name ?? 'Produk' }}</p>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M403.29 32H280.36a14.46 14.46 0 0 0-10.2 4.2L24.4 281.9a28.85 28.85 0 0 0 0 40.7l117 117a28.86 28.86 0 0 0 40.71 0L427.8 194a14.46 14.46 0 0 0 4.2-10.2v-123A28.66 28.66 0 0 0 403.29 32"/><path fill="currentColor" d="M352 144a32 32 0 1 1 32-32a32 32 0 0 1-32 32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="m230 480l262-262a13.8 13.8 0 0 0 4-10V80"/></svg>
+                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M403.29 32H280.36a14.46 14.46 0 0 0-10.2 4.2L24.4 281.9a28.85 28.85 0 0 0 0 40.7l117 117a28.86 28.86 0 0 0 40.71 0L427.8 194a14.46 14.46 0 0 0 4.2-10.2v-123A28.66 28.66 0 0 0 403.29 32" />
+                                        <path fill="currentColor" d="M352 144a32 32 0 1 1 32-32a32 32 0 0 1-32 32" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="m230 480l262-262a13.8 13.8 0 0 0 4-10V80" />
+                                    </svg>
                                     <p class="text-sm sm:text-base text-patungan-grey font-medium">Rp {{ number_format($s->total_amount, 0, ',', '.') }} / {{ $s->duration }} Bulan</p>
                                 </div>
                             </div>
 
                             <div class="">
-                                <img loading="lazy" class="max-h-[39px] lg:max-h-[35px]" src="{{ asset('assets/images/logos/' . Str::slug($s->product->name ?? '') . '.png') }}" 
-     alt="{{ Str::lower($s->product->name ?? '') }}">
+                                <img loading="lazy" class="max-h-[39px] lg:max-h-[35px]" src="{{ asset('assets/images/logos/' . Str::slug($s->product->name ?? '') . '.png') }}"
+                                    alt="{{ Str::lower($s->product->name ?? '') }}">
                             </div>
                         </div>
                     </button>
@@ -113,7 +119,7 @@
         {{-- Empty state --}}
         <div class="p-12 text-center">
             <div class="w-24 h-24 bg-patungan-grey/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                 <svg class="w-12 h-12 text-patungan-grey/60" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <svg class="w-12 h-12 text-patungan-grey/60" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3.375m-3.375 2.25h10.5m-10.5 2.25h10.5m4.5-16.5a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5h16.5a1.5 1.5 0 001.5-1.5V6z" />
                 </svg>
             </div>
@@ -130,47 +136,47 @@
 @push('after-scripts')
 {{-- Script tidak perlu diubah, sudah kompatibel --}}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Filter status
-    const filterContainer = document.querySelector('.sub-filter')?.parentElement;
-    if (filterContainer) {
-        const buttons = Array.from(filterContainer.querySelectorAll('.sub-filter'));
-        const cards = Array.from(document.querySelectorAll('.subscription-card'));
-        const activeClasses = ['bg-patungan-green', 'text-white'];
-        const inactiveClasses = ['hover:bg-gray-200'];
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter status
+        const filterContainer = document.querySelector('.sub-filter')?.parentElement;
+        if (filterContainer) {
+            const buttons = Array.from(filterContainer.querySelectorAll('.sub-filter'));
+            const cards = Array.from(document.querySelectorAll('.subscription-card'));
+            const activeClasses = ['bg-patungan-green', 'text-white'];
+            const inactiveClasses = ['hover:bg-gray-200'];
 
-        function applyFilter(filterValue) {
-            cards.forEach(card => {
-                const cardStatus = card.dataset.status;
-                const shouldShow = (filterValue === 'all' || filterValue === cardStatus);
-                card.style.display = shouldShow ? '' : 'none';
-            });
-        }
+            function applyFilter(filterValue) {
+                cards.forEach(card => {
+                    const cardStatus = card.dataset.status;
+                    const shouldShow = (filterValue === 'all' || filterValue === cardStatus);
+                    card.style.display = shouldShow ? '' : 'none';
+                });
+            }
 
-        function setActiveButton(activeBtn) {
+            function setActiveButton(activeBtn) {
+                buttons.forEach(btn => {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                });
+                activeBtn.classList.add(...activeClasses);
+                activeBtn.classList.remove(...inactiveClasses);
+            }
+
             buttons.forEach(btn => {
-                btn.classList.remove(...activeClasses);
-                btn.classList.add(...inactiveClasses);
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const filter = btn.dataset.filter;
+                    setActiveButton(btn);
+                    applyFilter(filter);
+                });
             });
-            activeBtn.classList.add(...activeClasses);
-            activeBtn.classList.remove(...inactiveClasses);
-        }
 
-        buttons.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const filter = btn.dataset.filter;
-                setActiveButton(btn);
-                applyFilter(filter);
-            });
-        });
-        
-        const initialActive = buttons[0];
-        if (initialActive) {
-            setActiveButton(initialActive);
-            applyFilter(initialActive.dataset.filter);
+            const initialActive = buttons[0];
+            if (initialActive) {
+                setActiveButton(initialActive);
+                applyFilter(initialActive.dataset.filter);
+            }
         }
-    }
-});
+    });
 </script>
 @endpush

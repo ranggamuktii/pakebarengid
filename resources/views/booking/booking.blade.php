@@ -34,10 +34,11 @@
 
         @php
         $seats = (int)($picked['seats'] ?? 1);
-        $perPerson = (int)($picked['price'] ?? $basePrice ?? 0);
         $isSharing = (bool)($picked['is_sharing'] ?? false);
-        $originalPrice = $isSharing ? ($perPerson * max($seats,1)) : $perPerson;
+        $unitPrice = (int)($picked['price'] ?? $basePrice ?? 0); // per seat (sharing) / total (private)
+        $originalFull = $isSharing ? ($unitPrice * max(1, $seats)) : $unitPrice;
         @endphp
+
 
         <div class="grid grid-cols-1 xl:grid-cols-5 gap-8 lg:gap-12">
 
@@ -57,13 +58,25 @@
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-xl font-bold text-gray-900">Detail Harga</h3>
                         </div>
+
+                        {{-- Context untuk JS kupon --}}
+                        <div id="checkout-data"
+                            data-validate-url="{{ route('coupons.validate') }}"
+                            data-product-id="{{ (int) $product->id }}"
+                            data-unit-price="{{ (int) $unitPrice }}" {{-- PER SEAT --}}
+                            data-seats="{{ (int) $seats }}"
+                            data-is-private="{{ $isSharing ? '0' : '1' }}"
+                            data-initial-total="{{ (int) $unitPrice }}"> {{-- TOTAL PER SEAT --}}
+                        </div>
+
                         <div class="space-y-4 mb-6">
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-600">Pilihan Paket</span>
                                 <span class="font-semibold text-gray-900" id="selected-package">
-                                    @if(!empty($picked)) {{ $product->name }} @else Pilih paket terlebih dahulu @endif
+                                    {{ $product->name }}
                                 </span>
                             </div>
+
                             <div class="flex justify-between items-center">
                                 <span class="text-gray-600">Durasi</span>
                                 <div class="flex items-center gap-2 bg-red-50 text-red-600 px-2 py-1.5 rounded-2xl border border-red-200">
@@ -71,35 +84,60 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     <span class="font-bold text-sm">
-                                        @if(!empty($picked)) {{ $picked['duration_value'] }} {{ $picked['duration_unit'] }} @else {{ $product->duration }} Bulan @endif
+                                        {{ $picked['duration_value'] ?? $product->duration }} {{ $picked['duration_unit'] ?? 'month' }}
                                     </span>
                                 </div>
                             </div>
-                            <div class="flex justify-between items-center" id="row-seats" @if(empty($picked) || empty($picked['is_sharing']) || ($picked['seats'] ?? 0) <=0) style="display:none" @endif>
+
+                            @if($isSharing)
+                            <div class="flex justify-between items-center" id="row-seats">
                                 <span class="text-gray-600">Jumlah Orang</span>
-                                <span class="font-semibold text-gray-900" id="selected-seats">{{ $picked['seats'] ?? '-' }}</span>
+                                <span class="font-semibold text-gray-900" id="selected-seats">{{ $seats }}</span>
                             </div>
+                            @endif
+
+                            {{-- Harga Produk (PER SEAT) --}}
                             <div class="flex justify-between items-center">
-                                <span class="text-gray-600">Harga Awal</span>
-                                <span class="font-semibold text-gray-900" id="base-price">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
+                                <span class="text-gray-600">Harga Produk</span>
+                                <span class="font-semibold text-gray-900" id="product-price">
+                                    Rp {{ number_format($unitPrice, 0, ',', '.') }}
+                                </span>
                             </div>
+
+                            {{-- Harga Awal (FULL, sebelum dibagi kapasitas) --}}
+                            <div class="flex justify-between items-center" id="row-base" @if(!$isSharing) style="display:none" @endif>
+                                <span class="text-gray-600">Harga Awal</span>
+                                <span class="font-semibold text-gray-900" id="base-price">
+                                    Rp {{ number_format($originalFull, 0, ',', '.') }}
+                                </span>
+                            </div>
+
+                            {{-- Diskon (PER SEAT) – di-show saat kupon valid --}}
+                            <div class="flex justify-between items-center" id="row-discount" style="display:none">
+                                <span class="text-gray-600">Diskon</span>
+                                <span class="font-semibold text-green-600" id="discount-amount">- Rp 0</span>
+                            </div>
+
+                            {{-- Total Harga (PER SEAT) --}}
                             <div class="border-t border-gray-200 pt-4">
                                 <div class="flex justify-between items-center">
                                     <span class="text-lg font-semibold text-gray-900">Total Harga</span>
                                     <span class="text-xl font-bold text-red-600" id="total-price">
-                                        Rp {{ number_format($grandTotalAmount ?? 0, 0, ',', '.') }}
+                                        Rp {{ number_format($unitPrice, 0, ',', '.') }}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <button id="order-button"
-                            type="button"
-                            disabled
+                        <button id="order-button" type="button" disabled
                             class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 px-6 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2
-                                   disabled:bg-slate-300 disabled:hover:bg-slate-300 disabled:text-white disabled:cursor-not-allowed">
+           disabled:bg-slate-300 disabled:hover:bg-slate-300 disabled:text-white disabled:cursor-not-allowed">
                             <span id="order-button-text">Pilih Metode Pembayaran</span>
                         </button>
+
+                        {{-- agar kode ikut submit saat order --}}
+                        <input type="hidden" name="applied_coupon_code" id="applied_coupon_code"
+                            value="{{ old('coupon', $prefill['coupon'] ?? '') }}">
                     </div>
                 </div>
             </aside>
@@ -212,7 +250,7 @@
                                     <div class="relative">
                                         <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center">
                                             <svg class="w-5 h-5 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.63z" />
+                                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.32.074-.592.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
                                             </svg>
                                         </div>
                                         <input id="phone-number" type="tel" name="phone" value="{{ $prefill['phone'] }}" class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition" placeholder="+62 Enter your WhatsApp number" required inputmode="tel" autocomplete="tel">
@@ -229,16 +267,48 @@
                                         <input id="email" type="email" name="email" value="{{ $prefill['email'] }}" readonly aria-readonly="true" class="w-full pl-12 pr-4 py-4 bg-slate-100 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 cursor-not-allowed" placeholder="Enter your email address" required autocomplete="email">
                                     </div>
                                 </div>
+
+                                {{-- Coupon --}}
                                 <div class="space-y-3">
-                                    <label for="coupon" class="text-slate-700 font-semibold">Coupon Code</label>
+                                    <label for="coupon-input" class="text-slate-700 font-semibold">Coupon Code</label>
+
                                     <div class="relative">
                                         <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center">
                                             <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M4 5a2 2 0 012-2h4a2 2 0 012 2v2h2l2 2v4a2 2 0 01-2 2h-2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M7 7h.01M4 5a2 2 0 012-2h4a2 2 0 012 2v2h2l2 2v4a2 2 0 01-2 2h-2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
                                             </svg>
                                         </div>
-                                        <input id="coupon" type="text" name="coupon" value="{{ $prefill['coupon'] ?? '' }}" class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition" placeholder="Enter coupon (optional)" autocomplete="off">
+
+                                        <input
+                                            id="coupon-input"
+                                            type="text"
+                                            name="coupon"
+                                            value="{{ old('coupon', request('coupon', $prefill['coupon'] ?? '')) }}"
+                                            class="w-full pr-28 pl-12 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                                            placeholder="Masukkan Kupon (opsional)"
+                                            autocomplete="off">
+
+                                        <button type="button" id="apply-coupon-btn"
+                                            class="absolute inset-y-1 right-1 px-4 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            Terapkan
+                                        </button>
                                     </div>
+
+                                    <p id="coupon-feedback" class="text-sm mt-1">
+                                        @if (!empty($couponApplied))
+                                        <span class="text-emerald-600 font-medium">
+                                            Kupon <span class="font-bold">{{ $couponApplied->code }}</span> diterapkan.
+                                            Diskon: Rp {{ number_format((int)($discountAmount ?? 0), 0, ',', '.') }}.
+                                        </span>
+                                        @elseif (!empty($couponError))
+                                        <span class="text-red-600 font-medium">{{ $couponError }}</span>
+                                        @elseif (request()->filled('coupon') && empty($couponApplied))
+                                        <span class="text-red-500">
+                                            Kupon <span class="font-medium">{{ request('coupon') }}</span> tidak valid atau tidak memenuhi syarat.
+                                        </span>
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
                         </section>
@@ -341,44 +411,60 @@
                             </div>
                         </section>
 
+                        {{-- Price Details (mobile) --}}
                         <div class="xl:hidden mt-6">
                             <h3 class="text-lg font-bold text-slate-900 mb-3">Price Details</h3>
                             <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
                                 <div class="space-y-4">
                                     <div class="flex justify-between items-center text-sm">
                                         <span class="text-gray-600">Selected Package</span>
-                                        <span class="font-semibold text-gray-900">@if(!empty($picked)) {{ $product->name }} @else - @endif</span>
+                                        <span class="font-semibold text-gray-900">{{ $product->name }}</span>
                                     </div>
                                     <div class="flex justify-between items-center text-sm">
                                         <span class="text-gray-600">Duration</span>
-                                        <span class="font-semibold text-gray-900">@if(!empty($picked)) {{ $picked['duration_value'] }} {{ $picked['duration_unit'] }} @else - @endif</span>
+                                        <span class="font-semibold text-gray-900">
+                                            {{ $picked['duration_value'] ?? $product->duration }} {{ $picked['duration_unit'] ?? 'month' }}
+                                        </span>
                                     </div>
-                                    @if(!empty($picked) && $picked['is_sharing'] && $picked['seats'] > 0)
+
+                                    @if($isSharing)
                                     <div class="flex justify-between items-center text-sm">
                                         <span class="text-gray-600">Jumlah Orang</span>
-                                        <span class="font-semibold text-gray-900">{{ $picked['seats'] }}</span>
+                                        <span class="font-semibold text-gray-900">{{ $seats }}</span>
                                     </div>
                                     @endif
+
                                     <div class="flex justify-between items-center text-sm">
-                                        <span class="text-gray-600">Base Price</span>
-                                        <span class="font-semibold text-gray-900">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
+                                        <span class="text-gray-600">Harga Produk</span>
+                                        <span class="font-semibold text-gray-900" id="product-price-mobile">
+                                            Rp {{ number_format($unitPrice, 0, ',', '.') }}
+                                        </span>
                                     </div>
-                                    @if (!empty($discountAmount) && $discountAmount > 0)
-                                    <div class="flex justify-between items-center text-sm">
-                                        <span class="text-gray-600">Discount</span>
-                                        <span class="font-semibold text-green-600">- Rp {{ number_format($discountAmount, 0, ',', '.') }}</span>
+
+                                    <div class="flex justify-between items-center text-sm" id="row-base-mobile" @if(!$isSharing) style="display:none" @endif>
+                                        <span class="text-gray-600">Harga Awal</span>
+                                        <span class="font-semibold text-gray-900" id="base-price-mobile">
+                                            Rp {{ number_format($originalFull, 0, ',', '.') }}
+                                        </span>
                                     </div>
-                                    @endif
+
+                                    <div class="flex justify-between items-center text-sm" id="row-discount-mobile" style="display:none">
+                                        <span class="text-gray-600">Diskon</span>
+                                        <span class="font-semibold text-green-600" id="discount-amount-mobile">- Rp 0</span>
+                                    </div>
+
                                     <div class="border-t border-gray-200 pt-4">
                                         <div class="flex justify-between items-center">
                                             <span class="text-base font-bold text-gray-900">Total Price</span>
-                                            <span class="text-lg font-bold text-red-600">Rp {{ number_format($grandTotalAmount ?? 0, 0, ',', '.') }}</span>
+                                            <span class="text-lg font-bold text-red-600" id="mobile-total-price">
+                                                Rp {{ number_format($unitPrice, 0, ',', '.') }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </form>
+                    </form> {{-- /form --}}
                 </div>
             </div>
         </div>
@@ -388,6 +474,7 @@
 <x-footer />
 
 @endsection
+
 
 @push('after-scripts')
 <script src="{{ asset('js/whatsapp-number.js') }}"></script>
@@ -437,7 +524,6 @@
 
                 const indicator = item.querySelector('.select-indicator');
                 indicator.classList.add('bg-emerald-600', 'border-emerald-600');
-                indicator.innerHTML = `<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>`;
 
                 hiddenMethod.value = value;
                 refreshButtons();
@@ -512,4 +598,133 @@
         refreshButtons();
     });
 </script>
+
+{{-- ===== AJAX Kupon (perbaikan: kirim subtotal PER SEAT untuk sharing, render total = per-seat × seats) ===== --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('checkout-data');
+        if (!ctx) return;
+
+        const VALIDATE_URL = ctx.dataset.validateUrl;
+        const PRODUCT_ID = parseInt(ctx.dataset.productId || '0', 10);
+        const UNIT_PRICE = parseInt(ctx.dataset.unitPrice || '0', 10); // PER SEAT
+        const SEATS = parseInt(ctx.dataset.seats || '1', 10);
+        const IS_PRIVATE = (ctx.dataset.isPrivate || '0') === '1';
+        const INITIAL_TOTAL = parseInt(ctx.dataset.initialTotal || '0', 10); // PER SEAT
+
+        const couponInput = document.getElementById('coupon-input');
+        const applyBtn = document.getElementById('apply-coupon-btn');
+        const feedbackEl = document.getElementById('coupon-feedback');
+
+        // Desktop
+        const rowDiscount = document.getElementById('row-discount');
+        const discAmountEl = document.getElementById('discount-amount');
+        const totalEl = document.getElementById('total-price');
+        // Mobile
+        const rowDiscMob = document.getElementById('row-discount-mobile');
+        const discAmtMob = document.getElementById('discount-amount-mobile');
+        const totalMobEl = document.getElementById('mobile-total-price');
+
+        const nf = new Intl.NumberFormat('id-ID');
+        const rp = n => 'Rp ' + nf.format(Number.isFinite(n) ? n : 0);
+
+        function render(perSeatDiscount, perSeatTotal) {
+            if (perSeatDiscount > 0) {
+                rowDiscount.style.display = '';
+                discAmountEl.textContent = '- ' + rp(perSeatDiscount);
+                if (rowDiscMob) {
+                    rowDiscMob.style.display = '';
+                    discAmtMob.textContent = '- ' + rp(perSeatDiscount);
+                }
+            } else {
+                rowDiscount.style.display = 'none';
+                if (rowDiscMob) rowDiscMob.style.display = 'none';
+            }
+            totalEl.textContent = rp(perSeatTotal);
+            if (totalMobEl) totalMobEl.textContent = rp(perSeatTotal);
+        }
+
+        // State awal: tanpa kupon → total = per seat
+        render(0, INITIAL_TOTAL || UNIT_PRICE);
+
+        async function applyCoupon() {
+            const code = (couponInput.value || '').trim();
+            if (!code) {
+                render(0, UNIT_PRICE);
+                if (feedbackEl) {
+                    feedbackEl.textContent = '';
+                    feedbackEl.className = 'text-sm mt-1';
+                }
+                return;
+            }
+            applyBtn.disabled = true;
+            applyBtn.classList.add('opacity-70');
+
+            try {
+                const res = await fetch(VALIDATE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({
+                        code: code,
+                        product_id: PRODUCT_ID,
+                        subtotal: UNIT_PRICE, // *** PER SEAT ***
+                        package_type: IS_PRIVATE ? 'private' : 'sharing',
+                    }),
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.ok) {
+                    // Server sudah benar: discount & total adalah PER SEAT
+                    const perSeatDiscount = parseInt(data.pricing?.discount || 0, 10); // ex: 18000
+                    const perSeatTotal = parseInt(data.pricing?.total || UNIT_PRICE, 10); // ex: 12000
+
+                    render(perSeatDiscount, perSeatTotal);
+
+                    if (feedbackEl) {
+                        feedbackEl.innerHTML = `Kupon <b>${data.coupon?.code || code}</b> diterapkan. Diskon ${rp(perSeatDiscount)}.`;
+                        feedbackEl.className = 'text-sm mt-1 text-emerald-600 font-medium';
+                    }
+
+                    // sync agar kode ikut terkirim saat submit
+                    couponInput.value = data.coupon?.code || code;
+                    const hidden = document.getElementById('applied_coupon_code');
+                    if (hidden) hidden.value = couponInput.value;
+                } else {
+                    render(0, UNIT_PRICE);
+                    if (feedbackEl) {
+                        feedbackEl.textContent = (data && data.message) ? data.message : 'Kupon tidak valid atau tidak memenuhi syarat.';
+                        feedbackEl.className = 'text-sm mt-1 text-red-600 font-medium';
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                render(0, UNIT_PRICE);
+                if (feedbackEl) {
+                    feedbackEl.textContent = 'Gagal memeriksa kupon. Coba lagi.';
+                    feedbackEl.className = 'text-sm mt-1 text-red-600 font-medium';
+                }
+            } finally {
+                applyBtn.disabled = false;
+                applyBtn.classList.remove('opacity-70');
+            }
+        }
+
+        applyBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            applyCoupon();
+        });
+        couponInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyCoupon();
+            }
+        });
+    });
+</script>
+
 @endpush

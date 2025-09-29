@@ -33,16 +33,19 @@ class OrderConfirmed extends Notification implements ShouldQueue
             ['booking_trx_id' => $s->booking_trx_id]
         );
 
+        $productName = $s->product?->name ?? '-';
+        $createdText = optional($s->created_at)?->timezone('Asia/Jakarta')?->format('d F Y, H:i') . ' WIB' ?? '-';
+
         return (new MailMessage)
             ->subject("✅ Pesanan Anda di Pakebareng (#{$s->booking_trx_id}) Telah Dikonfirmasi!")
-            ->greeting('Terima Kasih, ' . $s->name . '!')
+            ->greeting('Terima Kasih, ' . ($s->name ?? 'Pelanggan') . '!')
             ->line('Pesanan Anda telah berhasil kami konfirmasi. Kami sangat senang Anda memilih layanan kami.')
             ->action('Lihat Detail & Status Pesanan', $signedUrl)
             ->line('—')
             ->line('Ringkasan pesanan Anda:')
             ->line('• ID Pesanan: ' . $s->booking_trx_id)
-            ->line('• Produk: ' . ($s->product->name ?? '-'))
-            ->line('• Tanggal: ' . optional($s->created_at)->timezone('Asia/Jakarta')->format('d F Y, H:i') . ' WIB')
+            ->line('• Produk: ' . $productName)
+            ->line('• Tanggal: ' . $createdText)
             ->line('• Total: Rp ' . number_format((int) $s->total_amount, 0, ',', '.'))
             ->line('Informasi Penting (Simpan Untuk Garansi):')
             ->line('Mohon lakukan screenshot halaman profil akun Anda di website kami sebagai bukti klaim garansi jika diperlukan.')
