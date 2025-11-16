@@ -5,10 +5,8 @@
 <header
     class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
-
-
     <h1
-    class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
+        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
         <span class="!block">Nikmatin Layanan</span>
 
         {{-- Ini adalah target untuk animasi ketik kita. --}}
@@ -18,7 +16,7 @@
         <span class="!block w-full"> Hemat Biaya, Tanpa Berduka</span>
     </h1>
     <p
-        class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[50%] text-patungan-grey font-medium">
+        class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[70%] text-patungan-grey font-medium">
         Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner
         untuk menghemat pengeluaranmu!</p>
 
@@ -180,52 +178,45 @@
         <div class="flex flex-col w-full md:max-w-[510px] gap-6 md:gap-[54px] h-fit md:sticky md:top-20">
             <div class="flex flex-col gap-6 md:gap-8 md:mt-20">
                 <div class="flex flex-col gap-3 md:gap-5">
-                    <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">How it
-                        Works</h2>
+                    <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">How it Works</h2>
                     <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
                         Prosesnya Mudah & Cepat
                     </p>
                 </div>
                 <p class="text-base font-medium md:text-lg text-patungan-grey">
-                    Kami berkomitmen memberikan layanan terbaik dan pengalaman menarik bagi setiap pelanggan setia kami.
+                    Kami menyediakan layanan akun sharing resmi dengan proses sederhana, aman, dan cepat. Cukup pilih layanan yang kamu inginkan, lakukan pembayaran, dan akun akan segera diproses oleh tim kami.
                 </p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Data pribadi aman
-                        </p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Data pribadi aman</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">beragam
-                            pembayaran</p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Pembayaran via QRIS</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Akun Resmi &
-                            legal</p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Akun Resmi & Legal</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">24/7 Customer
-                            services</p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Customer Support 24/7</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Lebih hemat 50%
-                        </p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Harga lebih hemat</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Dan masih banyak
-                            lainnya</p>
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Proses cepat tanpa ribet</p>
                     </div>
                 </div>
             </div>
@@ -240,17 +231,16 @@
     </div>
 
     <div class="flex flex-col w-full md:max-w-[560px] gap-6 md:gap-8">
+        {{-- STEP 1 --}}
         <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
                         class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">1</span>
-                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Select Product
-                    </p>
+                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Pilih Layanan</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
-                    Pilih layanan langganan yang ingin Anda patungi. Kami menyediakan berbagai pilihan seperti Netflix,
-                    Spotify, dan Disney+ dengan harga terjangkau
+                    Tentukan layanan premium yang ingin kamu gunakan, seperti Netflix, Spotify, Disney+, atau layanan lain yang tersedia. Semua layanan adalah akun sharing resmi dengan harga lebih hemat.
                 </p>
             </div>
             <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
@@ -259,17 +249,16 @@
             </div>
         </div>
 
+        {{-- STEP 2 --}}
         <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
                         class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">2</span>
-                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Payment Procces
-                    </p>
+                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Bayar via QRIS</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
-                    Lakukan pembayaran sesuai nominal yang ditentukan. Anda bisa bergabung dengan grup patungan bersama
-                    teman atau pengguna lain.
+                    Setelah memilih layanan, lakukan pembayaran menggunakan QRIS. Cukup scan satu kode saja dengan aplikasi bank atau e-wallet favoritmu.
                 </p>
             </div>
             <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
@@ -278,16 +267,16 @@
             </div>
         </div>
 
+        {{-- STEP 3 --}}
         <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
                         class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">3</span>
-                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Join Group</p>
+                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Akun Diproses</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
-                    Setelah pembayaran, Anda akan dimasukkan ke dalam grup patungan sesuai layanan yang dipilih. Nikmati
-                    akses layanan bersama dengan biaya lebih hemat.
+                    Setelah pembayaran berhasil, tim kami akan memproses akses akun sharing kamu. Detail login atau instruksi penggunaan akan dikirim melalui chat atau email.
                 </p>
             </div>
             <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
@@ -298,43 +287,62 @@
     </div>
 </section>
 
+
 <section id="Payment-Method" class="bg-[linear-gradient(69.16deg,#FFFFFF_0.82%,rgba(255,255,255,0)_52.97%)]">
-    <div class="Content flex flex-col w-full max-w-[1280px] mx-auto gap-8 md:gap-9 px-6 md:px-16 py-12 md:py-[100px]">
-        <div class="flex flex-col items-center text-center">
-            <div class="flex flex-col gap-4 md:gap-5">
-                <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">Payment
-                    Methods</h2>
+    <div class="flex flex-col w-full max-w-[1580px] mx-auto px-6 md:px-16 py-12 md:py-[100px]">
+
+        <div class="flex flex-col-reverse items-center gap-10 md:flex-row md:items-center md:gap-16">
+            {{-- LEFT: COPY QRIS --}}
+            <div class="w-full md:w-1/2 flex flex-col gap-4 md:gap-6 text-center md:text-left">
+                <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+                    Metode Pembayaran
+                </h2>
                 <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
-                    Beragam Metode pembayaran</p>
+                    Bayar Mudah via QRIS
+                </p>
 
-                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:gap-6">
-                    <div class="flex items-center gap-2">
+                {{-- paragraf pendek biar nggak “kosong” --}}
+                <p class="text-base font-medium md:text-lg text-patungan-grey max-w-xl mx-auto md:mx-0">
+                    Semua transaksi di Pakebareng cukup dengan satu QRIS saja.
+                    Scan sekali, bisa bayar pakai berbagai bank maupun e-wallet favoritmu.
+                </p>
+
+                <ul class="mt-3 md:mt-4 space-y-4 md:space-y-5">
+                    <li class="flex items-start justify-center md:justify-start gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
-                            class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Bank Transfer</p>
-                    </div>
-                    <div class="flex items-center gap-2">
+                            class="mt-[3px] w-4 md:w-[18px] shrink-0" alt="icon">
+                        <span class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">
+                            Satu kode untuk semua bank &amp; e-wallet
+                        </span>
+                    </li>
+                    <li class="flex items-start justify-center md:justify-start gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
-                            class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Virtual Account
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2">
+                            class="mt-[3px] w-4 md:w-[18px] shrink-0" alt="icon">
+                        <span class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">
+                            Scan QRIS, bayar dalam hitungan detik
+                        </span>
+                    </li>
+                    <li class="flex items-start justify-center md:justify-start gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
-                            class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Digital Wallet
-                        </p>
-                    </div>
-                </div>
+                            class="mt-[3px] w-4 md:w-[18px] shrink-0" alt="icon">
+                        <span class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">
+                            Support berbagai aplikasi keuangan
+                        </span>
+                    </li>
+                </ul>
             </div>
-        </div>
 
-        <div class="w-full max-w-[1000px] mx-auto overflow-hidden">
-            <img loading="lazy" src="{{ asset('assets/images/thumbnails/supported-payments.png') }}"
-                class="object-contain object-center w-full h-auto" alt="Supported payment methods">
+            {{-- RIGHT: QRIS --}}
+            <div class="w-full md:w-1/2 flex justify-center md:justify-end">
+                <img loading="lazy"
+                    src="{{ asset('assets/images/thumbnails/qris-payments.svg') }}"
+                    class="w-[300px] sm:w-[600px] md:w-[760px] lg:w-[900px] xl:w-[1100px] h-auto"
+                    alt="QRIS Pakebareng">
+            </div>
         </div>
     </div>
 </section>
+
 
 <section id="Happy-Customer"
     class="py-12 md:py-[100px] bg-[linear-gradient(180deg,rgba(255,255,255,0.5)_50%,rgba(243,239,245,0)_100%)]">
@@ -502,12 +510,9 @@
     </div>
 </section>
 
-
-
-
 <section id="FAQ"
     class="py-12 md:py-[100px] bg-[linear-gradient(270deg,rgba(255,255,255,0.5)_50%,rgba(243,239,245,0)_100%)]">
-    <div class="content flex flex-col w-full max-w-[1280px] mx-auto gap-8 md:gap-8 px-6 md:px-16">
+    <div class="content flex flex-col w-full max-w-[1580px] mx-auto gap-8 md:gap-8 px-6 md:px-16">
         <div class="flex flex-col gap-4 px-0 text-center md:gap-5 md:px-16">
             <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
                 Pertanyaan yang Sering Diajukan
@@ -518,7 +523,9 @@
         </div>
 
         <div class="flex flex-col gap-4 md:flex-row md:gap-6">
+            {{-- LEFT --}}
             <div id="Left-Cards" class="flex flex-col flex-1 gap-4 md:gap-6">
+                {{-- FAQ 1 --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">1</p>
 
@@ -526,7 +533,7 @@
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Kapan periode langganan di Patungan mulai aktif?
+                                Kapan periode langganan saya di Pakebareng mulai aktif?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -536,20 +543,23 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Untuk layanan akun sharing, langganan biasanya aktif setelah pembayaran Anda
+                                terverifikasi oleh tim kami. Estimasi aktivasi ada di deskripsi layanan, dan
+                                Anda juga akan menerima informasi detail melalui chat atau email setelah
+                                pesanan diproses.
                             </p>
                         </div>
                     </div>
                 </div>
 
+                {{-- FAQ 3 --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">3</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Metode pembayaran apa saja yang tersedia di Patungan?
+                                Metode pembayaran apa saja yang bisa digunakan?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -558,20 +568,22 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Saat ini pembayaran bisa dilakukan melalui QRIS yang mendukung berbagai bank dan
+                                e-wallet populer. Detail dan instruksi pembayaran akan muncul secara otomatis
+                                saat Anda melakukan checkout di website.
                             </p>
                         </div>
                     </div>
                 </div>
 
+                {{-- FAQ 5 --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">5</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Bagaimana jika ada kendala saat proses pembayaran?
+                                Bagaimana jika terjadi kendala saat proses pembayaran?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -580,22 +592,26 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Jika pembayaran Anda gagal atau tidak terkonfirmasi, silakan simpan bukti transaksi
+                                dan hubungi tim support kami melalui kontak yang tertera di website. Kami akan
+                                membantu cek status pembayaran dan memberikan solusi terbaik, seperti pengecekan ulang
+                                atau pengembalian dana jika diperlukan.
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
 
+            {{-- RIGHT --}}
             <div id="Right-Cards" class="flex flex-col flex-1 gap-4 md:gap-6">
+                {{-- FAQ 2 --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">2</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Bagaimana cara memperpanjang langganan di Patungan?
+                                Bagaimana cara memperpanjang langganan akun sharing?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -604,13 +620,15 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Untuk perpanjangan, Anda cukup melakukan pemesanan ulang sebelum masa langganan
+                                berakhir. Biasanya kami juga akan mengirimkan pengingat melalui chat atau email
+                                agar Anda tidak ketinggalan jadwal perpanjangan.
                             </p>
                         </div>
                     </div>
                 </div>
 
+                {{-- FAQ 4 --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">4</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
@@ -626,20 +644,22 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Jika Anda tidak bisa login, akses tiba-tiba hilang, atau menemukan kendala lain,
+                                segera hubungi tim support kami. Sertakan detail kendala (screenshot jika ada),
+                                nama layanan, serta email/akun yang digunakan agar proses pengecekan bisa lebih cepat.
                             </p>
                         </div>
                     </div>
                 </div>
 
+                {{-- FAQ 6 – patungan masih coming soon --}}
                 <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">6</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Bagaimana cara memperpanjang langganan di Patungan?
+                                Apakah fitur patungan akun sudah tersedia di Pakebareng?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -648,8 +668,9 @@
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Langganan Anda akan aktif segera setelah pembayaran berhasil diproses. Anda akan
-                                menerima email konfirmasi berisi detailnya.
+                                Saat ini Pakebareng berfokus pada layanan akun sharing yang sudah bisa langsung Anda
+                                gunakan. Fitur patungan akun masih dalam tahap persiapan dan akan diumumkan secara resmi
+                                ketika siap diluncurkan. Pantau terus informasi terbaru di website dan media sosial kami.
                             </p>
                         </div>
                     </div>
@@ -659,14 +680,18 @@
     </div>
 </section>
 
+
+
+
 <x-footer />
 
-
-
+<div id="fake-order-container"
+    class="fixed bottom-6 right-6 z-[9999] flex flex-col-reverse gap-3"></div>
 @endsection
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
+<script src="{{ asset('js/fake-order.js') }}"></script>
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -677,11 +702,11 @@
                 'Education,',
                 'Music,'
             ],
-            typeSpeed: 60,      // Kecepatan mengetik
-            backSpeed: 40,      // Kecepatan menghapus
-            backDelay: 2000,    // Waktu jeda setelah selesai mengetik
-            startDelay: 500,    // Waktu jeda sebelum mulai
-            loop: true,         // Ulangi animasi terus menerus
+            typeSpeed: 60, // Kecepatan mengetik
+            backSpeed: 40, // Kecepatan menghapus
+            backDelay: 2000, // Waktu jeda setelah selesai mengetik
+            startDelay: 500, // Waktu jeda sebelum mulai
+            loop: true, // Ulangi animasi terus menerus
             smartBackspace: true, // Hanya hapus teks yang berbeda
             showCursor: true,
             cursorChar: '|',
