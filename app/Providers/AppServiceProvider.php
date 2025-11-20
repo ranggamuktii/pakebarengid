@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Vite;
 use App\Models\ProductSubscription;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\ProductSubscriptionObserver;
@@ -25,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         ProductSubscription::observe(ProductSubscriptionObserver::class);
 
-        if ($this->app->environment('production')) {
+        if ($this->app->environment('production') && !$this->app->runningInConsole()) {
             URL::forceScheme('https');
         }
     }

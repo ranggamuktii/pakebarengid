@@ -52,21 +52,6 @@ class ProductSubscriptionsTable
             ->recordActions(actions: [
                 ViewAction::make(),
                 EditAction::make(),
-                Action::make('approve')
-                    ->label('Approve')
-                    ->action(function (ProductSubscription $record) {
-                        $record->is_paid = true;
-                        $record->save();
-
-                        Notification::make()
-                            ->title('Order Approved')
-                            ->success()
-                            ->body('The order has been successfully approved.')
-                            ->send();
-                    })
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->visible(fn(ProductSubscription $record) => !$record->is_paid),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

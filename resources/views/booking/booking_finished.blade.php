@@ -1,33 +1,157 @@
-@extends('layouts.master')
+{{-- resources/views/booking/booking_finished.blade.php --}}
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
-@section('content')
-<div class="flex flex-col min-h-screen w-full justify-center items-center bg-[linear-gradient(113.19deg,#E25520_0%,#A83279_100.41%)]">
-    <div class="absolute w-full h-full overflow-hidden">
-        <img src="{{asset('assets/images/backgrounds/Full-bg.svg')}}" class="w-full h-full object-cover" alt="background">
-    </div>
-    <main class="relative flex flex-col h-screen py-10 px-16 gap-8 items-center justify-between">
-        <a href="index.html">
-            <img src="{{asset('assets/images/logos/logo-white.svg')}}" class="h-10 flex shrink-0" alt="logo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Pembayaran Berhasil — Pakebareng</title>
+  @vite(['resources/css/app.css','resources/js/app.js'])
+  <style>
+    :root {
+      --color-patungan-green: #298c47
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+
+  <div class="relative min-h-screen w-full overflow-hidden bg-[linear-gradient(160deg,rgba(41,140,71,0.12)_0%,rgba(41,140,71,0.04)_100%)]">
+    <main class="relative mx-auto flex min-h-screen max-w-[1280px] flex-col px-4 py-6 sm:px-8 md:px-16">
+      <header class="w-full flex items-center justify-between py-2">
+        <a href="{{ route('front.booking', $productSubscription->product->slug ?? '') }}" class="inline-flex items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+          <img src="{{ asset('assets/images/logos/logo.svg') }}" alt="Pakebareng" class="h-6 sm:h-8">
         </a>
-        <div class="flex flex-col w-full max-w-[616px] items-center rounded-[64px] p-[52px] gap-8 bg-white">
-            <div class="flex flex-col items-center text-center gap-6">
-                <img src="{{asset('assets/images/icons/receipt-text-orange-fill.svg')}}" class="w-[62px] flex shrink-0" alt="icon">
-                <h1 class="font-Grifter font-bold text-[32px] leading-[51px]">Well done! Booking<br>Anda berhasil 🙌🏻</h1>
-            </div>
-            <div class="flex flex-col gap-6 w-full">
-                <div class="flex items-center rounded-3xl border border-patungan-border py-6 pl-8 pr-3 gap-4 bg-patungan-bg-grey">
-                    <img src="{{asset('assets/images/icons/receipt-grey.svg')}}" class="w-6 flex shrink-0" alt="icon">
-                    <div class="flex h-6 border-[1.5px] border-patungan-border"></div>
-                    <p class="font-semibold text-lg leading-[22px] text-patungan-grey">Booking Code:</p>
-                    <p class="font-bold text-xl leading-[25px]">{{{ $productSubscription->booking_trx_id }}}</p>
+      </header>
+
+      <div class="flex flex-grow items-center justify-center">
+        <section class="w-full max-w-lg sm:max-w-xl md:max-w-2xl">
+          <div class="rounded-[28px] p-[1px] shadow-sm" style="background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(41,140,71,.35));">
+            <div class="rounded-[28px] bg-white/90 backdrop-blur border border-white/70">
+              <div class="px-5 py-7 sm:px-8 sm:py-9 md:px-12 md:py-12 text-center">
+
+                <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl"
+                  style="background:color-mix(in oklab, var(--color-patungan-green) 12%, white); box-shadow:0 6px 20px -8px rgba(41,140,71,.25);">
+                  <svg viewBox="0 0 24 24" class="h-8 w-8" style="color:var(--color-patungan-green);">
+                    <path d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+                  </svg>
                 </div>
-                <p class="font-['Poppins'] font-medium leading-[25px] text-patungan-grey text-center">Pesanan Anda berhasil dibuat Kami sedang melakukan proses verifikasi, mohon menunggu beberapa menit 🎉 .</p>
+
+                <h1 class="font-Grifter text-2xl sm:text-3xl md:text-[32px] font-bold text-patungan-black">Pembayaran Berhasil 🎉</h1>
+                <p class="mt-3 text-sm sm:text-base text-patungan-grey">
+                  Pesanan Anda sedang diproses. Anda akan dialihkan otomatis ke halaman detail pesanan.
+                </p>
+
+                <div class="mt-8">
+                  <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full"
+                      style="width:0%;transition:width 5s linear;"></div>
+                  </div>
+                  <p id="timer-text" class="text-xs text-gray-500 mt-2">Mengarahkan dalam 5 detik...</p>
+                  <p id="error-text" class="hidden text-xs mt-2"></p>
+                </div>
+
+                @if(!empty($bookingTrxId))
+                <p class="mt-4 text-xs text-slate-500">
+                  Tidak dialihkan?
+                  @if(!empty($autoUrl))
+                  <a href="{{ $autoUrl }}" class="underline">Klik di sini</a>.
+                  @else
+                  <span>Anda bisa cek manual dari menu “Cek Pesanan”.</span>
+                  @endif
+                </p>
+                @endif
+
+                {{-- Context untuk JS: hindari @json, pakai data-attribute --}}
+                <div id="redirect-context"
+                  data-auto-url="{{ $autoUrl ?? '' }}"
+                  data-has-trx="{{ $bookingTrxId ? '1' : '0' }}"></div>
+
+              </div>
             </div>
-            <a href="{{ route('front.check_booking') }}" class="flex items-center rounded-full h-[60px] px-9 w-full gap-[6px] bg-patungan-orange justify-center">
-                <span class="font-bold text-lg leading-5 text-white">Lihat Pesananku</span>
-            </a>
-        </div>
-        <a href="{{ route('front.index') }}" class="font-bold text-xl leading-[25px] text-white">Back to Homepage > </a>
-    </main>
-</div>
-@endsection
+          </div>
+        </section>
+      </div>
+
+            <footer class="mb-6 mt-auto text-center text-xs text-black/60">
+                &copy; {{ date('Y') }} Pakebareng. All rights reserved.
+            </footer>
+        </main>
+    </div>
+
+  {{-- Fallback FORM POST → /check-booking/details --}}
+  @if(!empty($bookingTrxId))
+  <form id="auto-redirect-form" method="POST" action="{{ route('front.check_booking_details') }}" class="hidden" data-turbo="false">
+    @csrf
+    <input type="hidden" name="booking_trx_id" value="{{ $bookingTrxId }}">
+    <input type="hidden" name="phone" value="{{ $phone ?? '' }}">
+  </form>
+  @endif
+
+  <script>
+    (function() {
+      if (window.__bookingFinishedInit) return;
+      window.__bookingFinishedInit = true;
+
+      function start() {
+        const progressBar = document.getElementById('progress-bar');
+        const timerText = document.getElementById('timer-text');
+        const errText = document.getElementById('error-text');
+        const ctx = document.getElementById('redirect-context');
+
+        if (progressBar) setTimeout(() => {
+          progressBar.style.width = '100%';
+        }, 100);
+
+        let s = 5;
+        const iv = setInterval(() => {
+          s--;
+          if (timerText) timerText.textContent = `Mengarahkan dalam ${s} detik...`;
+          if (s <= 0) clearInterval(iv);
+        }, 1000);
+
+        const autoUrl = ctx?.dataset.autoUrl || '';
+        const hasTrx = ctx?.dataset.hasTrx === '1';
+        const form = document.getElementById('auto-redirect-form');
+
+        setTimeout(() => {
+          if (autoUrl) {
+            // Signed GET → /check-booking/auto?booking_trx_id=...
+            window.location.assign(autoUrl);
+            return;
+          }
+          if (hasTrx && form) {
+            // Fallback POST
+            try {
+              form.submit();
+            } catch (e) {
+              console.error('Gagal submit form fallback', e);
+              if (errText) {
+                errText.textContent = 'Gagal mengarahkan otomatis. Silakan buka detail pesanan secara manual.';
+                errText.classList.remove('hidden');
+                errText.classList.add('text-red-600', 'font-semibold');
+              }
+            }
+          } else {
+            if (errText) {
+              errText.textContent = 'Informasi pesanan tidak tersedia untuk pengalihan otomatis.';
+              errText.classList.remove('hidden');
+              errText.classList.add('text-amber-600', 'font-semibold');
+            }
+          }
+        }, 5000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, {
+          once: true
+        });
+      } else {
+        start();
+      }
+    })();
+  </script>
+</body>
+
+</html>

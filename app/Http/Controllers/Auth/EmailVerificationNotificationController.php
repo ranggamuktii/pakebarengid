@@ -2,23 +2,26 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 
 class EmailVerificationNotificationController extends Controller
 {
-    /**
-     * Send a new email verification notification.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        if (!$user) {
+            return to_route('login');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        if ($user->hasVerifiedEmail()) {
+            session()->flash('verification_status', 'already');
+            return to_route('verification.status');
+        }
 
-        return back()->with('status', 'verification-link-sent');
+        // Kirim KODE (reuse logic di controller OTP)
+        return app(EmailVerificationCodeController::class)->send($request);
+        // Catatan: method send() kamu sudah meng-handle flash & redirect (verification-code-sent / cooldown / failed)
     }
 }

@@ -6,26 +6,34 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StorePaymentRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'proof' => ['required', 'image', 'mimes:png,jpg,jpeg'],
+            // WAJIB
+            'payment_method'     => ['required', 'string', 'max:100'],
             'customer_bank_name' => ['required', 'string', 'max:255'],
-            'customer_bank_account' => ['required', 'string', 'max:255'],
-            'customer_bank_number' => ['required', 'string', 'max:255'],
+
+            // Opsional identitas bank
+            'customer_bank_account'   => ['sometimes', 'nullable', 'string', 'max:255'],
+            'customer_bank_number'    => ['sometimes', 'nullable', 'string', 'max:255'],
+
+            // Opsional identitas paket (umumnya dari session)
+            'product_id'                => ['sometimes', 'integer', 'exists:products,id'],
+            'product_package_id'        => ['sometimes', 'integer', 'exists:product_packages,id'],
+            'product_package_detail_id' => ['sometimes', 'integer', 'exists:product_package_details,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'payment_method.required'  => 'Metode pembayaran wajib dipilih.',
+            'customer_bank_name.required' => 'Nama bank/kanal pembayaran wajib diisi.',
         ];
     }
 }

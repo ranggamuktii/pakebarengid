@@ -8,9 +8,16 @@ use App\Models\ProductSubscription;
 use App\Models\ProductPackage;
 use App\Models\ProductPackageDetail;
 use App\Models\SubscriptionGroup;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Session;
+use App\Models\Coupon;
+use App\Models\CouponUsage;
+use App\Models\User;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Auth;
 
 class BookingService
 {
@@ -21,17 +28,11 @@ class BookingService
             ->first();
     }
 
-    /**
-     * LEGACY PATH (pakai field product lama atau fallback package_id)
-     * Catatan: PPN/total_amount TIDAK diubah untuk menjaga kompatibilitas frontend lama.
-     */
     protected function calculateBookingData(Product $product, array $validatedData): array
     {
-        // Perhitungan lama (dipertahankan)
-        $ppn        = 0.11;
+
         $price      = $product->price_per_person;
-        $totalPpn   = $ppn * $price;
-        $totalAmount = $price + $totalPpn;
+        $totalAmount = $price;
 
         // Jika user memilih DETAIL paket (skema baru), pakai path baru
         if (!empty($validatedData['package_detail_id'])) {
@@ -40,7 +41,7 @@ class BookingService
                 ->findOrFail((int) $validatedData['package_detail_id']);
 
             $pkg    = $detail->package;
-            $price  = (int) $detail->price; // TANPA PPN (sesuai implementasi baru)
+            $price  = (int) $detail->price;
             $durVal = (int) $detail->duration_value;
             $durUnit = (string) $detail->duration_unit;
 
@@ -61,7 +62,6 @@ class BookingService
                 'price'                      => $price,           // nilai generik
                 'price_per_person'           => $price,           // agar paymentStore tetap aman
                 'sub_total'                  => $price,
-                'total_ppn'                  => 0,                // detail path: tanpa PPN (sesuai Anda)
                 'total_amount'               => $price,
             ];
         }
@@ -87,8 +87,6 @@ class BookingService
             'price_per_person'           => $price,
             'sub_total'                  => $price,
 
-            // PPN & total lama — JANGAN DIGANGGU
-            'total_ppn'                  => $totalPpn,
             'total_amount'               => $totalAmount,
         ];
     }
@@ -109,9 +107,13 @@ class BookingService
             ->whereHas('package', fn($q) => $q->where('product_id', $product->id))
             ->findOrFail($detailId);
 
-        $durVal  = (int) $detail->duration_value;
-        $durUnit = (string) $detail->duration_unit;
-        $price   = (int) $detail->price;
+        $durVal   = (int) $detail->duration_value;
+        $durUnit  = (string) $detail->duration_unit;
+
+        $seats      = (int) ($detail->package->seats ?? 1);
+        $isPrivate  = (bool) ($detail->package->is_private ?? false);
+        $rawPrice   = (int) $detail->price;
+        $perSeat    = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats));
 
         $booking = [
             'product_id'                 => $product->id,
@@ -120,24 +122,21 @@ class BookingService
             'product_package_id'         => $detail->product_package_id,
             'product_package_detail_id'  => $detail->id,
             'package_name'               => $detail->package->name,
-            'seats'                      => (int) ($detail->package->seats ?? 1),
+            'seats'                      => $seats,
 
             'duration_value'             => $durVal,
             'duration_unit'              => $durUnit,
-            'duration'                   => $durVal . ' ' . $durUnit, // untuk kompat paymentStore
+            'duration'                   => $durVal . ' ' . $durUnit,
 
-            'price'                      => $price,      // generik
-            'price_per_person'           => $price,      // agar paymentStore selalu punya nilai
+            'price'                      => $perSeat,
+            'price_per_person'           => $perSeat,
 
-            // data customer
             'name'                       => $customer['name'],
             'email'                      => $customer['email'],
             'phone'                      => $customer['phone'],
 
-            // total tanpa PPN (sesuai implementasi baru)
-            'sub_total'                  => $price,
-            'total_ppn'                  => 0,
-            'total_amount'               => $price,
+            'sub_total'                  => $isPrivate ? $perSeat : ($perSeat * $seats),
+            'total_amount'               => $isPrivate ? $perSeat : ($perSeat * $seats),
         ];
 
         Session::put('booking_data', $booking);
@@ -162,6 +161,139 @@ class BookingService
         return compact('booking', 'product', 'package', 'detail');
     }
 
+    protected function autoPlaceToGroup(ProductSubscription $sub): void
+    {
+        DB::transaction(function () use ($sub) {
+            // 1) Resolve product & package
+            $product = Product::find($sub->product_id);
+
+            $package = null;
+            if ($sub->product_package_id) {
+                $package = ProductPackage::find($sub->product_package_id);
+            } elseif ($sub->product_package_detail_id) {
+                $det = ProductPackageDetail::with('package')->find($sub->product_package_detail_id);
+                $package = $det?->package;
+            }
+
+            $nextSeq = (int) DB::table('subscription_groups')
+                ->where('product_id', $sub->product_id)
+                ->lockForUpdate()
+                ->max('seq_no');
+
+            // 2) Kapasitas (seats) dengan fallback ke product->capacity
+            $cap = $package && $package->seats ? (int)$package->seats
+                : ($product && $product->capacity ? (int)$product->capacity : 1);
+            $cap = max($cap, 1);
+
+            // 3) Deteksi private vs patungan
+            $isPrivate = isset($package->is_private)
+                ? (bool)$package->is_private
+                : (($package->type ?? null) === 'private');
+
+            // 4) PRIVATE → selalu buat group baru
+            if ($isPrivate) {
+                $group = SubscriptionGroup::create([
+                    'product_id'         => $sub->product_id,
+                    'product_subscription_id' => $sub->id,
+                    'product_package_id' => $package?->id,
+                    'max_capacity'       => $cap,
+                    'participant_count'  => 0,
+                    'seq_no'             => $nextSeq + 1,
+                ]);
+
+                GroupParticipant::firstOrCreate(
+                    ['subscription_group_id' => $group->id, 'email' => $sub->email],
+                    ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
+                );
+
+                if (Schema::hasColumn('subscription_groups', 'participant_count')) {
+                    $group->increment('participant_count');
+                } elseif (Schema::hasColumn('subscription_groups', 'current_capacity')) {
+                    $group->increment('current_capacity');
+                }
+                return;
+            }
+
+            // 5) PATUNGAN → cari grup existing (paket sama) yang belum penuh
+            $query = SubscriptionGroup::query()
+                ->where('product_id', $sub->product_id)
+                ->when($package?->id, fn($q) => $q->where('product_package_id', $package->id))
+                ->orderBy('id')
+                ->lockForUpdate();
+
+            // constraint "belum penuh" — kondisional berdasarkan kolom yang ada
+            $hasParticipant = Schema::hasColumn('subscription_groups', 'participant_count');
+            $hasCurrent     = Schema::hasColumn('subscription_groups', 'current_capacity');
+
+            if ($hasParticipant && $hasCurrent) {
+                $query->where(function ($qq) {
+                    $qq->whereColumn('participant_count', '<', 'max_capacity')
+                        ->orWhereColumn('current_capacity', '<', 'max_capacity');
+                });
+            } elseif ($hasParticipant) {
+                $query->whereColumn('participant_count', '<', 'max_capacity');
+            } elseif ($hasCurrent) {
+                $query->whereColumn('current_capacity', '<', 'max_capacity');
+            } else {
+                // tidak ada kolom kapasitas terpakai → paksa tidak match agar bikin grup baru
+                $query->whereRaw('1=0');
+            }
+
+            $group = $query->first();
+
+            // 6) Fallback: skema “baru” — grup hanya punya product_subscription_id
+            if (!$group && Schema::hasColumn('subscription_groups', 'product_subscription_id')) {
+                $group = SubscriptionGroup::query()
+                    // PERHATIAN: tidak mengalias subscription_groups agar SoftDeletes scope aman
+                    ->join('product_subscriptions as ps', 'ps.id', '=', 'subscription_groups.product_subscription_id')
+                    ->where('subscription_groups.product_id', $sub->product_id)
+                    ->when($package?->id, fn($q) => $q->where('ps.product_package_id', $package->id))
+                    ->orderBy('subscription_groups.id')
+                    ->lockForUpdate()
+                    ->select('subscription_groups.*')
+                    ->first();
+
+                if ($group) {
+                    // Pastikan belum penuh (cek manual sesuai kolom yang ada)
+                    $filled = 0;
+                    if ($hasParticipant && isset($group->participant_count)) {
+                        $filled = (int) $group->participant_count;
+                    } elseif ($hasCurrent && isset($group->current_capacity)) {
+                        $filled = (int) $group->current_capacity;
+                    }
+                    if ($filled >= (int) $group->max_capacity) {
+                        $group = null;
+                    }
+                }
+            }
+
+            // 7) Jika tetap tidak ada grup → buat baru (paket sama)
+            if (!$group) {
+                $group = SubscriptionGroup::create([
+                    'product_id'         => $sub->product_id,
+                    'product_subscription_id' => $sub->id,
+                    'product_package_id' => $package?->id,
+                    'max_capacity'       => $cap,
+                    'participant_count'  => 0,
+                    'seq_no'             => $nextSeq + 1,
+                ]);
+            }
+
+            // 8) Tambahkan participant (hindari duplikat per email di group)
+            GroupParticipant::firstOrCreate(
+                ['subscription_group_id' => $group->id, 'email' => $sub->email],
+                ['name' => $sub->name ?? null, 'booking_trx_id' => $sub->booking_trx_id ?? null]
+            );
+
+            // 9) Increment kapasitas sesuai kolom yang tersedia
+            if ($hasParticipant) {
+                $group->increment('participant_count');
+            } elseif ($hasCurrent) {
+                $group->increment('current_capacity');
+            }
+        });
+    }
+
     public function paymentStore(array $validated): ?int
     {
         $booking = Session::get('booking_data');
@@ -170,80 +302,262 @@ class BookingService
             return null;
         }
 
-        return DB::transaction(function () use ($validated, $booking) {
-            // Upload bukti (opsional)
-            if (isset($validated['proof'])) {
-                $validated['proof'] = $validated['proof']->store('proofs', 'public');
+        $subId = DB::transaction(function () use ($validated, $booking) {
+            $product = \App\Models\Product::findOrFail($booking['product_id']);
+
+            $package = !empty($booking['product_package_id'])
+                ? \App\Models\ProductPackage::find($booking['product_package_id'])
+                : null;
+
+            if (!$package && !empty($booking['product_package_detail_id'])) {
+                $det     = \App\Models\ProductPackageDetail::with('package')->find($booking['product_package_detail_id']);
+                $package = $det?->package;
             }
 
-            // Normalisasi nilai agar aman untuk kedua path (legacy / detail)
-            $priceForDb   = $booking['price_per_person'] ?? $booking['price'] ?? 0;
-            $durationForDb = $booking['duration']
-                ?? (isset($booking['duration_value'], $booking['duration_unit'])
-                    ? ($booking['duration_value'] . ' ' . $booking['duration_unit'])
-                    : null);
+            // Normalisasi payment method
+            $paymentMethod = strtolower($validated['payment_method'] ?? '');
+            $aliases = [
+                'ewallet_gopay'     => 'ew_gopay',
+                'ewallet_ovo'       => 'ew_ovo',
+                'ewallet_dana'      => 'ew_dana',
+                'ewallet_shopeepay' => 'ew_shopeepay',
+                'ewallet_linkaja'   => 'ew_linkaja',
+                'ewallet_sakuku'    => 'ew_sakuku',
+                'indomaret'         => 'mm_indomaret',
+                'alfamart'          => 'mm_alfamart',
+            ];
+            $normalizedMethod = $aliases[$paymentMethod] ?? $paymentMethod;
 
-            $payload = array_merge($validated, [
-                'name'                        => $booking['name'],
-                'email'                       => $booking['email'],
-                'phone'                       => $booking['phone'],
+            $bankMap = [
+                'qris'           => 'QRIS',
+                'va_bca'         => 'BCA',
+                'va_bri'         => 'BRI',
+                'va_bni'         => 'BNI',
+                'va_mandiri'     => 'Mandiri',
+                'va_cimb'        => 'CIMB Niaga',
+                'va_permata'     => 'Permata',
+                'va_maybank'     => 'Maybank',
+                'va_megasyariah' => 'Bank Mega/Syariah',
+                'va_btn'         => 'BTN',
+                'va_danamon'     => 'Danamon',
+                'ew_gopay'       => 'GoPay',
+                'ew_ovo'         => 'OVO',
+                'ew_dana'        => 'DANA',
+                'ew_shopeepay'   => 'ShopeePay',
+                'ew_linkaja'     => 'LinkAja',
+                'ew_sakuku'      => 'Sakuku',
+                'mm_indomaret'   => 'Indomaret',
+                'mm_alfamart'    => 'Alfamart',
+            ];
 
-                'product_id'                  => $booking['product_id'],
-                'product_package_id'          => $booking['product_package_id'] ?? null,
-                'product_package_detail_id'   => $booking['product_package_detail_id'] ?? null,
+            $customerBankName    = $validated['customer_bank_name'] ?? ($normalizedMethod ? ($bankMap[$normalizedMethod] ?? strtoupper($normalizedMethod)) : 'N/A');
+            $customerBankAccount = (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? ''));
+            $customerBankNumber  = (string)($validated['customer_bank_number']  ?? '');
 
-                'duration'                    => $durationForDb, // kompat lama
-                'price'                       => $priceForDb,    // kompat lama (field 'price' di subscriptions)
-                'total_tax_amount'            => $booking['total_ppn'] ?? 0, // JANGAN ubah
-                'total_amount'                => $booking['total_amount'],
+            // ===== Snapshot pricing =====
+            $perSeat   = (int)($booking['price_per_person'] ?? $booking['price'] ?? 0); // per-seat untuk sharing; total untuk private
+            $seats     = (int)($booking['seats'] ?? ($package->seats ?? 1));
+            $isPrivate = (bool)($package->is_private ?? false);
 
-                'is_paid'                     => false,
+            $durationForDb = (int)(
+                $booking['duration_value']
+                ?? (is_numeric($booking['duration'] ?? null)
+                    ? $booking['duration']
+                    : preg_replace('/\D+/', '', (string)($booking['duration'] ?? 0))
+                )
+            );
+
+            $subtotalPerSeat   = $perSeat;                            // basis diskon (sesuai requirement)
+            $subtotalOverall   = $isPrivate ? $perSeat : ($perSeat * max(1, $seats));
+
+            // ===== Kupon dari session (jika ada) =====
+            $couponIdInSession   = $booking['coupon_id']      ?? null;
+            $couponCodeInSession = $booking['coupon_code']    ?? ($booking['coupon'] ?? null);
+            $discountInSession   = isset($booking['discount_amount']) ? (int)$booking['discount_amount'] : null; // overall
+            $totalInSession      = isset($booking['total_amount'])    ? (int)$booking['total_amount']    : null; // overall
+
+            /** @var \App\Models\Coupon|null $coupon */
+            $coupon        = null;
+            $discountTotal = 0;   // overall discount
+            $finalTotal    = null; // overall total
+
+            if ($couponIdInSession) {
+                $coupon = \App\Models\Coupon::find($couponIdInSession);
+            } elseif (!empty($couponCodeInSession)) {
+                $coupon = \App\Models\Coupon::where('code', trim($couponCodeInSession))->first();
+            }
+
+            if ($coupon) {
+                // Jika controller sudah menghitung (overall), pakai itu
+                if (!is_null($discountInSession) || !is_null($totalInSession)) {
+                    $finalTotal    = !is_null($totalInSession) ? (int)$totalInSession : max(0, $subtotalOverall - (int)$discountInSession);
+                    $discountTotal = !is_null($discountInSession) ? (int)$discountInSession : max(0, $subtotalOverall - $finalTotal);
+                } else {
+                    // Hitung di sini: DISKON PER SEAT untuk sharing
+                    $packageType = $isPrivate ? 'private' : 'sharing';
+                    $check = $coupon->validateFor(
+                        productId: (int)$product->id,
+                        subtotal: (int)$subtotalPerSeat,       // per-seat basis!
+                        packageType: $packageType,
+                        customerEmail: (string)($booking['email'] ?? '')
+                    );
+
+                    if (!empty($check['ok'])) {
+                        $perSeatDiscount = (int)($check['discount'] ?? 0);
+                        $perSeatTotal    = (int)($check['total']    ?? $subtotalPerSeat);
+
+                        $discountTotal = $isPrivate ? $perSeatDiscount : ($perSeatDiscount * max(1, $seats));
+                        $finalTotal    = $isPrivate ? $perSeatTotal    : ($perSeatTotal    * max(1, $seats));
+                    } else {
+                        // kupon tidak valid → abaikan
+                        $coupon        = null;
+                        $discountTotal = 0;
+                        $finalTotal    = null;
+                    }
+                }
+            }
+
+            if (is_null($finalTotal)) {
+                // tanpa kupon
+                $finalTotal = $subtotalOverall;
+            }
+            $finalTotal    = max(0, (int)$finalTotal);
+            $discountTotal = max(0, (int)$discountTotal);
+
+            // ===== Simpan subscription =====
+            /** @var \App\Models\ProductSubscription $sub */
+            $sub = \App\Models\ProductSubscription::create([
+                'user_id'                   => Auth::id(),
+                'name'                      => $booking['name'],
+                'email'                     => $booking['email'],
+                'phone'                     => $booking['phone'],
+                'product_id'                => $booking['product_id'],
+                'product_package_id'        => $booking['product_package_id'] ?? null,
+                'product_package_detail_id' => $booking['product_package_detail_id'] ?? null,
+                'duration'                  => $durationForDb,
+                'price'                     => $perSeat,       // unit price: per-seat (sharing) / total (private)
+                'total_amount'              => $finalTotal,    // overall total setelah diskon
+                'customer_bank_name'        => $customerBankName,
+                'customer_bank_account'     => $customerBankAccount,
+                'customer_bank_number'      => $customerBankNumber,
+                'payment_method'            => $normalizedMethod,
+                'is_paid'                   => true, // auto-approve
+                'coupon_id'                 => $coupon?->id,
+                'coupon_code'               => $coupon?->code,
+                'discount_amount'           => $discountTotal, // overall discount
             ]);
 
-            $sub = ProductSubscription::create($payload);
+            // ===== Catat pemakaian kupon (single source, idempotent) =====
+            if ($coupon && $discountTotal > 0) {
+                \App\Models\CouponUsage::firstOrCreate(
+                    [
+                        'coupon_id'               => $coupon->id,
+                        'product_subscription_id' => $sub->id,
+                    ],
+                    [
+                        'email'           => $sub->email,
+                        'phone'           => $sub->phone,
+                        'discount_amount' => (int)$discountTotal,
+                        'used_at'         => now(),
+                    ]
+                );
+            }
 
-            // Catatan: penempatan ke grup masih setelah verifikasi pembayaran (sesuai catatan Anda).
-            // Jika ingin otomatis: $this->placeToGroupByPackage($sub->id, $payload['product_package_id']);
+            // Auto place ke group
+            $this->autoPlaceToGroup($sub);
 
             return $sub->id;
         });
+
+        // === AFTER COMMIT ===
+        try {
+            $sub = \App\Models\ProductSubscription::with('product')->find($subId);
+            if ($sub) {
+                // Notifikasi admin
+                try {
+                    $admins = \App\Models\User::where('is_admin', true)->get();
+                    if ($admins->isNotEmpty()) {
+                        \Illuminate\Support\Facades\Notification::send(
+                            $admins,
+                            new \App\Notifications\Admin\NewSubscriptionCreated($sub)
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Send admin notification failed', ['error' => $e->getMessage()]);
+                }
+
+                // Email ke customer
+                try {
+                    \Illuminate\Support\Facades\Notification::route('mail', $sub->email)
+                        ->notify(new \App\Notifications\Customer\OrderConfirmed($sub));
+                } catch (\Throwable $e) {
+                    Log::warning('Send customer email failed', ['error' => $e->getMessage()]);
+                }
+
+                // ❌ Blok WA Fonnte dihapus sesuai permintaan
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Post-commit handlers failed', ['error' => $e->getMessage()]);
+        }
+
+        return $subId;
     }
 
     public function getBookingDetailsWithGroupAndCapacity(array $validatedData): ?array
     {
         $booking = ProductSubscription::with(['product'])
             ->where('booking_trx_id', $validatedData['booking_trx_id'])
+            ->when(!empty($validatedData['phone']), fn($q) => $q->where('phone', $validatedData['phone']))
             ->first();
 
         if (!$booking) return null;
 
-        $participant = GroupParticipant::where('booking_trx_id', $booking->booking_trx_id)->first();
-        $subscriptionGroup = null;
+        // 1) Skema baru: link langsung di subscription_groups
+        $subscriptionGroup = SubscriptionGroup::where('product_subscription_id', $booking->id)
+            ->with(['groupParticipants', 'groupMessages'])
+            ->first();
 
-        if ($participant) {
-            $subscriptionGroup = $participant->subscriptionGroup()
-                ->with(['groupParticipants', 'groupMessages'])
-                ->first();
+        // 2) Fallback skema lama: cari via group_participants (PASTIKAN tidak pakai kolom yang tidak ada)
+        if (!$subscriptionGroup) {
+            $participant = GroupParticipant::where('booking_trx_id', $booking->booking_trx_id)->first();
+
+            if ($participant) {
+                $subscriptionGroup = $participant->subscriptionGroup()
+                    ->with(['groupParticipants', 'groupMessages'])
+                    ->first();
+            }
         }
 
+        // Kapasitas
         $productCapacity = 0;
-        if ($subscriptionGroup && $subscriptionGroup->product_package_id) {
-            $pkg = ProductPackage::find($subscriptionGroup->product_package_id);
-            if ($pkg && $pkg->seats) $productCapacity = (int) $pkg->seats;
+        if ($subscriptionGroup) {
+            if (!empty($subscriptionGroup->max_capacity)) {
+                $productCapacity = (int) $subscriptionGroup->max_capacity;
+            } elseif (!empty($subscriptionGroup->product_package_id)) {
+                $pkg = ProductPackage::find($subscriptionGroup->product_package_id);
+                if ($pkg && $pkg->seats) $productCapacity = (int) $pkg->seats;
+            }
         }
         if ($productCapacity <= 0) {
             $productCapacity = (int) ($booking->product->capacity ?? 1);
         }
 
-        $totalparticipants = $subscriptionGroup ? $subscriptionGroup->groupParticipants->count() : 0;
-        $remainingSlots    = max(0, $productCapacity - $totalparticipants);
+        // Jumlah peserta
+        $totalparticipants = 0;
+        if ($subscriptionGroup) {
+            $totalparticipants = $subscriptionGroup->groupParticipants
+                ? $subscriptionGroup->groupParticipants->count()
+                : ((int) ($subscriptionGroup->participant_count ?? 0));
+        }
+
+        $remainingSlots = max(0, $productCapacity - $totalparticipants);
 
         return [
-            'bookingDetails'     => $booking,
-            'subscriptionGroup'  => $subscriptionGroup,
-            'productCapacity'    => $productCapacity,
-            'totalparticipants'  => $totalparticipants,
-            'remainingSlots'     => $remainingSlots,
+            'bookingDetails'    => $booking,
+            'subscriptionGroup' => $subscriptionGroup,
+            'productCapacity'   => $productCapacity,
+            'totalparticipants' => $totalparticipants,
+            'remainingSlots'    => $remainingSlots,
         ];
     }
 
@@ -252,28 +566,36 @@ class BookingService
         $sub = ProductSubscription::findOrFail($subscriptionId);
         $cap = max((int) ($package->seats ?? 1), 1);
 
+        $nextSeq = (int) DB::table('subscription_groups')
+            ->where('product_id', $sub->product_id)
+            ->lockForUpdate()
+            ->max('seq_no');
+
         if (!empty($package->is_private)) {
-            // Private: selalu grup baru
             $group = SubscriptionGroup::create([
-                'product_id'         => $sub->product_id,
-                'product_package_id' => $package->id,
-                'max_capacity'       => $cap,
-                'status'             => 'active',
+                'product_id'               => $sub->product_id,
+                'product_subscription_id'  => $sub->id,
+                'product_package_id'       => $package->id,
+                'max_capacity'             => $cap,
+                'participant_count'        => 0,
+                'seq_no'                   => $nextSeq + 1,
             ]);
         } else {
-            // Patungan: cari grup yang belum penuh
             $group = SubscriptionGroup::where('product_id', $sub->product_id)
                 ->where('product_package_id', $package->id)
-                ->whereColumn('current_capacity', '<', 'max_capacity')
+                ->whereColumn('participant_count', '<', 'max_capacity')
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->first();
 
             if (!$group) {
                 $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
                 ]);
             }
         }
@@ -284,7 +606,7 @@ class BookingService
             'email'                   => $sub->email,
         ]);
 
-        $group->increment('current_capacity');
+        $group->increment('participant_count');
     }
 
     public function placeToGroupByPackage(int $productSubscriptionId, int $productPackageId): SubscriptionGroup
@@ -297,34 +619,42 @@ class BookingService
                 ->where('is_enabled', true)
                 ->firstOrFail();
 
-            // Gunakan is_private (tetap kompatibel bila field 'type' ada)
             $isPrivate = isset($package->is_private)
                 ? (bool) $package->is_private
                 : ($package->type ?? null) === 'private';
 
             $cap = max((int) ($package->seats ?? 1), 1);
 
+            $nextSeq = (int) DB::table('subscription_groups')
+                ->where('product_id', $sub->product_id)
+                ->lockForUpdate()
+                ->max('seq_no');
+
             if ($isPrivate) {
                 $group = SubscriptionGroup::create([
-                    'product_id'         => $sub->product_id,
-                    'product_package_id' => $package->id,
-                    'max_capacity'       => $cap,
-                    'status'             => 'active',
+                    'product_id'               => $sub->product_id,
+                    'product_subscription_id'  => $sub->id,
+                    'product_package_id'       => $package->id,
+                    'max_capacity'             => $cap,
+                    'participant_count'        => 0,
+                    'seq_no'                   => $nextSeq + 1,
                 ]);
             } else {
                 $group = SubscriptionGroup::where('product_id', $sub->product_id)
                     ->where('product_package_id', $package->id)
-                    ->whereColumn('current_capacity', '<', 'max_capacity')
+                    ->whereColumn('participant_count', '<', 'max_capacity')
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->first();
 
                 if (!$group) {
                     $group = SubscriptionGroup::create([
-                        'product_id'         => $sub->product_id,
-                        'product_package_id' => $package->id,
-                        'max_capacity'       => $cap,
-                        'status'             => 'active',
+                        'product_id'               => $sub->product_id,
+                        'product_subscription_id'  => $sub->id,
+                        'product_package_id'       => $package->id,
+                        'max_capacity'             => $cap,
+                        'participant_count'        => 0,
+                        'seq_no'                   => $nextSeq + 1,
                     ]);
                 }
             }
@@ -335,9 +665,133 @@ class BookingService
                 'email'                   => $sub->email,
             ]);
 
-            $group->increment('current_capacity');
+            $group->increment('participant_count');
 
             return $group;
         });
+    }
+
+
+    public function getGroupsByProductForDetails(int $productId): array
+    {
+        // Ambil grup skema BARU: punya product_subscription_id (tanpa product_package_id)
+        $newGroups = \App\Models\SubscriptionGroup::query()
+            ->where('product_id', $productId)
+            ->whereNotNull('product_subscription_id')
+            ->with(['groupParticipants']) // load peserta
+            ->get();
+
+        // Join ke ProductSubscription agar tahu package_id-nya
+        $newGroupsMapped = $newGroups->map(function ($g) {
+            $sub = \App\Models\ProductSubscription::select(['id', 'product_package_id'])
+                ->find($g->product_subscription_id);
+
+            // Jika tidak ketemu, fallback package_id = null
+            $pkgId = $sub?->product_package_id;
+
+            return [
+                'group'                => $g,
+                'product_package_id'   => $pkgId,
+                'max_capacity'         => (int)($g->max_capacity ?? 0),
+                'participant_count'    => $g->groupParticipants?->count()
+                    ?? (int)($g->participant_count ?? 0),
+                'seq_no'              => (int)($g->seq_no ?? 0),
+                'schema'               => 'new',
+            ];
+        });
+
+        // Ambil grup skema LAMA: punya product_package_id langsung
+        $oldGroups = \App\Models\SubscriptionGroup::query()
+            ->where('product_id', $productId)
+            ->whereNotNull('product_package_id')
+            ->with(['groupParticipants'])
+            ->get()
+            ->map(function ($g) {
+                return [
+                    'group'                => $g,
+                    'product_package_id'   => (int)$g->product_package_id,
+                    'max_capacity'         => (int)($g->max_capacity ?? 0),
+                    // beberapa skema lama pakai current_capacity/participant_count
+                    'participant_count'    => $g->groupParticipants?->count()
+                        ?? (int)($g->participant_count ?? 0)
+                        ?? (int)($g->current_capacity ?? 0),
+                    'seq_no'              => (int)($g->seq_no ?? 0),
+                    'schema'               => 'old',
+                ];
+            });
+
+        $all = $newGroupsMapped->merge($oldGroups)
+            // buang grup yang tidak bisa dipetakan ke package manapun
+            ->filter(fn($x) => !empty($x['product_package_id']))
+            ->values();
+
+        // Kelompokkan per product_package_id
+        $grouped = $all->groupBy('product_package_id')->map(function ($items) {
+            return $items
+                ->sortBy(function ($x) {
+                    $seq = (int)($x['seq_no'] ?? 0);
+                    // kalau belum ada seq_no, urutkan pakai id group biar stabil
+                    return $seq > 0 ? $seq : ($x['group']->id ?? PHP_INT_MAX);
+                })
+                ->map(function ($row) {
+                    $g = $row['group'];
+                    $participants = $g->groupParticipants ?? collect();
+                    return [
+                        'id'                => $g->id,
+                        'seq_no'            => (int)($row['seq_no'] ?? 0), // <-- ikutkan
+                        'max_capacity'      => (int)$row['max_capacity'],
+                        'participant_count' => (int)$row['participant_count'],
+                        'participants'      => $participants,
+                        'schema'            => $row['schema'],
+                    ];
+                })
+                ->values();
+        })->toArray();
+
+
+        // Hasil: [ package_id => [ [id, max_capacity, participant_count, participants, schema], ... ] ]
+        return $grouped;
+    }
+
+    protected function findValidCoupon(?string $rawCode, Product $product, ?ProductPackage $package, int $subtotal, string $email): ?\App\Models\Coupon
+    {
+        if (!$rawCode) return null;
+
+        $code = mb_strtoupper(trim($rawCode)); // case-insensitive
+        $coupon = \App\Models\Coupon::whereRaw('UPPER(code)=?', [$code])->first();
+        if (!$coupon) return null;
+
+        if (!$coupon->is_active || !$coupon->isWithinWindow()) return null;
+
+        // scope by product (null = global, otherwise must match)
+        if ($coupon->product_id && (int)$coupon->product_id !== (int)$product->id) return null;
+
+        // minimal amount
+        if ($subtotal < (int)$coupon->min_amount) return null;
+
+        // batas total penggunaan
+        if (!is_null($coupon->max_uses) && $coupon->usage_count >= $coupon->max_uses) return null;
+
+        // batas per user
+        if (!is_null($coupon->max_uses_per_user)) {
+            $used = \App\Models\CouponRedemption::where('coupon_id', $coupon->id)->where('email', $email)->count();
+            if ($used >= $coupon->max_uses_per_user) return null;
+        }
+
+        // batasi tipe paket (sharing/private)
+        if ($coupon->only_sharing && !($package && !$package->is_private)) return null;
+        if ($coupon->only_private && !($package && $package->is_private)) return null;
+
+        return $coupon;
+    }
+
+    protected function computeDiscount(\App\Models\Coupon $coupon, int $subtotal): int
+    {
+        if ($coupon->type === 'percent') {
+            $pct = max(0, min(100, (int)$coupon->value));
+            return (int) floor($subtotal * $pct / 100);
+        }
+        // fixed
+        return max(0, min($subtotal, (int)$coupon->value));
     }
 }

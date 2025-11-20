@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Services\FrontService;
+use App\Services\BookingService;
 
 class FrontController extends Controller
 {
@@ -51,34 +52,26 @@ class FrontController extends Controller
         ]);
     }
 
-    public function details(Product $product)
+    public function details(Product $product, BookingService $bookingService)
     {
+        // load relasi yang dibutuhkan oleh view
         $product->load(['keypoints', 'packages.details']);
 
+        // paket aktif + detail aktif, berurutan
         $packages = $product->packages()
             ->where('is_enabled', true)
             ->with(['details' => fn($q) => $q->where('is_active', true)->orderBy('price')])
             ->orderBy('id')
             ->get();
 
-        // $defaultPackage = $packages->firstWhere('is_default', true) ?? $packages->first();
+        // harga dasar (tetap seperti sebelumnya)
+        $price      = (int) $product->price_per_person;
+        $grandTotal = $price;
 
-        $ppn = 0.11;
-        $price = $product->price_per_person;
+        // 🔸 ambil seluruh grup, dikelompokkan per product_package_id (untuk Group Patungan tab)
+        $groupsByPackage = $bookingService->getGroupsByProductForDetails($product->id);
 
-        $totalPpn = $price * $ppn;
-
-        // if ($defaultPackage) {
-        //     $price = $defaultPackage->type === 'patungan'
-        //         ? (int) ($defaultPackage->price_per_seat ?? 0)
-        //         : (int) ($defaultPackage->price_total ?? 0);
-        // } else {
-        //     $price = (int) ($product->price_per_person ?? 0);
-        // }
-
-        $grandTotal = $totalPpn + $price;
-        // $grandTotal = $price;
-
-        return view('front.details', compact('product', 'packages', 'grandTotal', 'totalPpn'));
+        // kirim ke view
+        return view('front.details', compact('product', 'packages', 'grandTotal', 'groupsByPackage'));
     }
 }

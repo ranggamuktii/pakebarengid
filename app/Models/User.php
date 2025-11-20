@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
+use Filament\Panel;
+use App\Mail\VerifyEmailCode;
+use Illuminate\Support\Facades\Mail;
+use App\Models\EmailVerificationCode;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+
+
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -21,8 +28,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
-        'role'
+        'role',
+        'is_admin',
     ];
+    protected $casts = ['email_verified_at' => 'datetime', 'is_admin' => 'boolean'];
+
 
     /**
      * The attributes that should be hidden for serialization.
@@ -36,9 +46,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return (bool) ($this->is_admin ?? false) || ($this->role ?? null) === 'admin';
     }
 
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin(); // non-admin otomatis ditolak ke panel admin
+    }
     /**
      * Get the attributes that should be cast.
      *
@@ -50,5 +64,29 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->hasVerifiedEmail()) return;
+
+        $record = EmailVerificationCode::firstOrNew(['user_id' => $this->id]);
+
+        // throttle 60 detik biar nggak spam
+        if ($record->last_sent_at && now()->diffInSeconds($record->last_sent_at) < 60) {
+            return;
+        }
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $record->fill([
+            'code_hash'    => Hash::make($code),
+            'expires_at'   => now()->addMinutes(10),
+            'attempts'     => 0,
+            'max_attempts' => 5,
+            'last_sent_at' => now(),
+        ])->save();
+
+        Mail::to($this->email)->send(new VerifyEmailCode($code));
     }
 }

@@ -14,6 +14,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\Action;
 
 class ProductsTable
@@ -36,8 +37,8 @@ class ProductsTable
                     ->label('Popular'),
                 TextColumn::make('packages_count')
                     ->counts('packages')->label('Jumlah Paket')->sortable(),
-                IconColumn::make('enable_patungan')->label('Patungan')->boolean(),
-                IconColumn::make('enable_private')->label('Private')->boolean(),
+                // IconColumn::make('enable_patungan')->label('Patungan')->boolean(),
+                // IconColumn::make('enable_private')->label('Private')->boolean(),
             ])
             ->filters([
                 TrashedFilter::make(),
@@ -45,9 +46,10 @@ class ProductsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-                Action::make('kelolaPaket')
-                    ->label('Kelola Paket')
-                    ->url(fn($record) => ProductResource::getUrl('edit', ['record' => $record])),
+                DeleteAction::make(),
+                // Action::make('kelolaPaket')
+                //     ->label('Kelola Paket')
+                //     ->url(fn($record) => ProductResource::getUrl('edit', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

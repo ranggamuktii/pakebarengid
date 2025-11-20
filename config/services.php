@@ -35,4 +35,33 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'enabled' => (bool) env('FONNTE_ENABLED', false),
+        'token'   => env('FONNTE_TOKEN'),
+        'base'    => rtrim(env('FONNTE_BASE_URL', 'https://api.fonnte.com'), '/'),
+        'country' => env('FONNTE_DEFAULT_COUNTRY', '62'),
+    ],
+
+    'support' => [
+        'whatsapp' => env('SUPPORT_WHATSAPP', '6285117309055'),
+        'email'    => env('SUPPORT_EMAIL', 'pakebareng.id@gmail.com'),
+        'website'  => rtrim(env('APP_URL', 'https://pakebareng.id'), '/'),
+        'promo'    => env('PROMO_CODE', 'PESANLAGI10'),
+    ],
+
+
+    'google' => [
+        'client_id'     => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect'      => env('GOOGLE_REDIRECT_URI'),
+        'scope'         => ['openid', 'profile', 'email'],
+        'prompt'        => 'select_account',
+    ],
+    'midtrans' => [
+        'merchant_id'   => env('MIDTRANS_MERCHANT_ID'),
+        'server_key'    => env('MIDTRANS_SERVER_KEY'),
+        'client_key'    => env('MIDTRANS_CLIENT_KEY'),
+        'is_production'  => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
 ];

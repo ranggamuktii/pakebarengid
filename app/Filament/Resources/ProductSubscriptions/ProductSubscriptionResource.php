@@ -24,6 +24,8 @@ class ProductSubscriptionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
     protected static UnitEnum|string|null $navigationGroup = 'Transactions';
+    protected static ?int    $navigationSort  = 3;
+
 
     public static function getNavigationBadge(): ?string
     {

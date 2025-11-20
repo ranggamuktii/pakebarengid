@@ -13,6 +13,10 @@
     }
     $palette = ['#007B9D', '#FF7A00', '#4F46E5', '#059669', '#EF4444', '#0EA5E9'];
     $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
+    $displayName = $isAuth ? trim($user->name ?? '') : '';
+    if ($displayName === '') {
+        $displayName = $isAuth ? (explode('@', $user->email ?? 'Akun Saya')[0] ?: 'Akun Saya') : 'Akun Saya';
+    }
 @endphp
 
 {{-- 
@@ -77,23 +81,23 @@
 
             <ul class="items-center hidden gap-8 lg:flex">
                 <li>
-                    <a href="#"
+                    <a href="{{ url('/#Products') }}"
                         class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-green">Layanan</a>
                 </li>
                 <li class="h-5 border-l-2 border-patungan-border"></li>
                 <li>
-                    <a href="#How-It-Works"
+                    <a href="{{ url('/#How-It-Works') }}"
                         class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-green">Cara
                         Pesan</a>
                 </li>
                 <li class="h-5 border-l-2 border-patungan-border"></li>
                 <li>
-                    <a href="#Happy-Customer"
+                    <a href="{{ url('/#Happy-Customer') }}"
                         class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-green">Testimoni</a>
                 </li>
                 <li class="h-5 border-l-2 border-patungan-border"></li>
                 <li>
-                    <a href="#FAQ"
+                    <a href="{{ url('/#FAQ') }}"
                         class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-green">FAQ</a>
                 </li>
             </ul>
@@ -125,13 +129,13 @@
                         <div id="profile-menu"
                             class="absolute top-full right-0 mt-3 w-[222px] bg-white rounded-xl border border-patungan-border shadow-lg overflow-hidden z-20 transition-all duration-200">
                             <div class="p-2">
-                                <a href="{{ route('dashboard') }}"
-                                    class="flex items-center gap-3 px-3 py-2 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
+                                <a href="{{ route('profile.edit') }}"
+                                    class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
-                                    <span class="font-semibold">Dashboard</span>
+                                    <span class="font-semibold truncate max-w-[160px]">{{ $displayName }}</span>
                                 </a>
                                 <a href="{{ route('subscriptions.index') }}"
                                     class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
@@ -141,14 +145,7 @@
                                     </svg>
                                     <span class="font-semibold">Pesanan Saya</span>
                                 </a>
-                                <a href="{{ route('profile.edit') }}"
-                                    class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                    <span class="font-semibold">Profil</span>
-                                </a>
+
                                 <div class="my-2 border-t border-patungan-border"></div>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
@@ -194,14 +191,14 @@
         </div>
 
         <div class="flex flex-col mb-6 space-y-1">
-            <a href="#"
+            <a href="{{ url('/#Products') }}"
                 class="block px-4 py-3 text-lg font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Layanan</a>
-            <a href="#How-It-Works"
+            <a href="{{ url('/#How-It-Works') }}"
                 class="block px-4 py-3 text-lg font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5">Cara
                 Pesan</a>
-            <a href="#Happy-Customer"
+            <a href="{{ url('/#Happy-Customer') }}"
                 class="block px-4 py-3 text-lg font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5">Testimoni</a>
-            <a href="#FAQ"
+            <a href="{{ url('/#FAQ') }}"
                 class="block px-4 py-3 text-lg font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-green hover:bg-patungan-orange/5">FAQ</a>
         </div>
         <div class="my-4 border-t border-patungan-border/30"></div>
@@ -221,13 +218,12 @@
 
         @auth
             <div class="flex flex-col space-y-1">
-                <a href="{{ route('dashboard') }}"
-                    class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Dashboard</a>
+                <a href="{{ route('profile.edit') }}"
+                    class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">{{ $displayName }}</a>
                 <a href="{{ route('subscriptions.index') }}"
                     class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Pesanan
                     Saya</a>
-                <a href="{{ route('profile.edit') }}"
-                    class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Profil</a>
+
                 <div class="my-2 border-t border-patungan-border/30"></div>
                 <form method="POST" action="{{ route('logout') }}" class="block">
                     @csrf
@@ -305,7 +301,7 @@
                     e.stopPropagation();
                     toggleMenu(mobileMenu);
                     if (profileMenu && profileMenu.hasAttribute('data-open')) toggleMenu(profileMenu,
-                    false);
+                        false);
                 });
             }
             if (closeBtn) {
@@ -319,7 +315,7 @@
             }
             document.addEventListener('click', (e) => {
                 if (profileMenu && profileMenu.hasAttribute('data-open') && !profileMenu.contains(e
-                    .target) && !profileBtn.contains(e.target)) {
+                        .target) && !profileBtn.contains(e.target)) {
                     toggleMenu(profileMenu, false);
                 }
                 if (mobileMenu.hasAttribute('data-open') && e.target === mobileMenu.firstElementChild) {

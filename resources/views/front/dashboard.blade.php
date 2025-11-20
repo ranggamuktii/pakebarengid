@@ -3,6 +3,6 @@
 @extends('layouts.master')
 
 @section('content')
-    {{-- Muat konten dashboard dari partial --}}
-    @include('profile.partials.dashboard-content')
+{{-- Muat konten dashboard dari partial --}}
+@include('profile.partials.dashboard-content')
 @endsection
