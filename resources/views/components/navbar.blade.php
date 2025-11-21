@@ -1,4 +1,5 @@
 @php
+    // --- 1. LOGIC AUTH ---
     $isAuth = auth()->check();
     $user = auth()->user();
     $initials = '';
@@ -17,11 +18,31 @@
     if ($displayName === '') {
         $displayName = $isAuth ? (explode('@', $user->email ?? 'Akun Saya')[0] ?: 'Akun Saya') : 'Akun Saya';
     }
+
+    // --- 2. LOGIC KUPON DINAMIS ---
+    $promoCoupon = \App\Models\Coupon::where('is_active', true)
+        ->where(function ($q) {
+            $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+        })
+        ->where(function ($q) {
+            $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
+        })
+        ->where(function ($q) {
+            $q->whereNull('max_uses')->orWhereColumn('usage_count', '<', 'max_uses');
+        })
+        ->latest('id')
+        ->first();
+
+    // --- 3. LOGIC TIMER ---
+    // Jika ada ends_at, hitung mundur ke sana. Jika tidak, hitung mundur ke tengah malam nanti (Daily Promo effect).
+    $targetTimestamp = 0;
+    if ($promoCoupon) {
+        $targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : now()->endOfDay()->timestamp;
+    }
 @endphp
 
 {{-- 
     SPACER
-    Untuk mencegah konten tertutup header fixed. 
 --}}
 <div class="h-36 md:h-40"></div>
 
@@ -30,46 +51,72 @@
 --}}
 <header class="fixed top-0 left-0 z-50 w-full">
 
-    {{-- === BAGIAN PROMO BAR (BARU - BUTTON HIJAU) === --}}
-    <div class="bg-[#0F082D] text-white border-b border-indigo-900 relative z-50">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-9">
-            <div class="flex items-center justify-between h-14">
+    {{-- === BAGIAN PROMO BAR (DINAMIS) === --}}
+    @if ($promoCoupon)
+        <div class="bg-[#0F082D] text-white border-b border-indigo-900 relative z-50">
+            <div class="max-w-[1280px] mx-auto px-4 md:px-9">
+                <div class="flex items-center justify-between h-14">
 
-                <div class="flex items-center gap-4">
-                    <div
-                        class="hidden md:block transform -rotate-2 bg-pink-500 text-white text-[10px] font-black px-2 py-1 shadow-sm tracking-wide">
-                        TODAY'S SALE
-                    </div>
-
-                    <div class="text-sm font-medium">
-                        <span class="font-bold text-pink-400 md:text-white">Promo UPSKILL</span>
-                        harga kelas menjadi <span class="font-bold">69rb</span>
-                        <span class="hidden ml-1 text-xs text-gray-300 lg:inline">
-                            Gunakan kode promo <span class="font-bold text-white">UPSKILL</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-6">
-                    <div class="items-center hidden gap-2 text-sm font-medium md:flex">
-                        <div class="bg-green-500 rounded-full p-0.5">
-                            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                    d="M5 13l4 4L19 7"></path>
-                            </svg>
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="hidden md:block transform -rotate-2 bg-pink-500 text-white text-[10px] font-black px-2 py-1 shadow-sm tracking-wide">
+                            HOT PROMO
                         </div>
-                        <span>Akses Selamanya</span>
+
+                        <div class="text-sm font-medium">
+                            <span class="font-bold text-pink-400 md:text-white">Spesial Hari Ini</span>
+
+                            <span class="ml-1">
+                                Dapatkan
+                                @if ($promoCoupon->type == 'percent')
+                                    <span class="font-bold text-yellow-300">Diskon
+                                        {{ (int) $promoCoupon->value }}%</span>
+                                @else
+                                    <span class="font-bold text-yellow-300">Potongan Rp
+                                        {{ number_format($promoCoupon->value, 0, ',', '.') }}</span>
+                                @endif
+                                {{ $promoCoupon->product_id ? 'untuk kelas pilihan' : 'untuk semua kelas' }}
+                            </span>
+
+                            <span class="hidden ml-1 text-xs text-gray-300 lg:inline">
+                                Gunakan kode promo <span
+                                    class="font-bold text-white uppercase border border-white/20 px-1 rounded tracking-wider">{{ $promoCoupon->code }}</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <a href="#"
-                        class="bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm font-bold py-1.5 px-5 rounded-full transition shadow-lg shadow-green-500/30">
-                        Ambil Promo
-                    </a>
-                </div>
+                    <div class="flex items-center gap-6">
+                        <div class="items-center hidden gap-2 text-sm font-medium md:flex">
+                            <div class="bg-green-500 rounded-full p-1">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
 
+                            {{-- LOGIC TAMPILAN: JIKA ADA SLOT, TAMPILKAN SLOT. JIKA TIDAK, TAMPILKAN TIMER --}}
+                            <span class="font-bold font-mono tracking-widest text-yellow-300">
+                                @if ($promoCoupon->max_uses)
+                                    Sisa {{ $promoCoupon->max_uses - $promoCoupon->usage_count }} Slot
+                                @else
+                                    {{-- Placeholder Timer --}}
+                                    <span id="promo-timer">00:00:00</span>
+                                @endif
+                            </span>
+                        </div>
+
+                        <button type="button"
+                            onclick="navigator.clipboard.writeText('{{ $promoCoupon->code }}'); alert('Kode {{ $promoCoupon->code }} berhasil disalin!')"
+                            class="bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm font-bold py-1.5 px-5 rounded-full transition shadow-lg shadow-green-500/30 cursor-pointer">
+                            Ambil Promo
+                        </button>
+                    </div>
+
+                </div>
             </div>
         </div>
-    </div>
+    @endif
     {{-- === END PROMO BAR === --}}
 
     {{-- === NAVBAR ORIGINAL === --}}
@@ -264,6 +311,40 @@
 @push('after-scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // --- TIMER LOGIC ---
+            // Mengambil timestamp target dari PHP (dikali 1000 agar jadi miliseconds untuk JS)
+            const targetTime = {{ $targetTimestamp }} * 1000;
+            const timerEl = document.getElementById('promo-timer');
+
+            if (timerEl && targetTime > 0) {
+                const updateTimer = () => {
+                    const now = new Date().getTime();
+                    const distance = targetTime - now;
+
+                    // Jika waktu habis
+                    if (distance < 0) {
+                        timerEl.innerText = "00:00:00";
+                        return;
+                    }
+
+                    // Kalkulasi jam, menit, detik
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    // Format output (tambah 0 di depan jika satuan tunggal)
+                    timerEl.innerText =
+                        (hours < 10 ? "0" + hours : hours) + ":" +
+                        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+                        (seconds < 10 ? "0" + seconds : seconds);
+                };
+
+                // Update setiap 1 detik
+                setInterval(updateTimer, 1000);
+                updateTimer(); // Jalankan langsung biar ga nunggu 1 detik
+            }
+
+            // --- MENU LOGIC (Original) ---
             const profileBtn = document.getElementById('profile-button');
             const profileMenu = document.getElementById('profile-menu');
             const burgerBtn = document.getElementById('nav-hamburger');
