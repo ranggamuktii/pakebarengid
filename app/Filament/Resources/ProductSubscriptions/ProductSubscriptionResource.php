@@ -23,9 +23,9 @@ class ProductSubscriptionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
-    protected static UnitEnum|string|null $navigationGroup = 'Transactions';
+    protected static UnitEnum|string|null $navigationGroup = 'Transaksi';
+    protected static ?string $navigationLabel = 'Langganan Produk';
     protected static ?int    $navigationSort  = 3;
-
 
     public static function getNavigationBadge(): ?string
     {
@@ -40,6 +40,14 @@ class ProductSubscriptionResource extends Resource
     public static function table(Table $table): Table
     {
         return ProductSubscriptionsTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with([
+                'product:id,name,photo',
+            ]);
     }
 
     public static function getRelations(): array

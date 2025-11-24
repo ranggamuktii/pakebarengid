@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use App\Http\Controllers\AdminTwoFactorController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -60,6 +61,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('front.booking_finished')
         ->middleware('can:view,productSubscription');
 
+    // legacy payment route removed — payment is handled inside booking page now
+
     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
         ->name('front.check_booking_auto')
         ->middleware('signed');
@@ -67,11 +70,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
         ->name('coupons.validate');
 
-    // if (config('services.fonnte.enabled')) {
-    //     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
-    //         ->name('front.check_booking_auto')
-    //         ->middleware('signed');
-    // }
+    Route::get('/midtrans/status/{productSubscription}', [MidtransController::class, 'status'])
+        ->name('midtrans.status')
+        ->middleware('can:view,productSubscription');
 });
 
 require __DIR__ . '/auth.php';
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/2fa', [AdminTwoFactorController::class, 'show'])->name('admin.2fa.show');
+    Route::post('/admin/2fa/send', [AdminTwoFactorController::class, 'send'])->name('admin.2fa.send');
+    Route::post('/admin/2fa/verify', [AdminTwoFactorController::class, 'verify'])->name('admin.2fa.verify');
+});

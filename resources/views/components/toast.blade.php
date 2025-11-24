@@ -8,7 +8,8 @@
 @php
 $type = $toast['type'] ?? ($errors->any() ? 'error' : 'info');
 $title = $toast['title'] ?? ($errors->any() ? 'Terjadi kesalahan' : 'Info');
-$message = $toast['message'] ?? ($errors->first() ?? '');
+// Only show custom message if no validation errors, to prevent duplication
+$message = $errors->any() ? '' : ($toast['message'] ?? '');
 $colors = [
 'success' => ['bg'=>'bg-green-50','border'=>'border-green-200','text'=>'text-green-700'],
 'error' => ['bg'=>'bg-red-50','border'=>'border-red-200','text'=>'text-red-700'],

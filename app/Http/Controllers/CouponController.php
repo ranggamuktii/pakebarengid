@@ -14,8 +14,7 @@ class CouponController extends Controller
             'code'         => ['required', 'string', 'max:50'],
             'product_id'   => ['required', 'integer'],
             'subtotal'     => ['required', 'integer', 'min:0'],
-            'package_type' => ['required', 'in:sharing,private'],
-            'email'        => ['nullable', 'email'], // optional; kalau ada, bagus utk limit per user
+            'email'        => ['nullable', 'email'],
         ]);
 
         // cari case-insensitive
@@ -31,7 +30,6 @@ class CouponController extends Controller
         $res = $coupon->validateFor(
             productId: (int)$data['product_id'],
             subtotal: (int)$data['subtotal'],
-            packageType: $data['package_type'],
             customerEmail: (string)$email
         );
 
@@ -42,18 +40,18 @@ class CouponController extends Controller
             ], 422);
         }
 
-        // bisa di-load karena sudah ada relasi product()
-        $coupon->load('product:id,name');
+        $coupon->load('products:id,name');
 
         return response()->json([
             'ok'      => true,
             'coupon'  => [
-                'id'    => $coupon->id,
-                'code'  => $coupon->code,
-                'type'  => $coupon->type,
-                'value' => (int)$coupon->value,
-                'applies_to' => $coupon->applies_to ?: 'both',
-                'product' => $coupon->product ? ['id' => $coupon->product->id, 'name' => $coupon->product->name] : null,
+                'id'            => $coupon->id,
+                'code'          => $coupon->code,
+                'type'          => $coupon->type,
+                'value'         => (int)$coupon->value,
+                'is_global'     => (bool) $coupon->is_global,
+                'products'      => $coupon->is_global ? null : $coupon->products->map(fn($p) => ['id' => $p->id, 'name' => $p->name])->values(),
+                'feature_badge' => $coupon->feature_badge,
             ],
             'pricing' => [
                 'subtotal' => (int)$data['subtotal'],

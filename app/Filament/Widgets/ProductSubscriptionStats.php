@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use App\Models\ProductSubscription;
+use Illuminate\Support\Facades\Cache;
 
 class ProductSubscriptionStats extends StatsOverviewWidget
 {
@@ -14,9 +15,21 @@ class ProductSubscriptionStats extends StatsOverviewWidget
     }
     protected function getStats(): array
     {
-        $totalTransactions = ProductSubscription::count();
-        $approvedTransactions = ProductSubscription::where('is_paid', true)->count();
-        $totalRevenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
+        $stats = Cache::remember('product_subscription_stats', 60, function () {
+            $totalTransactions = ProductSubscription::count();
+
+            $approvedQuery = ProductSubscription::where('is_paid', true);
+
+            return [
+                'totalTransactions' => $totalTransactions,
+                'approvedTransactions' => (clone $approvedQuery)->count(),
+                'totalRevenue' => (clone $approvedQuery)->sum('total_amount'),
+            ];
+        });
+
+        $totalTransactions = $stats['totalTransactions'];
+        $approvedTransactions = $stats['approvedTransactions'];
+        $totalRevenue = $stats['totalRevenue'];
 
         return [
             Stat::make('Total Transactions', $totalTransactions)

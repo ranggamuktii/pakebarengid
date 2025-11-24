@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path(env('FILAMENT_ADMIN_PATH', 'pakebareng-admin'))
             ->login()
             ->authGuard('web')
             ->colors([
@@ -57,11 +57,10 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
                 Notifications::class
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 DashboardStats::class,
-                CustomersPerMonthChart::class,
-                OrdersPerMonthChart::class,
+                // CustomersPerMonthChart::class,
+                // OrdersPerMonthChart::class,
                 LatestOrders::class,
                 // ProductSubscriptionStats::class,
                 // AccountWidget::class,
@@ -81,6 +80,9 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 \App\Http\Middleware\EnsureAdmin::class,
+                \App\Http\Middleware\EnsureAdminTwoFactor::class,
+                \App\Http\Middleware\RestrictAdminByIp::class,
+                \App\Http\Middleware\EnsureAdminSecret::class,
             ]);
     }
 }

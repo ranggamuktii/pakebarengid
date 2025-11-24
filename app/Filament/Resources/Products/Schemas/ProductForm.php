@@ -101,6 +101,7 @@ class ProductForm
 
                 Fieldset::make('Paket Produk')
                     ->columnSpanFull()
+                    ->columns(1)
                     ->schema([
 
                         Hidden::make('id')->dehydrated(false)->default(fn(?Model $record) => $record?->id),
@@ -142,14 +143,13 @@ class ProductForm
                             }),
 
 
-                        // === KOLOM KIRI: PAKET SHARING ===
-                        Fieldset::make('Paket Sharing')
+                        Fieldset::make('Daftar Paket')
                             ->columns(1)
                             ->schema([
                                 Repeater::make('packages')
                                     ->relationship('packages')
-                                    ->label('Daftar Paket')
-                                    ->addActionLabel('Tambah Paket Sharing')
+                                    ->label('Paket Produk')
+                                    ->addActionLabel('Tambah Paket')
                                     ->collapsed()
                                     ->minItems(1)
                                     ->columns(2)
@@ -166,7 +166,7 @@ class ProductForm
 
                                         Hidden::make('type')
                                             ->dehydrated()
-                                            ->default(fn($get) => ((int)($get('seats') ?? 1) === 1) ? 'private' : 'patungan'),
+                                            ->default('private'),
 
                                         Hidden::make('is_private')
                                             ->dehydrated()
@@ -224,78 +224,7 @@ class ProductForm
                                         },
                                     ]),
                             ])
-                            ->columnSpan(1),
-
-                        // === KOLOM KANAN: PAKET PATUNGAN ===
-                        Fieldset::make('Paket Patungan')
-                            ->columns(2)
-                            ->schema([
-                                TextInput::make('patungan_name')
-                                    ->label('Nama Paket')
-                                    ->default('Sharing Pakebareng')
-                                    ->disabled(),
-
-                                TextInput::make('patungan_price')
-                                    ->label('Harga Total')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->live()
-                                    ->required(fn($get) => (bool) $get('patungan_is_enabled'))
-                                    ->afterStateUpdated(function (callable $get, callable $set) {
-                                        $price  = (int) ($get('patungan_price') ?? 0);
-                                        $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
-                                        $set('patungan_price_per_person', (int) floor($price / $seats));
-                                    }),
-
-                                TextInput::make('patungan_capacity')
-                                    ->label('Jumlah Orang')
-                                    ->numeric()
-                                    ->minValue(1)
-                                    ->live()
-                                    ->required(fn($get) => (bool) $get('patungan_is_enabled'))
-                                    ->afterStateUpdated(function (callable $get, callable $set) {
-                                        $price  = (int) ($get('patungan_price') ?? 0);
-                                        $seats  = max(1, (int) ($get('patungan_capacity') ?? 1));
-                                        $set('patungan_price_per_person', (int) floor($price / $seats));
-                                    }),
-
-                                TextInput::make('patungan_price_per_person')
-                                    ->label('Harga per Orang')
-                                    ->numeric()
-                                    ->readOnly()
-                                    ->minValue(0)
-                                    ->dehydrated(false),
-
-                                TextInput::make('patungan_duration_value')
-                                    ->label('Durasi')
-                                    ->numeric()
-                                    ->minValue(1)
-                                    ->required(fn($get) => (bool) $get('patungan_is_enabled')),
-
-                                Select::make('patungan_duration_unit')
-                                    ->label('Satuan Durasi')
-                                    ->options([
-                                        'hour' => 'Jam',
-                                        'day' => 'Hari',
-                                        'week' => 'Minggu',
-                                        'month' => 'Bulan',
-                                        'cycle' => 'Siklus',
-                                        'lifetime' => 'Seumur Hidup',
-                                    ])
-                                    ->default('month')
-                                    ->required(fn($get) => (bool) $get('patungan_is_enabled')),
-
-                                Toggle::make('patungan_is_enabled')
-                                    ->label('Aktifkan Paket Patungan')
-                                    ->default(true)
-                                    ->columnSpanFull(),
-
-                                // Toggle::make('patungan_is_popular')
-                                //     ->label('Tandai populer (unik)')
-                                //     ->default(false)
-
-                            ])
-                            ->columnSpan(1),
+                            ->columnSpanFull(),
                     ]),
             ]);
     }

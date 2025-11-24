@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Services\FrontService;
-use App\Services\BookingService;
 
 class FrontController extends Controller
 {
@@ -52,7 +51,7 @@ class FrontController extends Controller
         ]);
     }
 
-    public function details(Product $product, BookingService $bookingService)
+    public function details(Product $product)
     {
         // load relasi yang dibutuhkan oleh view
         $product->load(['keypoints', 'packages.details']);
@@ -64,14 +63,6 @@ class FrontController extends Controller
             ->orderBy('id')
             ->get();
 
-        // harga dasar (tetap seperti sebelumnya)
-        $price      = (int) $product->price_per_person;
-        $grandTotal = $price;
-
-        // 🔸 ambil seluruh grup, dikelompokkan per product_package_id (untuk Group Patungan tab)
-        $groupsByPackage = $bookingService->getGroupsByProductForDetails($product->id);
-
-        // kirim ke view
-        return view('front.details', compact('product', 'packages', 'grandTotal', 'groupsByPackage'));
+        return view('front.details', compact('product', 'packages'));
     }
 }

@@ -35,14 +35,15 @@ class PackagesRelationManager extends RelationManager
                     ->label('Nama Paket')->required()
                     ->disabled(fn($get) => $get('enable_patungan') === true)
                     ->afterStateUpdated(function ($set, $state,  $get) {
-                        if ($get('enable_patungan') === true) $set('name', 'Sharing Pakebareng');
+                        if ($get('enable_patungan') === true && ! $get('name')) $set('name', 'Paket 1');
                     })
                     ->afterStateHydrated(function ($set, $state,  $get) {
-                        if ($get('enable_patungan') === true) $set('name', 'Sharing Pakebareng');
+                        if ($get('enable_patungan') === true && ! $get('name')) $set('name', 'Paket 1');
                     }),
 
                 Toggle::make('is_enabled')->label('Aktif')->default(true),
-                Toggle::make('enable_patungan')->label('Aktifkan Paket Patungan')->default(false)->live(),
+                // Toggle untuk fitur patungan dimatikan; kolom ini disembunyikan.
+                Toggle::make('enable_patungan')->label('Aktifkan Paket')->default(false)->live()->hidden(),
 
                 TextInput::make('price_total')->label('Price')->numeric()->minValue(0)
                     ->visible(fn($get) => $get('enable_patungan') === true)->live()
@@ -75,12 +76,12 @@ class PackagesRelationManager extends RelationManager
                     'month' => 'Month',
                     'cycle' => 'Cycle',
                     'lifetime' => 'Lifetime'
-                ])->visible(fn($get) => $get('enable_patungan') === true),
+                ])->hidden(),
 
                 Hidden::make('type')->dehydrated()
-                    ->default(fn($get) => $get('enable_patungan') ? 'patungan' : (((int)($get('seats') ?? 1) === 1) ? 'private' : 'patungan')),
+                    ->default(fn($get) => ((int)($get('seats') ?? 1) === 1) ? 'private' : 'private'),
                 Hidden::make('is_private')->dehydrated()
-                    ->default(fn($get) => $get('enable_patungan') ? false : ((int)($get('seats') ?? 1) === 1)),
+                    ->default(fn($get) => (int)($get('seats') ?? 1) === 1),
 
                 Repeater::make('details')->relationship('details')
                     ->label('Detail Paket & Harga')->minItems(1)->columns(4)->columnSpanFull()

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Models\ProductSubscription;
 use App\Services\MidtransService;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\URL;
 
 class MidtransController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         protected MidtransService $midtrans,
         protected BookingService $bookingService
@@ -18,8 +21,7 @@ class MidtransController extends Controller
 
     public function notify(Request $r)
     {
-        $payload = $r->all();
-
+        $payload     = $r->all();
         $orderId     = (string)($payload['order_id']     ?? '');
         $statusCode  = (string)($payload['status_code']  ?? '');
         $grossAmount = (string)($payload['gross_amount'] ?? '');
@@ -36,26 +38,27 @@ class MidtransController extends Controller
             return response()->json(['ok' => false], 404);
         }
 
-        // Update status
-        $sub->update([
-            'gateway_status'         => $payload['transaction_status'] ?? null,
-            'gateway_transaction_id' => $payload['transaction_id'] ?? null,
-            'gateway_payment_type'   => $payload['payment_type'] ?? null,
-            'gateway_gross_amount'   => isset($payload['gross_amount']) ? (int)$payload['gross_amount'] : null,
-            'gateway_raw'            => $payload,
-        ]);
+        $this->midtrans->syncFromStatus($sub, (object) $payload);
 
-        // Tandai lunas (settlement / capture)
-        if (in_array($payload['transaction_status'] ?? '', ['settlement', 'capture'], true)) {
-            if (!$sub->is_paid) {
-                $sub->is_paid = true;
-                $sub->paid_at = now();
-                $sub->save();
-
-                if ($sub->product_package_id) {
-                    $this->bookingService->placeToGroupByPackage($sub->id, $sub->product_package_id);
-                }
+        // Opsional: log-kan jika gross_amount berbeda dengan total_amount lokal (tidak menggagalkan)
+        if (is_numeric($grossAmount)) {
+            $webhookAmount = (int)round((float)$grossAmount);
+            if ($sub->total_amount !== null && $webhookAmount !== (int)$sub->total_amount) {
+                Log::warning('Midtrans gross amount mismatch', [
+                    'order_id'       => $orderId,
+                    'webhook_amount' => $webhookAmount,
+                    'local_amount'   => (int)$sub->total_amount,
+                ]);
             }
+        }
+
+        $txStatus = (string)($payload['transaction_status'] ?? '');
+        if (in_array($txStatus, ['settlement', 'capture'], true) && !$sub->is_paid) {
+            // Finalisasi satu pintu (idempotent)
+            $this->bookingService->finalizePaidSubscription($sub, [
+                // atribut tambahan jika mau menimpa/menyimpan sesuatu dari webhook
+                'gateway_payment_type' => $payload['payment_type'] ?? null,
+            ]);
         }
 
         return response()->json(['ok' => true]);
@@ -75,34 +78,21 @@ class MidtransController extends Controller
                 ]);
         }
 
-        // Pull status terbaru dari Midtrans
-        $status     = $this->midtrans->getStatus($orderId);
-        $txStatus   = (string)($status->transaction_status ?? '');
-        $paymentTyp = (string)($status->payment_type ?? '');
-        $gross      = (string)($status->gross_amount ?? '');
-        $txId       = (string)($status->transaction_id ?? null);
+        // Tarik status terbaru dari Midtrans
+        $status  = $this->midtrans->getStatus($orderId);
+        $txStat  = (string)($status->transaction_status ?? '');
+        $payType = (string)($status->payment_type ?? '');
+        $gross   = (string)($status->gross_amount ?? '');
+        $txId    = (string)($status->transaction_id ?? '');
 
-        // Simpan jejak terakhir
-        $sub->gateway_status         = $txStatus;
-        $sub->gateway_payment_type   = $paymentTyp;
-        $sub->gateway_transaction_id = $txId;
-        $sub->gateway_gross_amount   = is_numeric($gross) ? (int)round((float)$gross) : null;
-        $sub->gateway_raw            = (array)$status;
+        // Simpan jejak terbaru
+        $this->midtrans->syncFromStatus($sub, $status);
 
-        if (in_array($txStatus, ['settlement', 'capture'], true)) {
-            if (!$sub->is_paid) {
-                $sub->is_paid = true;
-                $sub->paid_at = now();
-                $sub->save();
-
-                if ($sub->product_package_id) {
-                    $this->bookingService->placeToGroupByPackage($sub->id, $sub->product_package_id);
-                }
-            } else {
-                $sub->save();
-            }
-        } else {
-            $sub->save();
+        // Finalisasi satu pintu (idempotent)
+        if (in_array($txStat, ['settlement', 'capture'], true) && !$sub->is_paid) {
+            $this->bookingService->finalizePaidSubscription($sub, [
+                'gateway_payment_type' => $payType,
+            ]);
         }
 
         // Variabel untuk view selesai
@@ -117,5 +107,45 @@ class MidtransController extends Controller
             ->with('bookingTrxId', $bookingTrxId)
             ->with('autoUrl', $autoUrl)
             ->with('phone', $phone);
+    }
+
+    public function status(ProductSubscription $productSubscription)
+    {
+        $this->authorize('view', $productSubscription);
+
+        if (!$productSubscription->gateway_order_id) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Order belum siap untuk dicek.',
+            ], 422);
+        }
+
+        $status = $this->midtrans->getStatus($productSubscription->gateway_order_id);
+        $this->midtrans->syncFromStatus($productSubscription, $status);
+
+        $txStatus = (string) ($status->transaction_status ?? '');
+        if (in_array($txStatus, ['settlement', 'capture'], true) && !$productSubscription->is_paid) {
+            $this->bookingService->finalizePaidSubscription($productSubscription, [
+                'gateway_payment_type' => $status->payment_type ?? $productSubscription->gateway_payment_type,
+            ]);
+
+            $productSubscription->refresh();
+        }
+
+        $redirect = null;
+
+        if ($productSubscription->is_paid && $productSubscription->booking_trx_id) {
+            $redirect = URL::temporarySignedRoute('front.check_booking_auto', now()->addDays(30), [
+                'booking_trx_id' => $productSubscription->booking_trx_id,
+            ]);
+        }
+
+        return response()->json([
+            'ok'          => true,
+            'status'      => $txStatus,
+            'paymentType' => $status->payment_type ?? null,
+            'isPaid'      => (bool) $productSubscription->is_paid,
+            'redirect'    => $redirect,
+        ]);
     }
 }

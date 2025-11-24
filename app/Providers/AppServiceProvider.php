@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\URL;
 use App\Models\ProductSubscription;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\ProductSubscriptionObserver;
+use App\Observers\CouponObserver;
 use Illuminate\Support\Facades\View;
 use App\Models\Coupon;
+use Illuminate\Database\Eloquent\Model;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Model::preventLazyLoading(! $this->app->isProduction());
+
         View::composer('navbar', function ($view) {
             $promoCoupon = Coupon::where('is_active', true)
                 // Cek Tanggal Mulai (jika ada)
@@ -43,7 +47,10 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('promoCoupon', $promoCoupon);
         });
+
+        // Register observers
         ProductSubscription::observe(ProductSubscriptionObserver::class);
+        Coupon::observe(CouponObserver::class);
 
         if ($this->app->environment('production') && !$this->app->runningInConsole()) {
             URL::forceScheme('https');

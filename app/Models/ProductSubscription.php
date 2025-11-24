@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ProductSubscription extends Model
 {
@@ -23,11 +22,20 @@ class ProductSubscription extends Model
         'duration',
         'price',
         'total_amount',
+        // Bank/payment info (manual/jalur lama)
         'customer_bank_name',
         'customer_bank_number',
         'customer_bank_account',
         'payment_method',
+        'issuer',
+        // Kupon/discount (pastikan migrasinya ada)
+        'coupon_id',
+        'coupon_code',
+        'discount_amount',
+        // Status & identitas booking
         'is_paid',
+        'is_sent_to_customer',
+        'paid_at',
         'booking_trx_id',
         // Midtrans / payment gateway
         'payment_gateway',
@@ -38,7 +46,9 @@ class ProductSubscription extends Model
         'gateway_gross_amount',
         'snap_token',
         'snap_redirect_url',
-        'paid_at',
+        'qris_url',
+        'qris_actions',
+        'qris_expires_at',
         'gateway_raw',
     ];
 
@@ -52,10 +62,17 @@ class ProductSubscription extends Model
         'price'                      => 'integer',
         'total_amount'               => 'integer',
 
-        'is_paid'   => 'boolean',
-        'paid_at'   => 'datetime',
+        // kupon
+        'coupon_id'                  => 'integer',
+        'discount_amount'            => 'integer',
+
+        'is_paid'                    => 'boolean',
+        'is_sent_to_customer'        => 'boolean',
+        'paid_at'                    => 'datetime',
         'gateway_gross_amount'       => 'integer',
-        'gateway_raw' => 'array',
+        'gateway_raw'                => 'array',
+        'qris_actions'               => 'array',
+        'qris_expires_at'            => 'datetime',
     ];
 
     protected $hidden = [
@@ -73,8 +90,13 @@ class ProductSubscription extends Model
         return $this->belongsTo(Product::class, 'product_id');
     }
 
-    public function group(): HasOne
+    public function package(): BelongsTo
     {
-        return $this->hasOne(SubscriptionGroup::class, 'product_subscription_id');
+        return $this->belongsTo(\App\Models\ProductPackage::class, 'product_package_id');
+    }
+
+    public function packageDetail(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\ProductPackageDetail::class, 'product_package_detail_id');
     }
 }

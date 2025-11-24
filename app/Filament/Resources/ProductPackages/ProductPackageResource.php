@@ -17,7 +17,7 @@ use Filament\Support\Icons\Heroicon;
 class ProductPackageResource extends Resource
 {
     protected static ?string $model = ProductPackage::class;
-    protected static UnitEnum|string|null $navigationGroup = 'Product';
+    protected static UnitEnum|string|null $navigationGroup = 'Produk';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
     protected static ?string $slug = 'product-packages';
     protected static ?string $navigationLabel = 'Paket Produk';

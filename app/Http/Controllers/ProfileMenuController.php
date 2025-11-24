@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProductSubscription; // <-- TAMBAHKAN INI
-use App\Models\GroupParticipant; // <-- TAMBAHKAN INI JIKA ANDA PUNYA MODELNYA
+// use App\Models\GroupParticipant; // <-- TAMBAHKAN INI JIKA ANDA PUNYA MODELNYA
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -40,9 +40,8 @@ class ProfileMenuController extends Controller
             $unpaid = $total - $paid;
 
             // Jika Anda punya model GroupParticipant, gunakan ini:
-            // $groups = GroupParticipant::where('email', 'email', $user->email)->count();
-            // Jika tidak, biarkan yang lama:
-            $groups = DB::table('group_participants')->where('email', $user->email)->count();
+            // Fitur grup dimatikan: tidak lagi menghitung group_participants
+            $groups = 0;
 
             $recent = ProductSubscription::with('product') // Menggunakan relasi Eloquent
                 ->where('email', $user->email)

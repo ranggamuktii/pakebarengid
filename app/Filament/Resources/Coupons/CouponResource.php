@@ -21,7 +21,8 @@ class CouponResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'code';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
-    protected static UnitEnum|string|null $navigationGroup = 'Marketing';
+    protected static UnitEnum|string|null $navigationGroup = 'Pemasaran';
+    protected static ?string $navigationLabel = 'Kupon';
     protected static ?int $navigationSort = 10;
 
     public static function form(Schema $schema): Schema

@@ -45,11 +45,6 @@ class Product extends Model
         );
     }
 
-    public function groups()
-    {
-        return $this->hasMany(SubscriptionGroup::class);
-    }
-
     public function keypoints()
     {
         return $this->hasMany(ProductKeypoint::class);

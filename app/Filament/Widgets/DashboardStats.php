@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Dashboard statistics widget.
@@ -32,27 +33,64 @@ class DashboardStats extends StatsOverviewWidget
      */
     protected function getStats(): array
     {
+        $stats = Cache::remember('dashboard_stats', 60, function () {
+            $today = Carbon::today();
+            $startDate = $today->copy()->subDays(6);
 
-        // Calculate aggregate values
-        $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
-        $today = Carbon::today();
-        $newOrders = ProductSubscription::whereDate('created_at', $today)->count();
-        $newCustomers = User::whereDate('created_at', $today)->count();
-        // $totalCustomers = User::count();
+            // Aggregate values
+            $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
+            $newOrders = ProductSubscription::whereDate('created_at', $today)->count();
+            $newCustomers = User::whereDate('created_at', $today)->count();
 
-        // Build 7‑day trend arrays for mini charts and calculate changes
-        $startDate = Carbon::today()->subDays(6);
-        $revenueTrend = [];
-        $ordersTrend = [];
-        $customersTrend = [];
-        for ($i = 0; $i < 7; $i++) {
-            $date = $startDate->copy()->addDays($i);
-            $revenueTrend[] = ProductSubscription::where('is_paid', true)
-                ->whereDate('created_at', $date)
-                ->sum('total_amount');
-            $ordersTrend[] = ProductSubscription::whereDate('created_at', $date)->count();
-            $customersTrend[] = User::whereDate('created_at', $date)->count();
-        }
+            // 7-day trends using grouped queries
+            $subscriptionsByDate = ProductSubscription::query()
+                ->selectRaw('DATE(created_at) as d, SUM(CASE WHEN is_paid = 1 THEN total_amount ELSE 0 END) as revenue, COUNT(*) as orders')
+                ->whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $today)
+                ->groupBy('d')
+                ->pluck('revenue', 'd',);
+
+            $ordersByDate = ProductSubscription::query()
+                ->selectRaw('DATE(created_at) as d, COUNT(*) as orders')
+                ->whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $today)
+                ->groupBy('d')
+                ->pluck('orders', 'd');
+
+            $customersByDate = User::query()
+                ->selectRaw('DATE(created_at) as d, COUNT(*) as customers')
+                ->whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $today)
+                ->groupBy('d')
+                ->pluck('customers', 'd');
+
+            $revenueTrend = [];
+            $ordersTrend = [];
+            $customersTrend = [];
+
+            for ($i = 0; $i < 7; $i++) {
+                $date = $startDate->copy()->addDays($i)->toDateString();
+                $revenueTrend[] = (float) ($subscriptionsByDate[$date] ?? 0);
+                $ordersTrend[] = (int) ($ordersByDate[$date] ?? 0);
+                $customersTrend[] = (int) ($customersByDate[$date] ?? 0);
+            }
+
+            return [
+                'revenue' => $revenue,
+                'newOrders' => $newOrders,
+                'newCustomers' => $newCustomers,
+                'revenueTrend' => $revenueTrend,
+                'ordersTrend' => $ordersTrend,
+                'customersTrend' => $customersTrend,
+            ];
+        });
+
+        $revenue = $stats['revenue'];
+        $newOrders = $stats['newOrders'];
+        $newCustomers = $stats['newCustomers'];
+        $revenueTrend = $stats['revenueTrend'];
+        $ordersTrend = $stats['ordersTrend'];
+        $customersTrend = $stats['customersTrend'];
 
         // Calculate changes between the first and last points in the trend
         $revChange = $revenueTrend[6] - $revenueTrend[0];
@@ -71,16 +109,6 @@ class DashboardStats extends StatsOverviewWidget
         $customersDescription = number_format(abs($customersChange)) . ' ' . ($customersChange >= 0 ? 'increase' : 'decrease');
         $customersIcon = $customersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
         $customersColour = $customersChange >= 0 ? 'success' : 'danger';
-
-        // Trigger a notification if there are new orders
-        if ($newOrders > 0) {
-            Notification::make()
-                ->title('New orders')
-                ->body("There are {$newOrders} new order(s) today.")
-                ->icon('heroicon-o-bell')
-                ->success()
-                ->send();
-        }
 
         return [
             Stat::make('Revenue', 'IDR ' . number_format($revenue, 0, ',', '.'))

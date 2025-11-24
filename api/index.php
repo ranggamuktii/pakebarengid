@@ -1,5 +1,9 @@
 <?php
 
+// Serverless environment configuration
+putenv('APP_IS_SERVERLESS=true');
+$_ENV['APP_IS_SERVERLESS'] = true;
+
 require __DIR__ . '/../vendor/autoload.php';
 $app = require_once __DIR__ . '/../bootstrap/app.php';
 

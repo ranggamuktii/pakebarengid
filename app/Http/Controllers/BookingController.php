@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Services\BookingService;
-use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\StoreCheckBookingRequest;
 use App\Models\ProductSubscription;
 use App\Models\ProductPackageDetail;
@@ -62,47 +61,29 @@ class BookingController extends Controller
             ]);
         }
 
-        $seats        = (int)($picked['seats'] ?? 1);
-        $perPerson    = (int)($picked['price'] ?? $basePrice ?? 0);
-        $isSharing    = (bool)($picked['is_sharing'] ?? false);
-        $originalPrice = $isSharing ? ($perPerson * max($seats, 1)) : $perPerson;
+        // 1) Default tanpa varian
+        $basePrice        = (int) ($product->price_per_person ?? 0);
+        $picked           = null;
+        $seats            = 1;
+        $isSharing        = false;
+        $perPerson        = $basePrice;   // per-seat (sharing) / total (private) untuk tampilan
+        $grandTotalAmount = $perPerson;   // nilai yang ditampilkan (per-seat utk sharing)
 
-        $basePrice      = (int) ($product->price_per_person ?? 0);
-        $picked         = null;
-        $seats          = 1;
-        $perPerson      = $basePrice;
-        $isSharing      = false;
-        $originalPrice  = $perPerson;
+        $couponApplied    = null;
+        $couponError      = null;
+        $discountAmount   = 0;
 
-        $grandTotalAmount  = $basePrice;
-        $couponApplied = null;
-        $couponError   = null;
-        $discountAmount = 0;
-
-        $couponCode = trim((string) $request->query('coupon', ''));
-        if ($couponCode !== '') {
-            $subtotal    = (int) $originalPrice;
-            $packageType = $isSharing ? 'sharing' : 'private';
-            try {
-                $result = $couponService->validateAndCompute($couponCode, (int)$product->id, $subtotal, $packageType);
-                $discountAmount   = (int) $result->discountAmount;
-                $couponApplied    = $result->coupon;
-                $grandTotalAmount = max(0, $subtotal - $discountAmount);
-            } catch (\Throwable $e) {
-                $couponError = $e->getMessage();
-            }
-        }
-
-        $picked = null;
+        // 2) Jika user memilih varian paket, override dari detail paket
         if ($request->filled('package_detail_id')) {
             $detail = ProductPackageDetail::with('package')
-                ->whereHas(
-                    'package',
-                    fn($q) => $q
-                        ->where('product_id', $product->id)
-                        ->where('is_enabled', true)
-                )
+                ->whereHas('package', fn($q) => $q
+                    ->where('product_id', $product->id)
+                    ->where('is_enabled', true))
                 ->findOrFail((int) $request->integer('package_detail_id'));
+
+            // sharing jika TIDAK private
+            $isSharing = ! (bool) ($detail->package->is_private ?? false);
+            $seats     = (int) ($detail->package->seats ?: 1);
 
             $picked = [
                 'detail_id'      => $detail->id,
@@ -110,25 +91,38 @@ class BookingController extends Controller
                 'package_name'   => $detail->package->name,
                 'duration_value' => (int) $detail->duration_value,
                 'duration_unit'  => $detail->duration_unit,
-                'price'          => (int) $detail->price,
-                'seats'          => (int) ($detail->package->seats ?? 0),
-                'is_sharing'     => $detail->package->name === 'Sharing Pakebareng',
+                'price'          => (int) $detail->price,   // asumsi: per-seat (sharing) / total (private)
+                'seats'          => $seats,
+                'is_sharing'     => $isSharing,
             ];
 
-            // override panel harga
+            // Panel harga mengikuti varian
             $basePrice        = (int) $picked['price'];
-            $perPerson        = $basePrice;
-            $seats            = (int) ($picked['seats'] ?: 1);
-            $isSharing        = (bool) $picked['is_sharing'];
-            $originalPrice    = $isSharing ? ($perPerson * max(1, $seats)) : $perPerson;
-            $grandTotalAmount = $basePrice;
+            $perPerson        = $basePrice;        // per-seat (sharing) / total (private)
+            $grandTotalAmount = $perPerson;        // tampilkan nilai unit yang sama
         }
 
-        // Prefill form (name/email/phone)
+        // 3) Kupon: do NOT auto-apply coupon from URL query parameters.
+        // Only use previously submitted (old) input or session-backed values.
+        // This prevents accidental prefill when users open links containing ?coupon=...
+        $couponCode = trim((string) old('coupon', ''));
+        if ($couponCode !== '') {
+            try {
+                $result = $couponService->validateAndCompute($couponCode, (int) $product->id, (int) $perPerson);
+                $discountAmount   = (int) $result->discountAmount;  // per-seat (sharing) / total (private)
+                $couponApplied    = $result->coupon;
+                $grandTotalAmount = max(0, ((int) $perPerson) - $discountAmount); // per-seat net
+            } catch (\Throwable $e) {
+                $couponError = $e->getMessage();
+            }
+        }
+
+        // 4) Prefill form
         $prefill = [
-            'name'  => old('name', Auth::user()->name  ?? ''),
-            'email' => old('email', Auth::user()->email ?? ''),
-            'phone' => old('phone', ''),
+            'name'   => old('name', Auth::user()->name  ?? ''),
+            'email'  => old('email', Auth::user()->email ?? ''),
+            'phone'  => old('phone', ''),
+            'coupon' => $couponCode,
         ];
 
         return view('booking.booking', compact(
@@ -154,6 +148,13 @@ class BookingController extends Controller
                 ]);
         }
 
+        // EXPIRE & DELETE semua QRIS lama yang belum dibayar untuk user ini dan produk ini
+        \App\Models\ProductSubscription::where('user_id', Auth::id())
+            ->where('product_id', $product->id)
+            ->where('is_paid', false)
+            ->whereNotNull('qris_url')
+            ->delete(); // DELETE langsung untuk keamanan & avoid konflik
+
         $validated = $request->validate([
             'name'  => ['required', 'string', 'max:255'],
             'email' => ['required', 'email'],
@@ -170,9 +171,15 @@ class BookingController extends Controller
                         });
                 }),
             ],
-            'payment_method' => ['required', 'string', 'max:50'],
             'coupon' => ['nullable', 'string', 'max:50'],
+            'applied_coupon_code' => ['nullable', 'string', 'max:50'], // untuk persistence dari frontend
         ]);
+
+        // Prioritaskan applied_coupon_code jika ada (dari coupon yang sudah di-apply)
+        $couponCode = trim($validated['applied_coupon_code'] ?? $validated['coupon'] ?? '');
+        if ($couponCode) {
+            $validated['coupon'] = $couponCode;
+        }
 
         $detail = ProductPackageDetail::with('package')
             ->where('is_active', true)
@@ -193,7 +200,6 @@ class BookingController extends Controller
 
             $seats       = (int) ($detail->package->seats ?? 1);
             $isPrivate   = (bool) ($detail->package->is_private ?? false);
-            $packageType = $isPrivate ? 'private' : 'sharing';
 
             $rawPrice = (int) $detail->price; // total
             $perSeat  = $isPrivate ? $rawPrice : (int) floor($rawPrice / max(1, $seats));
@@ -202,7 +208,6 @@ class BookingController extends Controller
                 $check = $coupon->validateFor(
                     productId: (int) $product->id,
                     subtotal: (int) $perSeat,           // ← DISKON PER-SEAT
-                    packageType: $packageType,
                     customerEmail: (string) $validated['email']
                 );
 
@@ -276,27 +281,105 @@ class BookingController extends Controller
             'customer_bank_name'         => null,
             'customer_bank_number'       => null,
             'customer_bank_account'      => null,
-            'payment_method'             => $validated['payment_method'],
-            'payment_gateway'            => 'midtrans',
+            'payment_method'             => 'qris',
+            'payment_gateway'            => 'midtrans-core',
             'booking_trx_id'             => now()->format('ymdHis') . '-' . $product->id,
             'is_paid'                    => false,
             'gateway_order_id'           => $orderId,
+
+            'coupon_id'                   => $booking['coupon_id']        ?? null,
+            'coupon_code'                 => $booking['coupon_code']      ?? null,
+            'discount_amount'             => $booking['discount_amount']  ?? 0,
         ]);
 
         try {
-            // Buat Snap token & redirect URL
-            [$token, $redirectUrl] = $mid->createSnapForSubscription($sub, $validated['payment_method']);
+            $mid->createQrisCharge($sub);
 
-            $sub->update([
-                'snap_token'        => $token,
-                'snap_redirect_url' => $redirectUrl,
-            ]);
-
-            // Bersihkan snapshot agar tidak double-submit
+            // Hapus snapshot booking dari session agar tidak dibuat ulang
             session()->forget('booking_data');
 
-            // Redirect ke Hosted Payment Page Midtrans
-            return redirect()->away($redirectUrl);
+            // Siapkan data ringkas untuk respon JSON / view
+            $basePrice        = (int) ($product->price_per_person ?? 0);
+            $picked           = null;
+            $seats            = 1;
+            $isSharing        = false;
+            $perPerson        = $basePrice;
+            $grandTotalAmount = $perPerson;
+
+            if (!empty($booking['product_package_detail_id'])) {
+                $detailReload = ProductPackageDetail::with('package')
+                    ->find($booking['product_package_detail_id']);
+
+                if ($detailReload && $detailReload->package && $detailReload->package->product_id === $product->id) {
+                    $isSharing = ! (bool) ($detailReload->package->is_private ?? false);
+                    $seats     = (int) ($detailReload->package->seats ?: 1);
+
+                    $picked = [
+                        'detail_id'      => $detailReload->id,
+                        'package_id'     => $detailReload->product_package_id,
+                        'package_name'   => $detailReload->package->name,
+                        'duration_value' => (int) $detailReload->duration_value,
+                        'duration_unit'  => $detailReload->duration_unit,
+                        'price'          => (int) $detailReload->price,
+                        'seats'          => $seats,
+                        'is_sharing'     => $isSharing,
+                    ];
+
+                    $basePrice        = (int) $picked['price'];
+                    $perPerson        = $basePrice;
+                    $grandTotalAmount = $perPerson;
+                }
+            }
+
+            $couponApplied  = null;
+            $couponError    = null;
+            $discountAmount = (int) ($booking['discount_amount'] ?? 0);
+            if (!empty($booking['coupon_id']) && $discountAmount > 0) {
+                $couponApplied = \App\Models\Coupon::find($booking['coupon_id']);
+            }
+
+            $prefill = [
+                'name'   => $sub->name,
+                'email'  => $sub->email,
+                'phone'  => $sub->phone,
+                'coupon' => $booking['coupon_code'] ?? null,
+            ];
+
+            // Jika ini request AJAX untuk regenerate QR, kembalikan JSON saja
+            if ($request->ajax() || $request->boolean('ajax_request')) {
+                return response()->json([
+                    'ok'             => true,
+                    'subscription'   => [
+                        'id'              => $sub->id,
+                        'qris_url'        => $sub->qris_url,
+                        'booking_trx_id'  => $sub->booking_trx_id,
+                        'status_url'      => route('midtrans.status', $sub),
+                        'is_paid'         => (bool) $sub->is_paid,
+                        'qris_expires_at' => optional($sub->qris_expires_at)->timezone('UTC')->timestamp,
+                    ],
+                    'pricing'        => [
+                        'unit_price'      => $perPerson,
+                        'discount_amount' => $discountAmount,
+                        'total'           => $finalTotal,
+                    ],
+                    'coupon'         => [
+                        'code' => $couponApplied?->code,
+                    ],
+                ]);
+            }
+
+            // Default: kembali ke halaman booking dengan subscription (tanpa tombol Bayar Sekarang)
+            return view('booking.booking', [
+                'product'           => $product,
+                'basePrice'         => $basePrice,
+                'grandTotalAmount'  => $grandTotalAmount,
+                'picked'            => $picked,
+                'prefill'           => $prefill,
+                'discountAmount'    => $discountAmount,
+                'couponApplied'     => $couponApplied,
+                'couponError'       => $couponError,
+                'subscription'      => $sub,
+            ]);
         } catch (\Throwable $e) {
             Log::error('Create Midtrans transaction failed', [
                 'order_id' => $orderId,
@@ -314,46 +397,59 @@ class BookingController extends Controller
     }
 
 
-    public function payment()
+    public function payment(ProductSubscription $productSubscription)
     {
-        $data = $this->bookingService->payment();
+        $this->authorize('view', $productSubscription);
 
-        // jika kosong, arahkan balik ke halaman produk
-        if (empty($data) || empty($data['booking'] ?? null)) {
-            return redirect()->route('front.index')
-                ->with('toast', ['type' => 'warning', 'title' => 'Pesanan tidak ditemukan', 'message' => 'Silakan pilih paket terlebih dahulu.']);
+        if ($productSubscription->is_paid) {
+            return redirect()->route('front.booking_finished', $productSubscription);
         }
 
-        return view('booking.payment', $data);
-    }
+        $productSubscription->loadMissing(['product', 'packageDetail.package']);
 
-    public function paymentStore(StorePaymentRequest $request)
-    {
-        // Pastikan snapshot booking ada (hasil dari bookingStore)
-        if (! session()->has('booking_data')) {
-            return redirect()
-                ->route('front.index')
-                ->withErrors(['error' => 'Session booking tidak ditemukan. Silakan ulangi dari halaman produk.']);
+        if (empty($productSubscription->qris_url)) {
+            return redirect()->route('front.details', $productSubscription->product?->slug)
+                ->withErrors(['error' => 'QRIS belum tersedia untuk pesanan ini. Silakan ulangi pemesanan.']);
         }
 
-        // Simpan pembayaran + buat ProductSubscription di service
-        $productSubscriptionId = $this->bookingService->paymentStore($request->validated());
+        // Return the main booking view with the subscription data so the QR and status UI
+        // are rendered in the existing checkout page. This removes the separate
+        // payment blade which is no longer used.
+        $product = $productSubscription->product;
+        $basePrice = (int) ($product->price_per_person ?? 0);
 
-        if ($productSubscriptionId) {
-            // Bersihkan snapshot agar tidak dobel-submit
-            session()->forget('booking_data');
+        $prefill = [
+            'name'  => $productSubscription->name,
+            'email' => $productSubscription->email,
+            'phone' => $productSubscription->phone,
+            'coupon' => $productSubscription->coupon_code ?? null,
+        ];
 
-            // Lanjut ke halaman selesai
-            return redirect()->route('front.booking_finished', $productSubscriptionId);
-        }
+        $discountAmount = (int) ($productSubscription->discount_amount ?? 0);
 
-        // Gagal simpan di service
-        return back()->withErrors(['error' => 'Payment failed. Please try again.']);
+        return view('booking.booking', [
+            'product' => $product,
+            'basePrice' => $basePrice,
+            'grandTotalAmount' => $productSubscription->total_amount ?? $basePrice,
+            'picked' => null,
+            'prefill' => $prefill,
+            'discountAmount' => $discountAmount,
+            'couponApplied' => null,
+            'couponError' => null,
+            'subscription' => $productSubscription,
+        ]);
     }
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
         $this->authorize('view', $productSubscription);
+
+        $productSubscription->loadMissing([
+            'product',
+            'package',
+            'packageDetail.package',
+            // Group/Sharing dimatikan: jangan load relasi grup lagi
+        ]);
 
         $bookingTrxId = $productSubscription->booking_trx_id
             ?? $productSubscription->trx_id
@@ -388,10 +484,29 @@ class BookingController extends Controller
 
         $bookingData = $this->bookingService->getBookingDetailsWithGroupAndCapacity($validated);
 
-        if ($bookingData) {
-            return view('booking.check_booking_details', $bookingData);
+        if (! $bookingData) {
+            return redirect()->route('front.check_booking')->withErrors(['error' => 'Transaction not found']);
         }
 
-        return redirect()->route('front.check_booking')->withErrors(['error' => 'Transaction not found']);
+        // Provide safe defaults so the Blade view never throws when controller/service
+        // returns partial or empty data. The service normally returns an array
+        // of keys consumed by the view; merge with defaults to be defensive.
+        $defaults = [
+            'bookingDetails'   => null,
+            'product'          => null,
+            'packageDetail'    => null,
+            // Group/Sharing dimatikan: tidak kirim data subscriptionGroup ke view
+            'productCapacity'  => null,
+            'remainingSlots'   => null,
+            'participants'     => collect(),
+            'isSharing'        => false,
+            'perPerson'        => 0,
+            'originalPrice'    => 0,
+            'createdAtStr'     => '-',
+        ];
+
+        $data = array_merge($defaults, $bookingData);
+
+        return view('booking.check_booking_details', $data);
     }
 }

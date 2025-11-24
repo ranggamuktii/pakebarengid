@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return; // SQLite lacks MODIFY syntax; columns are already nullable in tests
+        }
+
         DB::statement("
             ALTER TABLE product_packages
               MODIFY duration_value INT NULL,
@@ -17,6 +21,10 @@ return new class extends Migration {
     }
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return; // Nothing to roll back for SQLite shim
+        }
+
         DB::statement("
             ALTER TABLE product_packages
               MODIFY duration_value INT NOT NULL,

@@ -35,13 +35,6 @@ return [
         ],
     ],
 
-    'fonnte' => [
-        'enabled' => (bool) env('FONNTE_ENABLED', false),
-        'token'   => env('FONNTE_TOKEN'),
-        'base'    => rtrim(env('FONNTE_BASE_URL', 'https://api.fonnte.com'), '/'),
-        'country' => env('FONNTE_DEFAULT_COUNTRY', '62'),
-    ],
-
     'support' => [
         'whatsapp' => env('SUPPORT_WHATSAPP', '6285117309055'),
         'email'    => env('SUPPORT_EMAIL', 'pakebareng.id@gmail.com'),
@@ -61,7 +54,8 @@ return [
         'merchant_id'   => env('MIDTRANS_MERCHANT_ID'),
         'server_key'    => env('MIDTRANS_SERVER_KEY'),
         'client_key'    => env('MIDTRANS_CLIENT_KEY'),
-        'is_production'  => env('MIDTRANS_IS_PRODUCTION', false),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        'qris_acquirer' => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
     ],
 
 ];

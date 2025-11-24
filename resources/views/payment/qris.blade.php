@@ -7,25 +7,25 @@
     {{-- Breadcrumb + Title --}}
     <div class="flex flex-col gap-4">
         <div class="flex items-center gap-2 text-patungan-grey text-sm">
-            <span class="font-semibold">Home</span>
+            <span class="font-semibold">Beranda</span>
             <span class="font-semibold">></span>
             <span class="font-semibold">Checkout</span>
             <span class="font-semibold">></span>
-            <span class="font-semibold text-patungan-black">QRIS Payment</span>
+            <span class="font-semibold text-patungan-black">Pembayaran QRIS</span>
         </div>
-        <h1 class="font-Grifter font-bold text-3xl text-patungan-black">QRIS Payment</h1>
+        <h1 class="font-Grifter font-bold text-3xl text-patungan-black">Pembayaran QRIS</h1>
     </div>
 
     {{-- QR Code Card --}}
     <div class="w-full max-w-2xl mx-auto bg-white rounded-3xl p-8 border border-patungan-border flex flex-col items-center gap-6">
-        <h2 class="font-bold text-xl text-center text-patungan-black">Scan QR Code to Pay</h2>
+        <h2 class="font-bold text-xl text-center text-patungan-black">Pindai QR Code untuk Membayar</h2>
 
         {{-- QR Image --}}
         <div class="w-64 h-64 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
             @if(!empty($qrisUrl))
-            <img src="{{ $qrisUrl }}" alt="QRIS QR Code" class="object-contain w-full h-full">
+            <img src="{{ $qrisUrl }}" alt="Kode QR QRIS" class="object-contain w-full h-full">
             @else
-            <p class="text-gray-400">QR Code not available.</p>
+            <p class="text-gray-400">Kode QR tidak tersedia.</p>
             @endif
         </div>
 

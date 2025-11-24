@@ -14,7 +14,8 @@ class UserDashboardController extends Controller
         $paid  = DB::table('product_subscriptions')->where('email', $email)->where('is_paid', true)->count();
         $unpaid = $total - $paid;
 
-        $groups = DB::table('group_participants')->where('email', $email)->count();
+        // Fitur grup dimatikan: tidak lagi menghitung group_participants
+        $groups = 0;
 
         $recent = DB::table('product_subscriptions')
             ->leftJoin('products', 'products.id', '=', 'product_subscriptions.product_id')

@@ -23,8 +23,8 @@ class ProductResource extends Resource
     protected static ?string $model = Product::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
-    protected static UnitEnum|string|null $navigationGroup = 'Product';
-
+    protected static UnitEnum|string|null $navigationGroup = 'Produk';
+    protected static ?string $navigationLabel = 'Produk';
     protected static ?int    $navigationSort  = 4;
 
 

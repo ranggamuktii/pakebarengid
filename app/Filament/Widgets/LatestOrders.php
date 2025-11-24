@@ -52,7 +52,10 @@ class LatestOrders extends TableWidget
      */
     protected function getQuery(): Builder
     {
-        return ProductSubscription::query();
+        return ProductSubscription::query()
+            ->with([
+                'product:id,name',
+            ]);
     }
 
     /**

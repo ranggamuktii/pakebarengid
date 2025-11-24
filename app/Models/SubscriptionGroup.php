@@ -15,6 +15,7 @@ class SubscriptionGroup extends Model
     protected $fillable = [
         'product_id',
         'product_subscription_id',
+        'product_package_id',
         'max_capacity',
         'participant_count',
         'seq_no',
