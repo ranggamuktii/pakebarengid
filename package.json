@@ -3,8 +3,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
         "dev": "vite",
+        "build": "vite build",
+        "vercel-build": "npm run build",
         "dev:all": "concurrently -k -n api,web -c auto \"php artisan serve\" \"npm run dev\""
     },
     "devDependencies": {
