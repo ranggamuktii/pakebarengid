@@ -1,10 +1,10 @@
 # Vercel Ignore File
-# Files and directories that should not be uploaded to Vercel
+# Only ignore what's really not needed
 
 # Development files
 .env
-.env.*
-!.env.production.example
+.env.local
+.env.*.local
 .phpunit.result.cache
 npm-debug.log
 yarn-error.log
@@ -14,48 +14,14 @@ yarn-error.log
 .vscode
 *.swp
 *.swo
-*~
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Tests
+# Tests (optional - comment out if needed)
 tests/
 phpunit.xml
 
-# Documentation (optional, comment out if you want to include)
-# *.md
-# !README.md
-
-# Large directories that will be rebuilt
-node_modules/
-vendor/
-
-# Storage (will be handled by /tmp in serverless)
-storage/app/*
-storage/framework/cache/*
-storage/framework/sessions/*
-storage/framework/views/*
-storage/logs/*
-!storage/app/.gitignore
-!storage/framework/.gitignore
-!storage/framework/cache/.gitignore
-!storage/framework/sessions/.gitignore
-!storage/framework/views/.gitignore
-!storage/logs/.gitignore
-
-# Bootstrap cache
-bootstrap/cache/*
-!bootstrap/cache/.gitignore
-
-# Build artifacts (will be rebuilt)
-public/hot
-public/storage
-public/build/*
-!public/build/.gitignore
-
 # Git
 .git/
-.gitignore
-.gitattributes
