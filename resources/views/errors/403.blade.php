@@ -22,7 +22,7 @@
 
         <!-- Error Code -->
         <div class="mb-4">
-            <h1 class="text-[100px] font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 leading-none">
+            <h1 class="text-[100px] md:text-[140px] font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 leading-none">
                 403
             </h1>
         </div>

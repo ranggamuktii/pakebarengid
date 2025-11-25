@@ -22,7 +22,7 @@
 
         <!-- Error Code -->
         <div class="mb-4">
-            <h1 class="text-[100px] font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-600 leading-none">
+            <h1 class="text-[100px] md:text-[140px] font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-600 leading-none">
                 500
             </h1>
         </div>
@@ -68,15 +68,6 @@
                 </a>
             </p>
         </div>
-
-        <!-- Error ID (optional, for debugging) -->
-        @if(config('app.debug'))
-        <div class="mt-8 p-4 bg-slate-100 rounded-lg text-left">
-            <p class="text-xs text-slate-500 font-mono">
-                Error ID: {{ uniqid() }} | Time: {{ now()->format('Y-m-d H:i:s') }}
-            </p>
-        </div>
-        @endif
     </div>
 </body>
 
