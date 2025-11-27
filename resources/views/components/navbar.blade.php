@@ -1,44 +1,41 @@
 @php
-// --- 1. LOGIC AUTH ---
-$isAuth = auth()->check();
-$user = auth()->user();
-$initials = '';
-if ($isAuth) {
-$name = trim($user->name ?? '');
-if ($name !== '') {
-$parts = preg_split('/\s+/', $name);
-$initials = strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
-} else {
-$initials = strtoupper(mb_substr($user->email ?? 'U', 0, 1));
-}
-}
-$palette = ['#007B9D', '#FF7A00', '#4F46E5', '#059669', '#EF4444', '#0EA5E9'];
-$color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
-$displayName = $isAuth ? trim($user->name ?? '') : '';
-if ($displayName === '') {
-$displayName = $isAuth ? (explode('@', $user->email ?? 'Akun Saya')[0] ?: 'Akun Saya') : 'Akun Saya';
-}
+    // --- 1. LOGIC AUTH ---
+    $isAuth = auth()->check();
+    $user = auth()->user();
+    $initials = '';
+    if ($isAuth) {
+        $name = trim($user->name ?? '');
+        if ($name !== '') {
+            $parts = preg_split('/\s+/', $name);
+            $initials = strtoupper(mb_substr($parts[0] ?? '', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+        } else {
+            $initials = strtoupper(mb_substr($user->email ?? 'U', 0, 1));
+        }
+    }
+    $palette = ['#007B9D', '#FF7A00', '#4F46E5', '#059669', '#EF4444', '#0EA5E9'];
+    $color = $isAuth ? $palette[abs(crc32($user->email ?? 'u')) % count($palette)] : '#007B9D';
+    $displayName = $isAuth ? trim($user->name ?? '') : '';
+    if ($displayName === '') {
+        $displayName = $isAuth ? (explode('@', $user->email ?? 'Akun Saya')[0] ?: 'Akun Saya') : 'Akun Saya';
+    }
 
-// --- 2. LOGIC KUPON DINAMIS ---
-$promoCoupon = \App\Models\Coupon::currentlyActive()
-->where('is_featured', true)
-->with('products:id,name')
-->latest('updated_at')
-->first();
+    // --- 2. LOGIC KUPON DINAMIS ---
+    $promoCoupon = \App\Models\Coupon::currentlyActive()
+        ->where('is_featured', true)
+        ->with('products:id,name')
+        ->latest('updated_at')
+        ->first();
 
-if (! $promoCoupon) {
-$promoCoupon = \App\Models\Coupon::currentlyActive()
-->with('products:id,name')
-->latest('updated_at')
-->first();
-}
+    if (!$promoCoupon) {
+        $promoCoupon = \App\Models\Coupon::currentlyActive()->with('products:id,name')->latest('updated_at')->first();
+    }
 
-// --- 3. LOGIC TIMER ---
-// Jika ada ends_at, hitung mundur ke sana. Jika tidak, hitung mundur ke tengah malam nanti (Daily Promo effect).
-$targetTimestamp = 0;
-if ($promoCoupon) {
-$targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : now()->endOfDay()->timestamp;
-}
+    // --- 3. LOGIC TIMER ---
+    // Jika ada ends_at, hitung mundur ke sana. Jika tidak, hitung mundur ke tengah malam nanti (Daily Promo effect).
+    $targetTimestamp = 0;
+    if ($promoCoupon) {
+        $targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : now()->endOfDay()->timestamp;
+    }
 @endphp
 
 {{--
@@ -53,82 +50,81 @@ $targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : no
 
     {{-- === BAGIAN PROMO BAR (DINAMIS) === --}}
     @if ($promoCoupon)
-    <div id="promo-banner"
-        data-target-ts="{{ $targetTimestamp }}"
-        data-has-expiry="{{ $promoCoupon && $promoCoupon->ends_at ? 1 : 0 }}"
-        class="bg-[#0F082D] text-white border-b border-indigo-900 relative z-50">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-9">
-            <div class="flex items-center justify-between h-14">
+        <div id="promo-banner" data-target-ts="{{ $targetTimestamp }}"
+            data-has-expiry="{{ $promoCoupon && $promoCoupon->ends_at ? 1 : 0 }}"
+            class="bg-[#0F082D] text-white border-b border-indigo-900 relative z-50 transition-all duration-300">
 
-                <div class="flex items-center gap-4">
+            {{-- Hapus h-14 (fixed height) ganti dengan padding vertikal (py-3) agar fleksibel --}}
+            <div class="max-w-[1280px] mx-auto px-4 md:px-9 py-3 md:py-0">
+
+                {{-- Ubah layout: Mobile (flex-col/vertikal) -> Desktop (flex-row/horizontal) --}}
+                {{-- Tambahkan min-h-[56px] untuk menjaga konsistensi tinggi di desktop --}}
+                <div class="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 md:min-h-[56px]">
+
+                    {{-- BAGIAN KIRI: BADGE & TEKS --}}
                     <div
-                        class="hidden md:block transform -rotate-2 bg-red-500 text-white text-[10px] font-black px-2 py-1 shadow-sm tracking-wide">
-                        {{ $promoCoupon->feature_badge ?: 'HOT PROMO' }}
-                    </div>
+                        class="flex items-center justify-center md:justify-start gap-3 w-full md:w-auto text-center md:text-left">
 
-                    <div class="text-sm font-medium">
-                        <!-- <span class="font-bold text-pink-400 md:text-white">Spesial Hari Ini</span> -->
-
-                        <span class="ml-1">
-                            Dapatkan
-                            @if ($promoCoupon->type == 'percent')
-                            <span class="font-bold text-yellow-300">Diskon
-                                {{ (int) $promoCoupon->value }}%</span>
-                            @else
-                            <span class="font-bold text-yellow-300">Potongan Rp
-                                {{ number_format($promoCoupon->value, 0, ',', '.') }}</span>
-                            @endif
-                            {{ $promoCoupon->is_global ? 'untuk semua kelas' : 'untuk kelas pilihan' }}
-                        </span>
-
-                        <span class="hidden ml-1 text-xs text-gray-300 lg:inline">
-                            Gunakan kode promo <span
-                                class="font-bold text-white uppercase border border-white/20 px-1 rounded tracking-wider">{{ $promoCoupon->code }}</span>
-                        </span>
-
-                        @if (!$promoCoupon->is_global && $promoCoupon->products->isNotEmpty())
-                        <span class="hidden ml-2 text-xs text-gray-300 lg:inline">
-                            Berlaku untuk:
-                            {{ $promoCoupon->products->take(2)->pluck('name')->join(', ') }}
-                            @if ($promoCoupon->products->count() > 2)
-                            +{{ $promoCoupon->products->count() - 2 }} lainnya
-                            @endif
-                        </span>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-6">
-                    <div class="items-center hidden gap-2 text-sm font-medium md:flex">
-                        <div class="bg-green-500 rounded-full p-1">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
+                        {{-- Badge: Tampilkan juga di mobile tapi skala lebih kecil --}}
+                        <div
+                            class="transform -rotate-2 bg-red-500 text-white text-[9px] md:text-[10px] font-black px-2 py-0.5 md:py-1 shadow-sm tracking-wide shrink-0">
+                            {{ $promoCoupon->feature_badge ?: 'HOT' }}
                         </div>
 
-                        {{-- LOGIC TAMPILAN: JIKA ADA SLOT, TAMPILKAN SLOT. JIKA TIDAK, TAMPILKAN TIMER --}}
-                        <span class="font-bold font-mono tracking-widest text-yellow-300">
-                            @if ($promoCoupon->max_uses)
-                            Sisa {{ max(0, $promoCoupon->max_uses - $promoCoupon->usage_count) }} Slot
-                            @else
-                            {{-- Placeholder Timer --}}
-                            <span id="promo-timer">00:00:00</span>
-                            @endif
-                        </span>
+                        <div class="text-xs md:text-sm font-medium leading-tight">
+                            <span class="inline-block">
+                                Dapatkan
+                                @if ($promoCoupon->type == 'percent')
+                                    <span class="font-bold text-yellow-300">Diskon
+                                        {{ (int) $promoCoupon->value }}%</span>
+                                @else
+                                    <span class="font-bold text-yellow-300">Potongan Rp
+                                        {{ number_format($promoCoupon->value, 0, ',', '.') }}</span>
+                                @endif
+                                <span
+                                    class="opacity-90">{{ $promoCoupon->is_global ? 'All Class' : 'Selected Class' }}</span>
+                            </span>
+
+                            {{-- Kode Promo (Hidden di mobile biar ga penuh, user cukup klik tombol) --}}
+                            <span class="hidden lg:inline ml-1 text-xs text-gray-300">
+                                | Kode: <span
+                                    class="font-bold text-white uppercase border border-white/20 px-1 rounded tracking-wider">{{ $promoCoupon->code }}</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <button type="button"
-                        onclick="navigator.clipboard.writeText('{{ $promoCoupon->code }}'); alert('Kode {{ $promoCoupon->code }} berhasil disalin!')"
-                        class="bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm font-bold py-1.5 px-5 rounded-full transition shadow-lg shadow-green-500/30 cursor-pointer">
-                        Ambil Promo
-                    </button>
-                </div>
+                    {{-- BAGIAN KANAN: TIMER & TOMBOL --}}
+                    <div class="flex items-center justify-center w-full md:w-auto gap-4 md:gap-6">
 
+                        {{-- Timer & Slot (Tetap hidden di mobile sempit, muncul di tablet/desktop) --}}
+                        <div class="hidden sm:flex items-center gap-2 text-xs md:text-sm font-medium">
+                            <div class="bg-green-500 rounded-full p-1">
+                                <svg class="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="font-bold font-mono tracking-widest text-yellow-300">
+                                @if ($promoCoupon->max_uses)
+                                    Sisa {{ max(0, $promoCoupon->max_uses - $promoCoupon->usage_count) }} Slot
+                                @else
+                                    <span id="promo-timer">00:00:00</span>
+                                @endif
+                            </span>
+                        </div>
+
+                        {{-- Tombol Action --}}
+                        <button type="button"
+                            onclick="navigator.clipboard.writeText('{{ $promoCoupon->code }}'); alert('Kode {{ $promoCoupon->code }} berhasil disalin!')"
+                            class="w-full md:w-auto bg-green-500 hover:bg-green-600 active:scale-95 text-white text-xs md:text-sm font-bold py-1.5 px-6 rounded-full transition shadow-lg shadow-green-500/30 cursor-pointer whitespace-nowrap">
+                            Ambil Promo
+                        </button>
+                    </div>
+
+                </div>
             </div>
         </div>
-    </div>
     @endif
     {{-- === END PROMO BAR === --}}
 
@@ -164,63 +160,63 @@ $targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : no
 
             <div class="flex items-center gap-3 md:gap-6">
                 @guest
-                <div class="items-center hidden gap-6 lg:flex">
-                    @if (Route::has('login'))
-                    <a href="{{ route('login') }}"
-                        class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-black">Masuk</a>
-                    @endif
-                    @if (Route::has('register'))
-                    <a href="{{ route('register') }}"
-                        class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
-                        <span class="font-bold text-[#161616]">Daftar</span>
-                    </a>
-                    @endif
-                </div>
+                    <div class="items-center hidden gap-6 lg:flex">
+                        @if (Route::has('login'))
+                            <a href="{{ route('login') }}"
+                                class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-black">Masuk</a>
+                        @endif
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}"
+                                class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
+                                <span class="font-bold text-[#161616]">Daftar</span>
+                            </a>
+                        @endif
+                    </div>
                 @endguest
 
                 @auth
-                <div class="relative hidden lg:block">
-                    <button id="profile-button" type="button"
-                        class="flex items-center justify-center w-12 h-12 transition-colors duration-200 border-2 rounded-full border-patungan-border hover:border-patungan-orange"
-                        style="background-color: {{ $color }};" aria-haspopup="menu" aria-expanded="false">
-                        <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
-                    </button>
+                    <div class="relative hidden lg:block">
+                        <button id="profile-button" type="button"
+                            class="flex items-center justify-center w-12 h-12 transition-colors duration-200 border-2 rounded-full border-patungan-border hover:border-patungan-orange"
+                            style="background-color: {{ $color }};" aria-haspopup="menu" aria-expanded="false">
+                            <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
+                        </button>
 
-                    <div id="profile-menu"
-                        class="absolute top-full right-0 mt-3 w-[222px] bg-white rounded-xl border border-patungan-border shadow-lg overflow-hidden z-20 transition-all duration-200">
-                        <div class="p-2">
-                            <a href="{{ route('profile.edit') }}"
-                                class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                <span class="font-semibold truncate max-w-[160px]">{{ $displayName }}</span>
-                            </a>
-                            <a href="{{ route('subscriptions.index') }}"
-                                class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                                </svg>
-                                <span class="font-semibold">Pesanan Saya</span>
-                            </a>
-
-                            <div class="my-2 border-t border-patungan-border"></div>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit"
-                                    class="flex items-center w-full gap-3 px-3 py-2 transition-colors rounded-lg text-patungan-grey hover:bg-red-50 hover:text-red-600">
+                        <div id="profile-menu"
+                            class="absolute top-full right-0 mt-3 w-[222px] bg-white rounded-xl border border-patungan-border shadow-lg overflow-hidden z-20 transition-all duration-200">
+                            <div class="p-2">
+                                <a href="{{ route('profile.edit') }}"
+                                    class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
-                                    <span class="font-semibold">Logout</span>
-                                </button>
-                            </form>
+                                    <span class="font-semibold truncate max-w-[160px]">{{ $displayName }}</span>
+                                </a>
+                                <a href="{{ route('subscriptions.index') }}"
+                                    class="flex items-center gap-3 px-3 py-2 mt-1 transition-colors rounded-lg text-patungan-grey hover:bg-gray-50 hover:text-patungan-black">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                    </svg>
+                                    <span class="font-semibold">Pesanan Saya</span>
+                                </a>
+
+                                <div class="my-2 border-t border-patungan-border"></div>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit"
+                                        class="flex items-center w-full gap-3 px-3 py-2 transition-colors rounded-lg text-patungan-grey hover:bg-red-50 hover:text-red-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                        </svg>
+                                        <span class="font-semibold">Logout</span>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
                 @endauth
 
                 <button id="nav-hamburger" type="button"
@@ -264,178 +260,178 @@ $targetTimestamp = $promoCoupon->ends_at ? $promoCoupon->ends_at->timestamp : no
         <div class="my-4 border-t border-patungan-border/30"></div>
 
         @guest
-        <div class="flex flex-col space-y-3">
-            @if (Route::has('login'))
-            <a href="{{ route('login') }}"
-                class="flex items-center justify-center rounded-full h-14 font-bold text-lg text-[#161616] hover:bg-gray-100 transition-colors">Login</a>
-            @endif
-            @if (Route::has('register'))
-            <a href="{{ route('register') }}"
-                class="flex items-center justify-center font-bold text-white transition-all duration-300 rounded-full bg-patungan-orange h-14 hover:bg-opacity-90">Register</a>
-            @endif
-        </div>
+            <div class="flex flex-col space-y-3">
+                @if (Route::has('login'))
+                    <a href="{{ route('login') }}"
+                        class="flex items-center justify-center rounded-full h-14 font-bold text-lg text-[#161616] hover:bg-gray-100 transition-colors">Login</a>
+                @endif
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}"
+                        class="flex items-center justify-center font-bold text-white transition-all duration-300 rounded-full bg-patungan-orange h-14 hover:bg-opacity-90">Register</a>
+                @endif
+            </div>
         @endguest
 
         @auth
-        <div class="flex flex-col space-y-1">
-            <a href="{{ route('profile.edit') }}"
-                class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">{{ $displayName }}</a>
-            <a href="{{ route('subscriptions.index') }}"
-                class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Pesanan
-                Saya</a>
+            <div class="flex flex-col space-y-1">
+                <a href="{{ route('profile.edit') }}"
+                    class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">{{ $displayName }}</a>
+                <a href="{{ route('subscriptions.index') }}"
+                    class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Pesanan
+                    Saya</a>
 
-            <div class="my-2 border-t border-patungan-border/30"></div>
-            <form method="POST" action="{{ route('logout') }}" class="block">
-                @csrf
-                <button type="submit"
-                    class="w-full px-4 py-3 font-semibold text-left transition-colors rounded-lg text-patungan-grey hover:text-red-600 hover:bg-red-50">Logout</button>
-            </form>
-        </div>
+                <div class="my-2 border-t border-patungan-border/30"></div>
+                <form method="POST" action="{{ route('logout') }}" class="block">
+                    @csrf
+                    <button type="submit"
+                        class="w-full px-4 py-3 font-semibold text-left transition-colors rounded-lg text-patungan-grey hover:text-red-600 hover:bg-red-50">Logout</button>
+                </form>
+            </div>
         @endauth
     </div>
 </div>
 
 @push('after-styles')
-<style>
-    #profile-menu,
-    #mobile-menu {
-        opacity: 0;
-        visibility: hidden;
-        transform: scale(0.95) translateY(-10px);
-    }
+    <style>
+        #profile-menu,
+        #mobile-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95) translateY(-10px);
+        }
 
-    #profile-menu[data-open="true"],
-    #mobile-menu[data-open="true"] {
-        opacity: 1;
-        visibility: visible;
-        transform: scale(1) translateY(0);
-    }
+        #profile-menu[data-open="true"],
+        #mobile-menu[data-open="true"] {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
 
-    #mobile-menu {
-        transform: translateY(-100%);
-    }
+        #mobile-menu {
+            transform: translateY(-100%);
+        }
 
-    #mobile-menu[data-open="true"] {
-        transform: translateY(0);
-    }
-</style>
+        #mobile-menu[data-open="true"] {
+            transform: translateY(0);
+        }
+    </style>
 @endpush
 
 @push('after-scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // --- TIMER LOGIC ---
-        const promoBanner = document.getElementById('promo-banner');
-        const targetTime = promoBanner ? Number(promoBanner.dataset.targetTs || '0') * 1000 : 0;
-        const hasHardExpiry = promoBanner ? promoBanner.dataset.hasExpiry === '1' : false;
-        const timerEl = document.getElementById('promo-timer');
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- TIMER LOGIC ---
+            const promoBanner = document.getElementById('promo-banner');
+            const targetTime = promoBanner ? Number(promoBanner.dataset.targetTs || '0') * 1000 : 0;
+            const hasHardExpiry = promoBanner ? promoBanner.dataset.hasExpiry === '1' : false;
+            const timerEl = document.getElementById('promo-timer');
 
-        if (timerEl && targetTime > 0) {
-            console.log('Timer Debug:', {
-                targetTimestamp: promoBanner.dataset.targetTs,
-                targetTimeMs: targetTime,
-                targetDate: new Date(targetTime).toLocaleString('id-ID'),
-                currentTimeMs: new Date().getTime(),
-                currentDate: new Date().toLocaleString('id-ID'),
-                distanceMs: targetTime - new Date().getTime()
-            });
+            if (timerEl && targetTime > 0) {
+                console.log('Timer Debug:', {
+                    targetTimestamp: promoBanner.dataset.targetTs,
+                    targetTimeMs: targetTime,
+                    targetDate: new Date(targetTime).toLocaleString('id-ID'),
+                    currentTimeMs: new Date().getTime(),
+                    currentDate: new Date().toLocaleString('id-ID'),
+                    distanceMs: targetTime - new Date().getTime()
+                });
 
-            const updateTimer = () => {
-                const now = new Date().getTime();
-                const distance = targetTime - now;
+                const updateTimer = () => {
+                    const now = new Date().getTime();
+                    const distance = targetTime - now;
 
-                // Jika waktu habis
-                if (distance < 0) {
-                    timerEl.innerText = "00:00:00";
-                    if (hasHardExpiry && promoBanner) {
-                        promoBanner.remove();
+                    // Jika waktu habis
+                    if (distance < 0) {
+                        timerEl.innerText = "00:00:00";
+                        if (hasHardExpiry && promoBanner) {
+                            promoBanner.remove();
+                        }
+                        clearInterval(timerInterval);
+                        return;
                     }
-                    clearInterval(timerInterval);
-                    return;
+
+                    // Kalkulasi jam, menit, detik
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    // Format output (tambah 0 di depan jika satuan tunggal)
+                    timerEl.innerText =
+                        (hours < 10 ? "0" + hours : hours) + ":" +
+                        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+                        (seconds < 10 ? "0" + seconds : seconds);
+                };
+
+                // Update setiap 1 detik
+                const timerInterval = setInterval(updateTimer, 1000);
+                updateTimer(); // Jalankan langsung biar ga nunggu 1 detik
+            }
+
+            // --- MENU LOGIC (Original) ---
+            const profileBtn = document.getElementById('profile-button');
+            const profileMenu = document.getElementById('profile-menu');
+            const burgerBtn = document.getElementById('nav-hamburger');
+            const closeBtn = document.getElementById('nav-close');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // Helper
+            const toggleMenu = (element, forceOpen = null) => {
+                if (!element) return;
+                const isOpen = forceOpen !== null ? forceOpen : !element.hasAttribute('data-open');
+                const triggerBtn = document.querySelector(
+                    `[aria-controls="${element.id}"], [aria-haspopup="menu"]`);
+                if (isOpen) {
+                    element.setAttribute('data-open', 'true');
+                    if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
+                } else {
+                    element.removeAttribute('data-open');
+                    if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
                 }
-
-                // Kalkulasi jam, menit, detik
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                // Format output (tambah 0 di depan jika satuan tunggal)
-                timerEl.innerText =
-                    (hours < 10 ? "0" + hours : hours) + ":" +
-                    (minutes < 10 ? "0" + minutes : minutes) + ":" +
-                    (seconds < 10 ? "0" + seconds : seconds);
+                if (element.id === 'mobile-menu') {
+                    document.body.style.overflow = isOpen ? 'hidden' : '';
+                }
             };
 
-            // Update setiap 1 detik
-            const timerInterval = setInterval(updateTimer, 1000);
-            updateTimer(); // Jalankan langsung biar ga nunggu 1 detik
-        }
-
-        // --- MENU LOGIC (Original) ---
-        const profileBtn = document.getElementById('profile-button');
-        const profileMenu = document.getElementById('profile-menu');
-        const burgerBtn = document.getElementById('nav-hamburger');
-        const closeBtn = document.getElementById('nav-close');
-        const mobileMenu = document.getElementById('mobile-menu');
-
-        // Helper
-        const toggleMenu = (element, forceOpen = null) => {
-            if (!element) return;
-            const isOpen = forceOpen !== null ? forceOpen : !element.hasAttribute('data-open');
-            const triggerBtn = document.querySelector(
-                `[aria-controls="${element.id}"], [aria-haspopup="menu"]`);
-            if (isOpen) {
-                element.setAttribute('data-open', 'true');
-                if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
-            } else {
-                element.removeAttribute('data-open');
-                if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+            // Listeners
+            if (profileBtn) {
+                profileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleMenu(profileMenu);
+                    if (mobileMenu.hasAttribute('data-open')) toggleMenu(mobileMenu, false);
+                });
             }
-            if (element.id === 'mobile-menu') {
-                document.body.style.overflow = isOpen ? 'hidden' : '';
+            if (burgerBtn) {
+                burgerBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleMenu(mobileMenu);
+                    if (profileMenu && profileMenu.hasAttribute('data-open')) toggleMenu(profileMenu,
+                        false);
+                });
             }
-        };
-
-        // Listeners
-        if (profileBtn) {
-            profileBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleMenu(profileMenu);
-                if (mobileMenu.hasAttribute('data-open')) toggleMenu(mobileMenu, false);
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => toggleMenu(mobileMenu, false));
+            }
+            if (mobileMenu) {
+                const mobileMenuLinks = mobileMenu.querySelectorAll('a[href^="#"]');
+                mobileMenuLinks.forEach(link => {
+                    link.addEventListener('click', () => toggleMenu(mobileMenu, false));
+                });
+            }
+            document.addEventListener('click', (e) => {
+                if (profileMenu && profileMenu.hasAttribute('data-open') && !profileMenu.contains(e
+                        .target) && !profileBtn.contains(e.target)) {
+                    toggleMenu(profileMenu, false);
+                }
+                if (mobileMenu.hasAttribute('data-open') && e.target === mobileMenu.firstElementChild) {
+                    toggleMenu(mobileMenu, false);
+                }
             });
-        }
-        if (burgerBtn) {
-            burgerBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleMenu(mobileMenu);
-                if (profileMenu && profileMenu.hasAttribute('data-open')) toggleMenu(profileMenu,
-                    false);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (profileMenu) toggleMenu(profileMenu, false);
+                    if (mobileMenu) toggleMenu(mobileMenu, false);
+                }
             });
-        }
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => toggleMenu(mobileMenu, false));
-        }
-        if (mobileMenu) {
-            const mobileMenuLinks = mobileMenu.querySelectorAll('a[href^="#"]');
-            mobileMenuLinks.forEach(link => {
-                link.addEventListener('click', () => toggleMenu(mobileMenu, false));
-            });
-        }
-        document.addEventListener('click', (e) => {
-            if (profileMenu && profileMenu.hasAttribute('data-open') && !profileMenu.contains(e
-                    .target) && !profileBtn.contains(e.target)) {
-                toggleMenu(profileMenu, false);
-            }
-            if (mobileMenu.hasAttribute('data-open') && e.target === mobileMenu.firstElementChild) {
-                toggleMenu(mobileMenu, false);
-            }
         });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (profileMenu) toggleMenu(profileMenu, false);
-                if (mobileMenu) toggleMenu(mobileMenu, false);
-            }
-        });
-    });
-</script>
+    </script>
 @endpush
