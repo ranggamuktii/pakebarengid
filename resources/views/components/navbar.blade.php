@@ -54,74 +54,86 @@
             data-has-expiry="{{ $promoCoupon && $promoCoupon->ends_at ? 1 : 0 }}"
             class="bg-[#0F082D] text-white border-b border-indigo-900 relative z-50 transition-all duration-300">
 
-            {{-- Hapus h-14 (fixed height) ganti dengan padding vertikal (py-3) agar fleksibel --}}
-            <div class="max-w-[1280px] mx-auto px-4 md:px-9 py-3 md:py-0">
+            <div class="max-w-[1280px] mx-auto px-4 md:px-9 py-2.5 sm:py-0">
+                {{-- Flex Container --}}
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 sm:h-[50px]">
 
-                {{-- Ubah layout: Mobile (flex-col/vertikal) -> Desktop (flex-row/horizontal) --}}
-                {{-- Tambahkan min-h-[56px] untuk menjaga konsistensi tinggi di desktop --}}
-                <div class="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 md:min-h-[56px]">
-
-                    {{-- BAGIAN KIRI: BADGE & TEKS --}}
+                    {{-- KIRI: Info Diskon --}}
                     <div
-                        class="flex items-center justify-center md:justify-start gap-3 w-full md:w-auto text-center md:text-left">
-
-                        {{-- Badge: Tampilkan juga di mobile tapi skala lebih kecil --}}
-                        <div
-                            class="transform -rotate-2 bg-red-500 text-white text-[9px] md:text-[10px] font-black px-2 py-0.5 md:py-1 shadow-sm tracking-wide shrink-0">
-                            {{ $promoCoupon->feature_badge ?: 'HOT' }}
-                        </div>
-
-                        <div class="text-xs md:text-sm font-medium leading-tight">
-                            <span class="inline-block">
-                                Dapatkan
-                                @if ($promoCoupon->type == 'percent')
-                                    <span class="font-bold text-yellow-300">Diskon
-                                        {{ (int) $promoCoupon->value }}%</span>
-                                @else
-                                    <span class="font-bold text-yellow-300">Potongan Rp
-                                        {{ number_format($promoCoupon->value, 0, ',', '.') }}</span>
-                                @endif
-                                <span
-                                    class="opacity-90">{{ $promoCoupon->is_global ? 'All Class' : 'Selected Class' }}</span>
+                        class="flex items-center gap-2.5 text-center sm:text-left justify-center sm:justify-start w-full sm:w-auto">
+                        <span
+                            class="bg-red-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm tracking-wider uppercase shrink-0 transform -rotate-2">
+                            {{ $promoCoupon->feature_badge ?: 'PROMO' }}
+                        </span>
+                        <p class="text-xs sm:text-sm font-medium leading-tight truncate">
+                            Dapatkan
+                            @if ($promoCoupon->type == 'percent')
+                                <span class="font-bold text-yellow-300">Diskon {{ (int) $promoCoupon->value }}%</span>
+                            @else
+                                <span class="font-bold text-yellow-300">Potongan Rp
+                                    {{ number_format($promoCoupon->value, 0, ',', '.') }}</span>
+                            @endif
+                            <span class="opacity-80 mx-0.5">untuk</span>
+                            <span class="font-semibold text-white border-b border-white/20 pb-0.5">
+                                {{ $promoCoupon->is_global ? 'Semua Aplikasi' : 'Aplikasi Pilihan' }}
                             </span>
-
-                            {{-- Kode Promo (Hidden di mobile biar ga penuh, user cukup klik tombol) --}}
-                            <span class="hidden lg:inline ml-1 text-xs text-gray-300">
-                                | Kode: <span
-                                    class="font-bold text-white uppercase border border-white/20 px-1 rounded tracking-wider">{{ $promoCoupon->code }}</span>
-                            </span>
-                        </div>
+                        </p>
                     </div>
 
-                    {{-- BAGIAN KANAN: TIMER & TOMBOL --}}
-                    <div class="flex items-center justify-center w-full md:w-auto gap-4 md:gap-6">
+                    {{-- KANAN: Timer & Kode --}}
+                    <div class="flex items-center gap-3 sm:gap-5 justify-center sm:justify-end w-full sm:w-auto">
 
-                        {{-- Timer & Slot (Tetap hidden di mobile sempit, muncul di tablet/desktop) --}}
-                        <div class="hidden sm:flex items-center gap-2 text-xs md:text-sm font-medium">
-                            <div class="bg-green-500 rounded-full p-1">
-                                <svg class="w-3 h-3 md:w-4 md:h-4 text-white" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        {{-- Timer --}}
+                        <div class="flex items-center gap-1.5 text-xs font-mono text-yellow-300/90 tracking-wide">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            @if ($promoCoupon->max_uses)
+                                <span>Sisa {{ max(0, $promoCoupon->max_uses - $promoCoupon->usage_count) }}</span>
+                            @else
+                                <span id="promo-timer">00:00:00</span>
+                            @endif
+                        </div>
+
+                        <div class="h-3 w-px bg-white/20"></div>
+
+                        {{-- Box Kode Kupon (INTERAKTIF) --}}
+                        {{-- Min-w diset agar ukuran tombol stabil saat teks berubah --}}
+                        <button type="button" onclick="copyPromoCode(this, '{{ $promoCoupon->code }}')"
+                            class="group relative flex items-center justify-center bg-green-500/10 border border-green-500/50 hover:bg-green-500 hover:border-green-500 rounded px-3 py-1.5 transition-all duration-200 cursor-pointer active:scale-95 select-none min-w-[120px]">
+
+                            {{-- STATE 1: Default (Tampil Awal) --}}
+                            <div
+                                class="promo-default flex items-center gap-2 transition-all duration-200 group-hover:opacity-100">
+                                <span
+                                    class="text-[10px] uppercase text-green-400 group-hover:text-green-100 font-semibold tracking-wider">KODE:</span>
+                                <span
+                                    class="text-xs sm:text-sm font-bold text-white tracking-widest">{{ $promoCoupon->code }}</span>
+                                <svg class="w-3.5 h-3.5 text-green-400 group-hover:text-white transition-colors"
+                                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                    <g fill="none" stroke="currentColor" stroke-linecap="round"
+                                        stroke-linejoin="round" stroke-width="2">
+                                        <path
+                                            d="M8 4v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7.242a2 2 0 0 0-.602-1.43L16.083 2.57A2 2 0 0 0 14.685 2H10a2 2 0 0 0-2 2" />
+                                        <path d="M16 18v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2" />
+                                    </g>
                                 </svg>
                             </div>
-                            <span class="font-bold font-mono tracking-widest text-yellow-300">
-                                @if ($promoCoupon->max_uses)
-                                    Sisa {{ max(0, $promoCoupon->max_uses - $promoCoupon->usage_count) }} Slot
-                                @else
-                                    <span id="promo-timer">00:00:00</span>
-                                @endif
-                            </span>
-                        </div>
 
-                        {{-- Tombol Action --}}
-                        <button type="button"
-                            onclick="navigator.clipboard.writeText('{{ $promoCoupon->code }}'); alert('Kode {{ $promoCoupon->code }} berhasil disalin!')"
-                            class="w-full md:w-auto bg-green-500 hover:bg-green-600 active:scale-95 text-white text-xs md:text-sm font-bold py-1.5 px-6 rounded-full transition shadow-lg shadow-green-500/30 cursor-pointer whitespace-nowrap">
-                            Ambil Promo
+                            {{-- STATE 2: Success (Tampil Saat Diklik) --}}
+                            <div class="promo-success absolute inset-0 hidden items-center justify-center gap-1.5">
+                                <span class="text-xs font-bold text-white tracking-wide">TERSALIN</span>
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+
                         </button>
-                    </div>
 
+                    </div>
                 </div>
             </div>
         </div>
@@ -319,12 +331,46 @@
 
 @push('after-scripts')
     <script>
+        function copyPromoCode(btn, code) {
+            // 1. Salin ke clipboard
+            navigator.clipboard.writeText(code).then(() => {
+
+                // 2. Ambil elemen child
+                const defaultState = btn.querySelector('.promo-default');
+                const successState = btn.querySelector('.promo-success');
+
+                // 3. Ubah Tampilan: Sembunyikan default, munculkan success
+                // Kita gunakan class opacity-0 agar transisi halus jika mau, tapi hidden lebih safe untuk layout
+                defaultState.classList.add('opacity-0', 'invisible');
+                successState.classList.remove('hidden');
+                successState.classList.add('flex');
+
+                // Ubah background button jadi solid hijau seketika (visual feedback)
+                btn.classList.add('bg-green-500', 'border-green-500');
+                btn.classList.remove('bg-green-500/10', 'border-green-500/50');
+
+                // 4. Balikkan ke semula setelah 2 detik
+                setTimeout(() => {
+                    defaultState.classList.remove('opacity-0', 'invisible');
+                    successState.classList.add('hidden');
+                    successState.classList.remove('flex');
+
+                    // Reset background style
+                    btn.classList.remove('bg-green-500', 'border-green-500');
+                    btn.classList.add('bg-green-500/10', 'border-green-500/50');
+                }, 2000);
+
+            }).catch(err => {
+                console.error('Gagal menyalin', err);
+            });
+        }
         document.addEventListener('DOMContentLoaded', () => {
             // --- TIMER LOGIC ---
             const promoBanner = document.getElementById('promo-banner');
             const targetTime = promoBanner ? Number(promoBanner.dataset.targetTs || '0') * 1000 : 0;
             const hasHardExpiry = promoBanner ? promoBanner.dataset.hasExpiry === '1' : false;
             const timerEl = document.getElementById('promo-timer');
+
 
             if (timerEl && targetTime > 0) {
                 console.log('Timer Debug:', {
