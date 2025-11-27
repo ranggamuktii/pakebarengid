@@ -43,7 +43,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 6px 18px rgba(41, 140, 71, 0.18);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       opacity: 0;
       transform: translateY(15px) scale(0.97);
@@ -73,26 +73,23 @@
       background: #298c47;
       flex-shrink: 0;
       overflow: hidden;
-      /* penting untuk foto bulat */
+      /* lingkaran untuk ikon */
     }
 
     .fake-order-content {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 1px;
     }
 
     .fake-order-label {
       font-size: 12px;
-      color: #6b7280;
+      color: #374151;
+      font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 2px;
-    }
-
-    .fake-order-label span {
-      font-size: 14px;
+      text-transform: capitalize;
     }
 
     .fake-order-title {

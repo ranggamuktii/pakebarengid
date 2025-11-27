@@ -10,6 +10,10 @@ $bookingDetails = $bookingDetails
 $prod = optional($bookingDetails)->product;
 $pkg = optional($bookingDetails)->package
 ?? optional(optional($bookingDetails)->packageDetail)->package;
+$pkgTitle = optional(optional($bookingDetails)->packageDetail)->name
+?? optional($bookingDetails)->package_name
+?? optional($pkg)->name;
+$packageLabel = trim(($prod->name ?? 'Produk') . ($pkgTitle ? ' - ' . $pkgTitle : ''));
 
 // Kapasitas: seats paket → productCapacity (var controller) → capacity produk → 1
 $cap = (int)(
@@ -532,7 +536,7 @@ if ($cap < 1) $cap=1;
 
             {{-- Price Summary --}}
             <div class="space-y-4">
-                <h3 class="font-bold text-base sm:text-lg text-slate-900">Ringkasan Harga</h3>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">Detail Pemesanan</h3>
                 <div class="space-y-3 p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200">
                     {{-- Pilihan Paket --}}
                     <div class="flex items-center justify-between text-sm pb-3 border-b border-slate-200">
@@ -540,7 +544,7 @@ if ($cap < 1) $cap=1;
                             <x-heroicon-s-cube class="w-4 h-4 text-slate-500" />
                             <span class="text-slate-600 font-medium">Pilihan Paket</span>
                         </div>
-                        <span class="text-slate-900 font-semibold">{{ $prod->name ?? 'Produk' }}</span>
+                        <span class="text-slate-900 font-semibold">{{ $packageLabel }}</span>
                     </div>
 
                     {{-- Durasi --}}

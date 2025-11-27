@@ -5,6 +5,8 @@
 
     <main class="min-h-screen bg-slate-50">
         <div class="flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 gap-6 sm:gap-8 pt-6 sm:pt-8 pb-16">
+            <div id="booking-timer-meta" data-remaining-seconds="{{ $bookingWindowSeconds ?? 0 }}"
+                data-redirect-url="{{ route('front.details', $product->slug) }}" class="hidden"></div>
 
             <!-- Breadcrumb -->
             <nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
@@ -27,10 +29,43 @@
             </div>
 
             @php
-                $seats = (int) ($picked['seats'] ?? 1);
-                $isSharing = (bool) ($picked['is_sharing'] ?? false);
-                $unitPrice = (int) ($picked['price'] ?? ($basePrice ?? 0));
+                $subscription = $subscription ?? null;
+                $subscriptionUnitPrice = isset($subscription) ? (int) ($subscription->price ?? 0) : null;
+                $subscriptionTotal = isset($subscription) ? (int) ($subscription->total_amount ?? 0) : null;
+                $subscriptionDetail = isset($subscription) ? $subscription->packageDetail : null;
+                $subscriptionPackage =
+                    optional($subscriptionDetail)->package ??
+                    (isset($subscription) ? optional($subscription)->package : null);
+
+                $seatsSource = $picked['seats'] ?? ($subscriptionPackage->seats ?? 1);
+                $seats = max(1, (int) $seatsSource);
+                $isSharing =
+                    (bool) ($picked['is_sharing'] ??
+                        ($subscriptionPackage ? !(bool) ($subscriptionPackage->is_private ?? false) : false));
+
+                $unitPrice = $subscriptionUnitPrice ?? (int) ($picked['price'] ?? ($basePrice ?? 0));
+                $initialDiscount = (int) ($discountAmount ?? 0);
+                $initialTotal = $subscriptionTotal ?? max(0, $unitPrice - $initialDiscount);
                 $originalFull = $isSharing ? $unitPrice * max(1, $seats) : $unitPrice;
+
+                $packageName = $picked['package_name'] ?? ($subscriptionPackage->name ?? null);
+                $packageLabel = trim($product->name . ($packageName ? ' - ' . $packageName : ''));
+
+                $durationValue =
+                    $picked['duration_value'] ??
+                    (isset($subscription)
+                        ? optional($subscriptionDetail)->duration_value ?? ($subscription->duration ?? null)
+                        : null);
+                $durationUnit =
+                    $picked['duration_unit'] ??
+                    (isset($subscription) ? optional($subscriptionDetail)->duration_unit : null);
+                $durationDisplay = '-';
+                if (!empty($durationValue)) {
+                    $durationDisplay =
+                        $durationValue . ' ' . \App\Support\LocaleHelper::durationUnit($durationUnit ?? 'month');
+                } elseif (!empty($product->duration ?? null)) {
+                    $durationDisplay = $product->duration . ' ' . \App\Support\LocaleHelper::durationUnit('month');
+                }
             @endphp
 
             <!-- Main Grid: 2 Columns -->
@@ -207,13 +242,40 @@
                                             QRIS</p>
                                     </div>
 
-                                    <div id="payment-status"
-                                        class="text-sm text-center font-medium text-slate-700 mt-2 mb-2">
-                                        @if (isset($subscription) && $subscription->is_paid)
-                                            <span class="text-emerald-600 font-semibold">Pembayaran diterima</span>
-                                        @else
-                                            <span class="text-slate-600">Menunggu pembayaran</span>
-                                        @endif
+                                    <!-- Payment status (updated by JS polling) -->
+                                    @php
+                                        $isPaidInitial = isset($subscription) && $subscription->is_paid;
+                                        $isExpiredInitial =
+                                            isset($subscription) &&
+                                            !$isPaidInitial &&
+                                            $subscription->qris_expires_at &&
+                                            $subscription->qris_expires_at->isPast();
+                                        $initialStatusState = $isPaidInitial
+                                            ? 'success'
+                                            : ($isExpiredInitial
+                                                ? 'expired'
+                                                : 'pending');
+                                        $initialStatusLabel =
+                                            [
+                                                'success' => 'Pembayaran diterima',
+                                                'expired' => 'Kode QR kadaluarsa',
+                                                'pending' => 'Menunggu pembayaran',
+                                            ][$initialStatusState] ?? 'Menunggu pembayaran';
+                                        $statusClassMap = [
+                                            'success' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                                            'pending' => 'bg-amber-50 text-amber-700 border border-amber-200',
+                                            'expired' => 'bg-red-50 text-red-700 border border-red-200',
+                                            'failed' => 'bg-red-50 text-red-700 border border-red-200',
+                                            'default' => 'bg-slate-100 text-slate-700 border border-slate-200',
+                                        ];
+                                        $initialStatusClass =
+                                            $statusClassMap[$initialStatusState] ?? $statusClassMap['default'];
+                                    @endphp
+                                    <div class="mt-2 mb-3 text-center">
+                                        <span id="payment-status" data-state="{{ $initialStatusState }}"
+                                            class="inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold tracking-wide transition-colors {{ $initialStatusClass }}">
+                                            {{ $initialStatusLabel }}
+                                        </span>
                                     </div>
 
                                     <div id="qris-root">
@@ -244,6 +306,7 @@
                                                 </div>
                                             </div>
 
+                                            <!-- Action Buttons -->
                                             <div class="flex flex-wrap justify-center gap-3 mt-4">
                                                 <button id="btn-refresh" type="button"
                                                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
@@ -251,7 +314,7 @@
                                                         stroke="currentColor" stroke-width="2">
                                                         <path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" />
                                                     </svg>
-                                                    Cek Status
+                                                    Cek Status Pembayaran
                                                 </button>
                                                 <a href="{{ $subscription->qris_url }}"
                                                     download="qris-{{ $subscription->booking_trx_id }}.png"
@@ -260,8 +323,8 @@
                                                 </a>
                                             </div>
 
-                                            <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap 2
-                                                detik.</p>
+                                            <p class="text-xs text-slate-500 text-center">Status dicek otomatis setiap detik.
+                                            </p>
 
                                             <div id="payment-data"
                                                 data-status-url="{{ isset($subscription) ? route('midtrans.status', $subscription) : '' }}"
@@ -300,50 +363,58 @@
                 <aside class="lg:col-span-2">
                     <div class="lg:sticky lg:top-36 space-y-4">
 
-                        <!-- Waktu Pembayaran Timer -->
-                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between"
-                            @isset($subscription) @else style="display:none" @endisset>
-                            <div class="flex items-center gap-2">
-                                <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <span class="text-slate-700 font-medium text-sm">Waktu Pembayaran</span>
+                        @if (($bookingWindowSeconds ?? 0) > 0)
+                            <!-- Waktu Pembayaran Timer -->
+                            <div
+                                class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div>
+                                        <span class="text-slate-700 font-medium text-sm block">Waktu Pembayaran</span>
+                                        <p class="text-xs text-slate-500">Sesi berakhir otomatis bila timer mencapai 00:00
+                                        </p>
+                                    </div>
+                                </div>
+                                <span id="cooldown-timer"
+                                    class="font-bold text-slate-900 tracking-widest">{{ gmdate('i:s', max(0, $bookingWindowSeconds ?? 0)) }}</span>
                             </div>
-                            <span id="cooldown-timer" class="font-bold text-slate-900">15:00</span>
-                        </div>
+                        @endif
 
                         <!-- Detail Harga Card -->
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                            <h3 class="text-lg font-bold text-slate-900 mb-4">Detail Harga</h3>
+                            <h3 class="text-lg font-bold text-slate-900 mb-4">Detail Pesanan</h3>
 
                             {{-- Context untuk JS kupon --}}
                             <div id="checkout-data" data-validate-url="{{ route('coupons.validate') }}"
                                 data-product-id="{{ (int) $product->id }}" data-unit-price="{{ (int) $unitPrice }}"
                                 data-seats="{{ (int) $seats }}" data-is-private="{{ $isSharing ? '0' : '1' }}"
-                                data-initial-total="{{ (int) $unitPrice }}">
+                                data-initial-total="{{ (int) $initialTotal }}"
+                                data-initial-discount="{{ (int) $initialDiscount }}">
                             </div>
 
                             <div class="space-y-3 text-sm">
-                                @isset($subscription)
-                                    <div class="pb-3 mb-3 border-b border-slate-200 space-y-2">
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-slate-600">Order ID</span>
-                                            <span
-                                                class="font-semibold text-slate-900">{{ $subscription->booking_trx_id }}</span>
-                                        </div>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-slate-600">Nama</span>
-                                            <span class="font-semibold text-slate-900">{{ $subscription->name }}</span>
-                                        </div>
+                                <div class="pb-3 mb-3 border-b border-slate-200 space-y-2">
+                                    <div class="flex justify-between items-center" id="row-order-id"
+                                        @unless (isset($subscription)) style="display:none" @endunless>
+                                        <span class="text-slate-600">ID Pemesanan</span>
+                                        <span class="font-semibold text-slate-900"
+                                            id="order-id">{{ $subscription->booking_trx_id ?? '' }}</span>
                                     </div>
-                                @endisset
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-slate-600">Nomor WhatsApp</span>
+                                        <span class="font-semibold text-slate-900"
+                                            id="whatsapp-display">{{ $subscription->phone ?? ($prefill['phone'] ?? '-') }}</span>
+                                    </div>
+                                </div>
 
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-600">Pilihan Paket</span>
                                     <span class="font-semibold text-slate-900"
-                                        id="selected-package">{{ $product->name }}</span>
+                                        id="selected-package">{{ $packageLabel ?: $product->name }}</span>
                                 </div>
 
                                 <div class="flex justify-between items-center">
@@ -354,8 +425,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        {{ $picked['duration_value'] ?? $product->duration }}
-                                        {{ \App\Support\LocaleHelper::durationUnit($picked['duration_unit'] ?? 'month') }}
+                                        {{ $durationDisplay }}
                                     </span>
                                 </div>
 
@@ -382,45 +452,36 @@
                                 @endif
 
                                 <div class="flex justify-between items-center" id="row-discount"
-                                    @if (!empty($discountAmount) && $discountAmount > 0) style="display:flex" @else style="display:none" @endif>
+                                    @if ($initialDiscount > 0) style="display:flex" @else style="display:none" @endif>
                                     <span class="text-slate-600">Diskon</span>
                                     <span class="font-semibold text-green-600" id="discount-amount">- Rp
-                                        {{ number_format($discountAmount ?? 0, 0, ',', '.') }}</span>
+                                        {{ number_format($initialDiscount, 0, ',', '.') }}</span>
                                 </div>
 
                                 <div class="border-t border-slate-200 pt-3 mt-3">
                                     <div class="flex justify-between items-center">
                                         <span class="font-bold text-slate-900">Total Harga</span>
                                         <span class="text-xl font-bold text-red-600" id="total-price">Rp
-                                            {{ number_format(max(0, $unitPrice - ($discountAmount ?? 0)), 0, ',', '.') }}</span>
+                                            {{ number_format($initialTotal, 0, ',', '.') }}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <button id="order-button" type="button"
-                                @isset($subscription)
-                            class="hidden sm:block w-full mt-5 bg-slate-400 cursor-not-allowed text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200"
-                            disabled
-                            @else
-                            class="hidden sm:block w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 cursor-pointer hover:shadow-lg"
-                            @endisset>
-                                <span id="order-button-spinner" class="hidden mr-2">
-                                    <svg class="w-4 h-4 animate-spin inline-block text-white" viewBox="0 0 24 24"
-                                        fill="none">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10"
-                                            stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor"
-                                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                    </svg>
-                                </span>
-                                <span id="order-button-text">
-                                    @isset($subscription)
-                                        Scan QR Code di Atas untuk Bayar
-                                    @else
-                                        Bayar Sekarang
-                                    @endisset
-                                </span>
-                            </button>
+                            @unless ($subscription)
+                                <button id="order-button" type="button"
+                                    class="hidden sm:block w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 cursor-pointer hover:shadow-lg">
+                                    <span id="order-button-spinner" class="hidden mr-2">
+                                        <svg class="w-4 h-4 animate-spin inline-block text-white" viewBox="0 0 24 24"
+                                            fill="none">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10"
+                                                stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor"
+                                                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                        </svg>
+                                    </span>
+                                    <span id="order-button-text">Bayar Sekarang</span>
+                                </button>
+                            @endunless
                         </div>
 
                         <!-- Setelah Pembayaran Berhasil -->
@@ -448,39 +509,90 @@
 
             </div>
 
-            <!-- Mobile Bottom Bar -->
-            <div class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg">
-                <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-                    <div class="rounded-lg border border-slate-200 text-slate-700 flex items-center gap-1 p-2">
-                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span id="cooldown-timer-mobile" class="font-medium text-sm">15:00</span>
-                    </div>
-                    <button id="order-button-mobile" type="button"
-                        @isset($subscription) disabled class="flex-1 bg-slate-400 cursor-not-allowed text-white font-bold py-3 px-5 rounded-xl transition-all duration-200"
-                    @else class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-5 rounded-xl transition-all duration-200 cursor-pointer hover:shadow-lg" @endisset>
-                        <span id="order-button-mobile-spinner" class="hidden mr-2">
-                            <svg class="w-4 h-4 animate-spin inline-block text-white" viewBox="0 0 24 24" fill="none">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
-                                </path>
+            @if (($bookingWindowSeconds ?? 0) > 0)
+                <!-- Mobile Bottom Bar -->
+                <div class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg">
+                    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="rounded-lg border border-slate-200 text-slate-700 flex items-center gap-1 p-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                        </span>
-                        <span id="order-button-text-mobile">
-                            @isset($subscription)
-                                Scan QR untuk Bayar
-                            @else
-                                Bayar Sekarang
-                            @endisset
-                        </span>
-                    </button>
+                            <span id="cooldown-timer-mobile"
+                                class="font-medium text-sm">{{ gmdate('i:s', max(0, $bookingWindowSeconds ?? 0)) }}</span>
+                        </div>
+                        <button id="order-button-mobile" type="button"
+                            @isset($subscription) disabled class="flex-1 bg-slate-400 cursor-not-allowed text-white font-bold py-3 px-5 rounded-xl transition-all duration-200"
+                    @else class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-5 rounded-xl transition-all duration-200 cursor-pointer hover:shadow-lg" @endisset>
+                            <span id="order-button-mobile-spinner" class="hidden mr-2">
+                                <svg class="w-4 h-4 animate-spin inline-block text-white" viewBox="0 0 24 24"
+                                    fill="none">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10"
+                                        stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
+                                    </path>
+                                </svg>
+                            </span>
+                            <span id="order-button-text-mobile">
+                                @isset($subscription)
+                                    Scan QR untuk Bayar
+                                @else
+                                    Bayar Sekarang
+                                @endisset
+                            </span>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            @endif
 
         </div>
+
+        @if (($showResumePrompt ?? false) && isset($resumeSubscription) && $resumeSubscription)
+            <div id="pending-order-modal"
+                class="fixed inset-0 z-[250] hidden flex items-center justify-center bg-black/50 p-4">
+                <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 animate-scale-in">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 11-0.001 20.001A10 10 0 0112 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-amber-600">Pesanan sebelumnya belum selesai</p>
+                            <h3 class="text-xl font-bold text-slate-900">Lanjutkan pembayaran tertunda?</h3>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-600 space-y-1">
+                        <div class="flex justify-between"><span class="text-slate-500">Order ID</span><span
+                                class="font-semibold text-slate-900">{{ $resumeSubscription->booking_trx_id }}</span>
+                        </div>
+                        <div class="flex justify-between"><span class="text-slate-500">Total Tagihan</span><span
+                                class="font-semibold text-slate-900">Rp
+                                {{ number_format($resumeSubscription->total_amount ?? 0, 0, ',', '.') }}</span></div>
+                        @if ($resumeSubscription->qris_expires_at)
+                            <div class="flex justify-between"><span class="text-slate-500">Berlaku sampai</span><span
+                                    class="font-semibold text-slate-900">{{ $resumeSubscription->qris_expires_at->timezone('Asia/Jakarta')->format('d M Y H:i') }}
+                                    WIB</span></div>
+                        @endif
+                    </div>
+                    <p class="text-sm text-slate-600">Kami menemukan transaksi QRIS yang sudah dibuat sebelumnya. Kamu bisa
+                        melanjutkan pembayaran itu atau memulai pesanan baru (pesanan lama akan dibatalkan).</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <button id="resume-order-btn" data-resume-url="{{ $resumePaymentUrl }}"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 text-emerald-700 font-semibold py-3 hover:bg-emerald-50 transition">
+                            Lanjutkan Pembayaran
+                        </button>
+                        <button id="start-new-order-btn" data-ignore-url="{{ $startNewBookingUrl }}"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white font-semibold py-3 hover:bg-slate-800 transition">
+                            Mulai Pesanan Baru
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <!-- Loading Overlay -->
         <div id="loading-overlay" style="display: none;"
@@ -727,7 +839,7 @@
                 if (typeof window.showBookingFinishedModal === 'function') {
                     try {
                         const url = redirect || (holder.getAttribute('data-booking-trx-id') ? window.location.href :
-                            '');
+                        '');
                         window.showBookingFinishedModal(url, 5);
                         return;
                     } catch (e) {
@@ -739,13 +851,36 @@
                 window.location.reload();
             };
 
+            const badgeStyles = {
+                success: ['bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200'],
+                pending: ['bg-amber-50', 'text-amber-700', 'border', 'border-amber-200'],
+                checking: ['bg-slate-100', 'text-slate-700', 'border', 'border-slate-200'],
+                expired: ['bg-red-50', 'text-red-700', 'border', 'border-red-200'],
+                failed: ['bg-red-50', 'text-red-700', 'border', 'border-red-200'],
+                error: ['bg-slate-100', 'text-slate-700', 'border', 'border-slate-200'],
+                default: ['bg-slate-100', 'text-slate-700', 'border', 'border-slate-200']
+            };
+            const removableBadgeClasses = Array.from(new Set(Object.values(badgeStyles).flat()));
+
+            function updateStatusBadge(state, label, opts = {}) {
+                if (!statusEl) return;
+                const key = badgeStyles[state] ? state : 'default';
+                removableBadgeClasses.forEach(cls => statusEl.classList.remove(cls));
+                badgeStyles[key].forEach(cls => statusEl.classList.add(cls));
+                if (typeof label === 'string') statusEl.textContent = label;
+                statusEl.dataset.state = key;
+                statusEl.classList.toggle('animate-pulse', !!opts.pulse);
+            }
+
             const getStatusUrl = () => holder.getAttribute('data-status-url') || holder.dataset.statusUrl || '';
             const getExpiry = () => parseInt(holder.getAttribute('data-exp') || holder.dataset.exp || '0', 10) || 0;
             const getIsPaid = () => (holder.getAttribute('data-is-paid') || holder.dataset.isPaid || '0') === '1';
 
             let pollTimer = null;
-            let interval = options.initialInterval || 2000; // start 2s
-            const maxInterval = options.maxInterval || 60000; // cap 60s
+            const minInterval = options.minInterval || 800;
+            let interval = Math.max(minInterval, options.initialInterval || 1000);
+            const maxInterval = options.maxInterval || 10000;
+            let stopped = false;
             let consecutiveFails = 0;
             const maxConsecutiveFails = 6; // after multiple errors, back off
 
@@ -754,7 +889,9 @@
                 if (!url) return;
 
                 try {
-                    if (showLoading && statusEl) statusEl.textContent = 'Memeriksa status...';
+                    if (showLoading) updateStatusBadge('checking', 'Memeriksa status...', {
+                        pulse: true
+                    });
 
                     const res = await fetch(url, {
                         headers: {
@@ -768,26 +905,30 @@
                             // progressively increase interval
                             interval = Math.min(maxInterval, interval * 2);
                         }
-                        if (statusEl) statusEl.textContent = 'Gagal memeriksa status';
+                        updateStatusBadge('error', 'Gagal memeriksa status');
                         return;
                     }
 
                     const data = await res.json();
                     consecutiveFails = 0; // reset on success
+                    holder.setAttribute('data-is-paid', data?.isPaid ? '1' : '0');
 
                     // If payment succeeded
                     if (data && data.isPaid) {
-                        if (statusEl) statusEl.innerHTML =
-                            '<span class="text-emerald-600 font-semibold">Pembayaran diterima</span>';
+                        updateStatusBadge('success', data.status_message || data.message || 'Pembayaran diterima');
+                        holder.setAttribute('data-is-paid', '1');
+                        stop();
                         // call onPaid handler (server may provide redirect)
                         if (data.redirect) return onPaid(data.redirect);
                         return onPaid();
                     }
 
                     // If server reports explicit failure or expired
-                    if (data && data.status === 'expired' || data && data.status === 'failed') {
-                        if (statusEl) statusEl.innerHTML = '<span class="text-red-600 font-semibold">' + (data
-                            .message || 'Transaksi gagal') + '</span>';
+                    if (data && (data.status === 'expired' || data.status === 'failed')) {
+                        const failState = data.status === 'failed' ? 'failed' : 'expired';
+                        updateStatusBadge(failState, data.message || (failState === 'failed' ? 'Transaksi gagal' :
+                            'Kode QR kadaluarsa'));
+                        holder.setAttribute('data-is-paid', '0');
                         stop();
                         return;
                     }
@@ -795,14 +936,16 @@
                     // Not paid yet: update status message if provided
                     if (data && typeof data === 'object') {
                         const msg = data.status_message || data.message || data.statusText || 'Menunggu pembayaran';
-                        if (statusEl) statusEl.textContent = msg;
+                        updateStatusBadge('pending', msg, {
+                            pulse: true
+                        });
                     }
 
                     // Stop if expired according to holder data
                     const exp = getExpiry();
                     if (exp && Math.floor(Date.now() / 1000) > exp) {
-                        if (statusEl) statusEl.innerHTML =
-                            '<span class="text-red-600 font-semibold">Kode QR kadaluarsa</span>';
+                        updateStatusBadge('expired', 'Kode QR kadaluarsa');
+                        holder.setAttribute('data-is-paid', '0');
                         stop();
                         return;
                     }
@@ -811,13 +954,14 @@
                     console.error('startPaymentPoller checkOnce error', err);
                     consecutiveFails++;
                     if (consecutiveFails >= maxConsecutiveFails) interval = Math.min(maxInterval, interval * 2);
-                    if (statusEl) statusEl.textContent = 'Gagal memeriksa status';
+                    updateStatusBadge('error', 'Gagal memeriksa status');
                 }
             }
 
             // Use recursive setTimeout to avoid overlapping intervals and to allow
             // dynamic backoff without spawning nested timers.
             function scheduleNext() {
+                if (stopped) return;
                 if (pollTimer) {
                     clearTimeout(pollTimer);
                     pollTimer = null;
@@ -831,16 +975,17 @@
                     }
                     const exp = getExpiry();
                     if (exp && Math.floor(Date.now() / 1000) > exp) {
-                        if (statusEl) statusEl.innerHTML =
-                            '<span class="text-red-600 font-semibold">Kode QR kadaluarsa</span>';
+                        updateStatusBadge('expired', 'Kode QR kadaluarsa');
+                        holder.setAttribute('data-is-paid', '0');
                         stop();
                         return;
                     }
 
                     await checkOnce(false);
+                    if (stopped) return;
 
                     // gentle backoff: increase interval slowly up to maxInterval
-                    interval = Math.min(maxInterval, Math.floor(interval * 1.15));
+                    interval = Math.min(maxInterval, Math.max(minInterval, Math.floor(interval * 1.1)));
 
                     // schedule next poll
                     scheduleNext();
@@ -848,6 +993,7 @@
             }
 
             function stop() {
+                stopped = true;
                 if (pollTimer) {
                     clearTimeout(pollTimer);
                     pollTimer = null;
@@ -864,7 +1010,14 @@
             const api = {
                 stop,
                 async checkNow() {
+                    if (stopped) return;
+                    if (pollTimer) {
+                        clearTimeout(pollTimer);
+                        pollTimer = null;
+                    }
+                    interval = minInterval;
                     await checkOnce(true);
+                    if (!stopped) scheduleNext();
                 }
             };
 
@@ -872,7 +1025,9 @@
             holder.__paymentPoller = api;
 
             // run initial check and start schedule
-            checkOnce(false).then(() => scheduleNext());
+            checkOnce(false).then(() => {
+                if (!stopped) scheduleNext();
+            });
             return api;
         }
 
@@ -885,16 +1040,33 @@
             const mobileBtnText = document.getElementById('order-button-text-mobile');
             const timerDesktop = document.getElementById('cooldown-timer');
             const timerMobile = document.getElementById('cooldown-timer-mobile');
+            const orderIdRow = document.getElementById('row-order-id');
+            const orderIdValue = document.getElementById('order-id');
+            const whatsappDisplay = document.getElementById('whatsapp-display');
+
+            function updateOrderIdDisplay(trxId) {
+                if (!orderIdRow || !orderIdValue || !trxId) return;
+                orderIdValue.textContent = trxId;
+                orderIdRow.style.display = 'flex';
+            }
+
+            function updateWhatsappDisplay(value) {
+                if (!whatsappDisplay) return;
+                const cleaned = (value || '').trim();
+                whatsappDisplay.textContent = cleaned.length ? cleaned : '-';
+            }
 
             const DEFAULT_METHOD = 'qris';
             if (hiddenMethod && !hiddenMethod.value) {
                 hiddenMethod.value = DEFAULT_METHOD;
             }
 
-            const COOLDOWN_SECONDS = 900; // 15 minutes
+            const countdownMeta = document.getElementById('booking-timer-meta');
+            const COOLDOWN_SECONDS = parseInt(countdownMeta?.dataset.remainingSeconds || '0', 10);
             let remaining = COOLDOWN_SECONDS;
             let timerId = null;
-            const redirectUrl = "{{ route('front.details', $product->slug) }}";
+            const redirectUrl = countdownMeta?.dataset.redirectUrl ||
+                "{{ route('front.details', $product->slug) }}";
 
             const fmt = (s) => {
                 const m = Math.floor(s / 60),
@@ -962,10 +1134,16 @@
                 }
             }
 
-            timerId = setInterval(() => {
-                remaining = Math.max(0, remaining - 1);
+            if (COOLDOWN_SECONDS > 0) {
+                timerId = setInterval(() => {
+                    remaining = Math.max(0, remaining - 1);
+                    updateTimerUI();
+                }, 1000);
                 updateTimerUI();
-            }, 1000);
+            } else {
+                if (timerDesktop) timerDesktop.textContent = '00:00';
+                if (timerMobile) timerMobile.textContent = '00:00';
+            }
 
             async function handlePayClick(e) {
                 e.preventDefault();
@@ -1014,6 +1192,8 @@
                     }, 3000);
                     return;
                 }
+
+                updateWhatsappDisplay(phoneValue);
 
                 // Validate Email
                 const emailInput = document.getElementById('email');
@@ -1138,19 +1318,19 @@
                             const root = document.getElementById('qris-root');
                             if (root) {
                                 root.innerHTML = `
-                                    <div class="mx-auto w-full max-w-[16rem] aspect-square rounded-2xl bg-white p-1 shadow-sm">
-                                        <img id="qris-image" src="${newUrl}" alt="QRIS" class="w-full h-full object-contain rounded-lg">
-                                    </div>
-                                    <div class="flex flex-wrap justify-center gap-3 mt-4">
-                                        <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
-                                            Cek Status
-                                        </button>
-                                        <a id="btn-download-qris" href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Unduh QR</a>
-                                    </div>
-                                    <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap 2 detik.</p>
-                                    <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
-                                `;
+                                <div class="mx-auto w-80 h-80 rounded-2xl bg-white p-1 shadow-sm">
+                                    <img id="qris-image" src="${newUrl}" alt="QRIS" class="w-full h-full rounded-lg">
+                                </div>
+                                <div class="flex flex-wrap justify-center gap-3 mt-4">
+                                    <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
+                                        Cek Status Pembayaran
+                                    </button>
+                                    <a id="btn-download-qris" href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Unduh QR</a>
+                                </div>
+                                <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap detik.</p>
+                                <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
+                            `;
 
                                 // Attach a minimal poller and refresh handler to the injected elements
                                 const injectedPaymentData = document.getElementById('payment-data');
@@ -1197,6 +1377,9 @@
                             if (json.subscription.booking_trx_id) paymentData.setAttribute(
                                 'data-booking-trx-id', json.subscription.booking_trx_id);
                         }
+
+                        updateOrderIdDisplay(json.subscription.booking_trx_id);
+                        updateWhatsappDisplay(json.subscription.phone || phoneValue);
 
                         // Update pricing UI if provided
                         const newDisc = parseInt(json.pricing?.discount_amount || 0, 10);
@@ -1268,10 +1451,34 @@
             mobileButton?.addEventListener('click', handlePayClick);
 
             const phoneInput = document.getElementById('phone-number');
-            phoneInput?.addEventListener('input', refreshButtons);
+            phoneInput?.addEventListener('input', () => {
+                refreshButtons();
+                updateWhatsappDisplay(phoneInput.value);
+            });
 
-            updateTimerUI();
             refreshButtons();
+
+            (function initResumeModal() {
+                const modal = document.getElementById('pending-order-modal');
+                if (!modal) return;
+                modal.classList.remove('hidden');
+
+                const resumeBtn = document.getElementById('resume-order-btn');
+                const restartBtn = document.getElementById('start-new-order-btn');
+
+                resumeBtn?.addEventListener('click', () => {
+                    const target = resumeBtn.dataset.resumeUrl;
+                    if (target) window.location.href = target;
+                });
+
+                restartBtn?.addEventListener('click', () => {
+                    if (restartBtn.disabled) return;
+                    restartBtn.disabled = true;
+                    restartBtn.classList.add('opacity-60');
+                    const target = restartBtn.dataset.ignoreUrl;
+                    if (target) window.location.href = target;
+                });
+            })();
         });
     </script>
 
@@ -1354,16 +1561,24 @@
             const rp = n => 'Rp ' + nf.format(Number.isFinite(n) ? n : 0);
 
             function render(disc, total) {
-                if (disc > 0) {
-                    rowDiscount.style.display = '';
-                    discAmountEl.textContent = '- ' + rp(disc);
-                } else {
-                    rowDiscount.style.display = 'none';
+                if (rowDiscount) {
+                    if (disc > 0) {
+                        rowDiscount.style.display = '';
+                        if (discAmountEl) {
+                            discAmountEl.textContent = '- ' + rp(disc);
+                        }
+                    } else {
+                        rowDiscount.style.display = 'none';
+                    }
                 }
-                totalEl.textContent = rp(total);
+                if (totalEl) {
+                    totalEl.textContent = rp(total);
+                }
             }
 
-            render(0, UNIT_PRICE);
+            const INITIAL_DISCOUNT = parseInt(ctx.dataset.initialDiscount || '0', 10);
+            const INITIAL_TOTAL = parseInt(ctx.dataset.initialTotal || ctx.dataset.unitPrice || '0', 10);
+            render(INITIAL_DISCOUNT, INITIAL_TOTAL);
 
             let isApplying = false; // Flag to prevent double-apply
 
@@ -1534,6 +1749,9 @@
                             paymentData.setAttribute('data-booking-trx-id', json.subscription.booking_trx_id);
                         }
                     }
+
+                    updateOrderIdDisplay(json.subscription.booking_trx_id);
+                    updateWhatsappDisplay(json.subscription.phone || phoneInput?.value);
 
                     // Update pricing UI
                     const newDisc = parseInt(json.pricing?.discount_amount || 0, 10);

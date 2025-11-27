@@ -47,6 +47,56 @@
 }
 
 /* ===========================
+   GLOBAL MOTION SYSTEM
+   =========================== */
+
+@layer base {
+    :root {
+        --motion-duration-fast: 150ms;
+        --motion-duration-base: 240ms;
+        --motion-duration-slow: 420ms;
+        --motion-duration-extra: 600ms;
+        --motion-ease-base: cubic-bezier(0.4, 0, 0.2, 1);
+        --motion-ease-emphasized: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --motion-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+        --motion-reveal-distance: 32px;
+        --motion-shadow-hover: 0px 23px 45px rgba(23, 12, 54, 0.12);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        text-rendering: optimizeLegibility;
+    }
+
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    .motion-link {
+        transition: color var(--motion-duration-fast) var(--motion-ease-base),
+            background-color var(--motion-duration-fast) var(--motion-ease-base),
+            border-color var(--motion-duration-fast) var(--motion-ease-base),
+            box-shadow var(--motion-duration-base) var(--motion-ease-base),
+            transform var(--motion-duration-base) var(--motion-ease-soft);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ===========================
    KEYFRAMES (untuk animate-[…])
    =========================== */
 
@@ -250,11 +300,93 @@
     }
 }
 
+/* ===========================
+   SCROLL REVEAL HELPERS
+   =========================== */
+
+@layer components {
+    [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, var(--motion-reveal-distance), 0);
+        transition-property: opacity, transform, filter;
+        transition-duration: var(--motion-duration-slow);
+        transition-timing-function: var(--motion-ease-emphasized);
+        transition-delay: var(--reveal-delay, 0ms);
+        will-change: opacity, transform;
+    }
+
+    [data-reveal="fade"] {
+        transform: scale(1);
+    }
+
+    [data-reveal="scale"] {
+        transform: scale(0.96);
+    }
+
+    [data-reveal="slide-right"] {
+        transform: translate3d(calc(-1 * var(--motion-reveal-distance)), 0, 0);
+    }
+
+    [data-reveal="slide-left"] {
+        transform: translate3d(var(--motion-reveal-distance), 0, 0);
+    }
+
+    [data-reveal].is-revealed,
+    [data-reveal][data-reveal-visible="true"] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: drop-shadow(0 0 0 transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+    }
+}
+
 /* Utility khusus untuk border warna oranye transparan 10%
    (dipertahankan sesuai output lama yang pakai #E25520) */
 @layer utilities {
     .border-patungan-orange\/10 {
         border-color: rgb(226 85 32 / 0.1);
+    }
+
+    .motion-soft {
+        transition: transform var(--motion-duration-base) var(--motion-ease-soft),
+            box-shadow var(--motion-duration-base) var(--motion-ease-base),
+            background-color var(--motion-duration-fast) var(--motion-ease-base);
+    }
+
+    .motion-soft:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--motion-shadow-hover);
+    }
+
+    .motion-soft:active {
+        transform: translateY(-2px) scale(0.99);
+    }
+
+    .hover-glow:hover {
+        box-shadow: 0 0 0 8px rgb(41 140 71 / 0.12);
+    }
+
+    .pressable {
+        transition: transform var(--motion-duration-fast) var(--motion-ease-base);
+    }
+
+    .pressable:active {
+        transform: scale(0.97);
+    }
+
+    .surface-fade {
+        transition: background-color var(--motion-duration-fast) var(--motion-ease-base);
+    }
+
+    .surface-fade:hover {
+        background-color: rgb(23 12 54 / 0.04);
     }
 }
 
