@@ -839,7 +839,7 @@
                 if (typeof window.showBookingFinishedModal === 'function') {
                     try {
                         const url = redirect || (holder.getAttribute('data-booking-trx-id') ? window.location.href :
-                        '');
+                            '');
                         window.showBookingFinishedModal(url, 5);
                         return;
                     } catch (e) {
@@ -1318,19 +1318,28 @@
                             const root = document.getElementById('qris-root');
                             if (root) {
                                 root.innerHTML = `
-                                <div class="mx-auto w-80 h-80 rounded-2xl bg-white p-1 shadow-sm">
-                                    <img id="qris-image" src="${newUrl}" alt="QRIS" class="w-full h-full rounded-lg">
-                                </div>
-                                <div class="flex flex-wrap justify-center gap-3 mt-4">
-                                    <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
-                                        Cek Status Pembayaran
-                                    </button>
-                                    <a id="btn-download-qris" href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Unduh QR</a>
-                                </div>
-                                <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap detik.</p>
-                                <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
-                            `;
+    <div class="mx-auto w-full max-w-[16rem] aspect-square rounded-2xl bg-white p-1 shadow-sm relative">
+        <img id="qris-image" src="${newUrl}" alt="QRIS" class="w-full h-full object-contain rounded-lg">
+        
+        <div id="qris-fallback" style="display:none" class="absolute inset-0 w-full h-full rounded-lg flex flex-col items-center justify-center text-sm text-slate-600 bg-slate-100">
+            <p class="text-sm mb-2">Gagal memuat QR.</p>
+             <div class="flex gap-2">
+                <a id="qris-link" href="${newUrl}" target="_blank" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs">Buka</a>
+                <a href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs">Unduh</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3 mt-4">
+        <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
+            Cek Status Pembayaran
+        </button>
+        <a id="btn-download-qris" href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Unduh QR</a>
+    </div>
+    <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap detik.</p>
+    <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
+`;
 
                                 // Attach a minimal poller and refresh handler to the injected elements
                                 const injectedPaymentData = document.getElementById('payment-data');

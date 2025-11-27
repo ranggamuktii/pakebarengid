@@ -1,133 +1,149 @@
-{{-- Success celebration modal with progress bar --}}
-<div id="booking-finished-modal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm" aria-hidden="true">
-    <div class="relative bg-gradient-to-br from-emerald-50 to-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center overflow-hidden animate-scale-in">
-        {{-- Decorative elements --}}
-        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-600"></div>
+{{-- Modern Success Modal --}}
+<div id="booking-finished-modal"
+    class="fixed inset-0 z-[200] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300"
+    aria-hidden="true">
 
-        {{-- Success icon with animation --}}
-        <div class="mb-4 relative">
-            <div class="mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg animate-bounce-in">
-                <svg class="w-14 h-14 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+    <div
+        class="relative bg-white rounded-[2rem] shadow-2xl w-full max-w-sm p-8 text-center overflow-hidden transform transition-all scale-95 opacity-0 animate-modal-entry">
+
+        {{-- Background decorative glow --}}
+        <div
+            class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-32 bg-emerald-500/10 blur-3xl rounded-full pointer-events-none">
+        </div>
+
+        {{-- Success Icon with Stroke Animation --}}
+        <div class="relative mb-6 flex justify-center">
+            {{-- Confetti Container --}}
+            <div class="absolute inset-0 pointer-events-none flex justify-center items-center">
+                <div class="w-1 h-1 bg-yellow-400 rounded-full absolute animate-pop-tl"></div>
+                <div class="w-1 h-1 bg-emerald-400 rounded-full absolute animate-pop-tr"></div>
+                <div class="w-1 h-1 bg-blue-400 rounded-full absolute animate-pop-bl"></div>
+                <div class="w-1 h-1 bg-purple-400 rounded-full absolute animate-pop-br"></div>
+            </div>
+
+            <div
+                class="relative w-20 h-20 flex items-center justify-center rounded-full bg-emerald-50 ring-8 ring-emerald-50/50">
+                <svg class="w-10 h-10 text-emerald-500 checkmark" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="checkmark-check" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            {{-- Confetti effect --}}
-            <div class="absolute inset-0 pointer-events-none">
-                <div class="absolute top-0 left-1/4 w-2 h-2 bg-yellow-400 rounded-full animate-confetti-1"></div>
-                <div class="absolute top-0 right-1/4 w-2 h-2 bg-pink-400 rounded-full animate-confetti-2"></div>
-                <div class="absolute top-0 left-1/3 w-1.5 h-1.5 bg-blue-400 rounded-full animate-confetti-3"></div>
-                <div class="absolute top-0 right-1/3 w-1.5 h-1.5 bg-purple-400 rounded-full animate-confetti-4"></div>
+        </div>
+
+        {{-- Text Content --}}
+        <h3 class="text-2xl font-extrabold text-slate-800 mb-2 tracking-tight">Pembayaran Berhasil!</h3>
+        <p class="text-slate-500 text-sm mb-8 leading-relaxed">Terima kasih! Pesanan Anda telah terkonfirmasi.
+            Mengalihkan Anda ke halaman detail...</p>
+
+        {{-- Progress Pill --}}
+        <div class="relative w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+            <div id="booking-finished-progress"
+                class="absolute top-0 left-0 h-full bg-emerald-500 rounded-full transition-all duration-100 ease-linear w-full">
             </div>
         </div>
 
-        {{-- Title --}}
-        <h3 class="text-3xl font-bold text-emerald-600 mb-2">Berhasil!</h3>
-        <p class="text-slate-600 mb-6">Pembayaran Anda telah diterima</p>
-
-        {{-- Progress bar --}}
-        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden mb-3">
-            <div id="booking-finished-progress" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-100 ease-linear" style="width: 100%"></div>
-        </div>
+        {{-- Manual Action Button --}}
+        <button type="button" onclick="window.finalizeCountdownNow()"
+            class="w-full py-3 px-4 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 shadow-sm text-sm">
+            Lanjut Sekarang
+        </button>
     </div>
 </div>
 
 <style>
-    @keyframes scale-in {
-        from {
-            transform: scale(0.8);
+    /* Entry Animation */
+    @keyframes modal-pop {
+        0% {
+            transform: scale(0.95);
             opacity: 0;
         }
 
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .animate-modal-entry {
+        animation: modal-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Checkmark Stroke Animation */
+    .checkmark-check {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+        animation: draw-check 0.6s 0.2s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    @keyframes draw-check {
         to {
-            transform: scale(1);
-            opacity: 1;
+            stroke-dashoffset: 0;
         }
     }
 
-    @keyframes bounce-in {
+    /* Confetti Pops */
+    @keyframes pop-tl {
         0% {
-            transform: scale(0);
-        }
-
-        50% {
-            transform: scale(1.1);
-        }
-
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    @keyframes confetti-1 {
-        0% {
-            transform: translateY(0) rotate(0deg);
+            transform: translate(0, 0);
             opacity: 1;
         }
 
         100% {
-            transform: translateY(150px) rotate(180deg);
+            transform: translate(-40px, -40px);
             opacity: 0;
         }
     }
 
-    @keyframes confetti-2 {
+    @keyframes pop-tr {
         0% {
-            transform: translateY(0) rotate(0deg);
+            transform: translate(0, 0);
             opacity: 1;
         }
 
         100% {
-            transform: translateY(140px) rotate(-180deg);
+            transform: translate(40px, -30px);
             opacity: 0;
         }
     }
 
-    @keyframes confetti-3 {
+    @keyframes pop-bl {
         0% {
-            transform: translateY(0) rotate(0deg);
+            transform: translate(0, 0);
             opacity: 1;
         }
 
         100% {
-            transform: translateY(160px) rotate(270deg);
+            transform: translate(-30px, 40px);
             opacity: 0;
         }
     }
 
-    @keyframes confetti-4 {
+    @keyframes pop-br {
         0% {
-            transform: translateY(0) rotate(0deg);
+            transform: translate(0, 0);
             opacity: 1;
         }
 
         100% {
-            transform: translateY(130px) rotate(-270deg);
+            transform: translate(30px, 50px);
             opacity: 0;
         }
     }
 
-    .animate-scale-in {
-        animation: scale-in 0.3s ease-out;
+    .animate-pop-tl {
+        animation: pop-tl 0.8s ease-out forwards;
     }
 
-    .animate-bounce-in {
-        animation: bounce-in 0.5s ease-out;
+    .animate-pop-tr {
+        animation: pop-tr 0.8s ease-out forwards;
     }
 
-    .animate-confetti-1 {
-        animation: confetti-1 1.2s ease-out forwards;
+    .animate-pop-bl {
+        animation: pop-bl 0.8s ease-out forwards;
     }
 
-    .animate-confetti-2 {
-        animation: confetti-2 1.3s ease-out forwards;
-    }
-
-    .animate-confetti-3 {
-        animation: confetti-3 1.1s ease-out forwards;
-    }
-
-    .animate-confetti-4 {
-        animation: confetti-4 1.4s ease-out forwards;
+    .animate-pop-br {
+        animation: pop-br 0.8s ease-out forwards;
     }
 </style>
 
@@ -139,40 +155,50 @@
         let countdownRedirect = null;
         let isCountdownActive = false;
 
+        // Fungsi Global untuk tombol manual
+        window.finalizeCountdownNow = function() {
+            finalizeCountdown();
+        };
+
         function showModal(redirectUrl, seconds = 5) {
             const modal = document.getElementById('booking-finished-modal');
             const progressBar = document.getElementById('booking-finished-progress');
-            if (!modal) return;
 
-            // Block duplicate calls while countdown is running
+            if (!modal) return;
             if (isCountdownActive) return;
 
-            // Cancel existing animation if any
             if (countdownHandle) {
                 cancelAnimationFrame(countdownHandle);
                 countdownHandle = null;
             }
 
-            // Show modal
+            // Tampilkan Modal
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // mark countdown as running now that modal is visible
-            isCountdownActive = true;
+            // Reset animasi centang (sedikit hack DOM agar animasi replay)
+            const checkSvg = modal.querySelector('.checkmark');
+            if (checkSvg) {
+                const parent = checkSvg.parentNode;
+                parent.innerHTML = parent.innerHTML;
+            }
 
+            isCountdownActive = true;
             countdownDuration = Math.max(0, seconds * 1000);
             countdownStart = performance.now();
             countdownRedirect = redirectUrl;
 
-            if (progressBar) progressBar.style.width = '100%';
+            if (progressBar) progressBar.style.width = '0%'; // Mulai dari 0 ke 100 atau sebaliknya
 
             const tick = (now) => {
                 const elapsed = Math.min(countdownDuration, now - countdownStart);
-                const remaining = Math.max(0, countdownDuration - elapsed);
-                const percentage = countdownDuration === 0 ? 0 : (remaining / countdownDuration) * 100;
+                // Kita buat bar berkurang dari 100% ke 0% agar terlihat seperti "waktu habis"
+                const remainingRatio = 1 - (elapsed / countdownDuration);
+                const percentage = Math.max(0, remainingRatio * 100);
+
                 if (progressBar) progressBar.style.width = percentage + '%';
 
-                if (remaining <= 0) {
+                if (elapsed >= countdownDuration) {
                     finalizeCountdown();
                 } else {
                     countdownHandle = requestAnimationFrame(tick);
@@ -201,16 +227,21 @@
                 countdownHandle = null;
             }
             if (progressBar) progressBar.style.width = '0%';
+
             isCountdownActive = false;
             const redirectUrl = countdownRedirect;
             countdownRedirect = null;
+
+            // Effect visual sebelum redirect (opsional)
+            const modalContent = document.querySelector('#booking-finished-modal > div');
+            if (modalContent) modalContent.style.opacity = '0.5';
+
             if (redirectUrl) {
                 window.location.href = redirectUrl;
             }
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            // expose helper
             window.showBookingFinishedModal = showModal;
             window.hideBookingFinishedModal = hideModal;
         });
