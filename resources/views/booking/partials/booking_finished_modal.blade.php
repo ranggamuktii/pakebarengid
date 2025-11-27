@@ -133,50 +133,53 @@
 
 <script>
     (function() {
-        let progressTimer = null;
+        let countdownHandle = null;
+        let countdownStart = 0;
+        let countdownDuration = 0;
+        let countdownRedirect = null;
+        let isCountdownActive = false;
 
         function showModal(redirectUrl, seconds = 5) {
             const modal = document.getElementById('booking-finished-modal');
             const progressBar = document.getElementById('booking-finished-progress');
             if (!modal) return;
 
-            // Clear any existing timer
-            if (progressTimer) {
-                clearInterval(progressTimer);
-                progressTimer = null;
+            // Block duplicate calls while countdown is running
+            if (isCountdownActive) return;
+
+            // Cancel existing animation if any
+            if (countdownHandle) {
+                cancelAnimationFrame(countdownHandle);
+                countdownHandle = null;
             }
 
             // Show modal
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // Exactly 5 seconds, no tolerance
-            const totalMs = 5000;
-            const intervalMs = 50; // Update every 50ms for smooth animation
-            const steps = totalMs / intervalMs;
-            let currentStep = 0;
+            // mark countdown as running now that modal is visible
+            isCountdownActive = true;
 
-            // Reset progress bar to 100%
+            countdownDuration = Math.max(0, seconds * 1000);
+            countdownStart = performance.now();
+            countdownRedirect = redirectUrl;
+
             if (progressBar) progressBar.style.width = '100%';
 
-            // Animate progress bar countdown
-            progressTimer = setInterval(() => {
-                currentStep++;
-                const percentage = Math.max(0, 100 - (currentStep / steps * 100));
+            const tick = (now) => {
+                const elapsed = Math.min(countdownDuration, now - countdownStart);
+                const remaining = Math.max(0, countdownDuration - elapsed);
+                const percentage = countdownDuration === 0 ? 0 : (remaining / countdownDuration) * 100;
                 if (progressBar) progressBar.style.width = percentage + '%';
 
-                // Stop when reaching 0%
-                if (currentStep >= steps) {
-                    clearInterval(progressTimer);
-                    progressTimer = null;
-                    if (progressBar) progressBar.style.width = '0%';
-
-                    // Redirect after exactly 5 seconds
-                    if (redirectUrl) {
-                        window.location.href = redirectUrl;
-                    }
+                if (remaining <= 0) {
+                    finalizeCountdown();
+                } else {
+                    countdownHandle = requestAnimationFrame(tick);
                 }
-            }, intervalMs);
+            };
+
+            countdownHandle = requestAnimationFrame(tick);
         }
 
         function hideModal() {
@@ -184,9 +187,25 @@
             if (!modal) return;
             modal.classList.remove('flex');
             modal.classList.add('hidden');
-            if (progressTimer) {
-                clearInterval(progressTimer);
-                progressTimer = null;
+            if (countdownHandle) {
+                cancelAnimationFrame(countdownHandle);
+                countdownHandle = null;
+            }
+            isCountdownActive = false;
+        }
+
+        function finalizeCountdown() {
+            const progressBar = document.getElementById('booking-finished-progress');
+            if (countdownHandle) {
+                cancelAnimationFrame(countdownHandle);
+                countdownHandle = null;
+            }
+            if (progressBar) progressBar.style.width = '0%';
+            isCountdownActive = false;
+            const redirectUrl = countdownRedirect;
+            countdownRedirect = null;
+            if (redirectUrl) {
+                window.location.href = redirectUrl;
             }
         }
 

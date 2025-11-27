@@ -13,15 +13,15 @@
     <title>500 - Terjadi Kesalahan Server | Pakebareng</title>
 </head>
 
-<body class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-red-50 via-white to-red-50 min-h-screen flex items-center justify-center px-4 py-12">
+<body class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-red-50 via-white to-red-50 min-h-screen flex items-center justify-center px-4">
     <div class="max-w-2xl w-full text-center">
         <!-- Logo -->
-        <div class="mb-8 flex justify-center">
+        <div class="mb-6 flex justify-center">
             <img src="{{ asset('assets/images/logos/logo.svg') }}" alt="Pakebareng" class="h-10 w-auto">
         </div>
 
         <!-- Error Code -->
-        <div class="mb-6">
+        <div class="mb-4">
             <h1 class="text-[100px] md:text-[140px] font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-600 leading-none">
                 500
             </h1>

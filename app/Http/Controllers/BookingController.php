@@ -12,15 +12,18 @@ use App\Models\ProductPackageDetail;
 use Illuminate\Validation\Rule;
 use App\Services\CouponService;
 use Illuminate\Support\Facades\Log;
-use App\Models\CouponUsage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Services\MidtransService;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class BookingController extends Controller
 {
     protected $bookingService;
+    private const ACCESS_SESSION_KEY = 'booking_access';
+    private const RESUME_SESSION_KEY = 'booking_resume_subscription_id';
+    private const BOOKING_WINDOW_MINUTES = 15;
 
     use AuthorizesRequests;
 
@@ -51,6 +54,63 @@ class BookingController extends Controller
             ->withErrors(['error' => 'Transaction not found']);
     }
 
+    public function prepare(Product $product, Request $request)
+    {
+        if (! Auth::check()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Silakan login untuk melanjutkan pemesanan.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'package_detail_id' => [
+                'required',
+                'integer',
+                Rule::exists('product_package_details', 'id')->where(function ($q) use ($product) {
+                    $q->where('is_active', true)
+                        ->whereIn('product_package_id', function ($sub) use ($product) {
+                            $sub->select('id')->from('product_packages')
+                                ->where('product_id', $product->id)
+                                ->where('is_enabled', true);
+                        });
+                }),
+            ],
+        ]);
+
+        $detail = ProductPackageDetail::with('package')->findOrFail((int) $validated['package_detail_id']);
+
+        $now = Carbon::now();
+        $token = (string) Str::uuid();
+        $expiresAt = $now->copy()->addMinutes(self::BOOKING_WINDOW_MINUTES);
+
+        session([self::ACCESS_SESSION_KEY => [
+            'token' => $token,
+            'product_id' => $product->id,
+            'package_detail_id' => $detail->id,
+            'issued_at' => $now->timestamp,
+            'expires_at' => $expiresAt->timestamp,
+        ]]);
+
+        $pending = ProductSubscription::where('user_id', Auth::id())
+            ->where('product_id', $product->id)
+            ->where('is_paid', false)
+            ->latest('id')
+            ->first();
+
+        if ($pending) {
+            session([self::RESUME_SESSION_KEY => $pending->id]);
+        } else {
+            session()->forget(self::RESUME_SESSION_KEY);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'redirect' => route('front.booking', ['product' => $product->slug, 'token' => $token]),
+            'expires_at' => $expiresAt->timestamp,
+        ]);
+    }
+
     public function booking(Product $product, Request $request, CouponService $couponService)
     {
         if (! Auth::check()) {
@@ -59,6 +119,54 @@ class BookingController extends Controller
                 'title'   => 'Login untuk pengalaman lebih baik',
                 'message' => 'Anda belum login. Anda tetap bisa lanjut, namun progress & riwayat pesanan tidak akan tersimpan ke akun.',
             ]);
+        }
+
+        $token = (string) $request->query('token', '');
+        $access = session(self::ACCESS_SESSION_KEY, []);
+
+        if (!$token || !hash_equals((string) ($access['token'] ?? ''), $token) || ($access['product_id'] ?? null) !== $product->id) {
+            return redirect()->route('front.details', $product->slug)
+                ->withErrors(['error' => 'Sesi pemesanan tidak valid. Silakan mulai dari halaman detail produk.']);
+        }
+
+        $expiresAtTs = $access['expires_at'] ?? null;
+        $expiresAt = $expiresAtTs ? Carbon::createFromTimestamp($expiresAtTs) : null;
+        if (! $expiresAt || now()->greaterThanOrEqualTo($expiresAt)) {
+            session()->forget(self::ACCESS_SESSION_KEY);
+            return redirect()->route('front.details', $product->slug)
+                ->withErrors(['error' => 'Sesi pemesanan sudah berakhir. Silakan pilih paket kembali.']);
+        }
+
+        $bookingWindowSeconds = max(0, now()->diffInSeconds($expiresAt, false));
+        $detailId = $access['package_detail_id'] ?? null;
+
+        $ignorePending = $request->boolean('ignore_pending');
+        if ($ignorePending) {
+            session()->forget(self::RESUME_SESSION_KEY);
+        }
+
+        $resumeSubscription = null;
+        $resumeId = session(self::RESUME_SESSION_KEY);
+        if ($resumeId) {
+            $resumeCandidate = ProductSubscription::where('id', $resumeId)
+                ->where('user_id', Auth::id())
+                ->first();
+
+            if (! $resumeCandidate) {
+                session()->forget(self::RESUME_SESSION_KEY);
+            } elseif ($resumeCandidate->product_id === $product->id && $resumeCandidate->is_paid) {
+                session()->forget(self::ACCESS_SESSION_KEY);
+                session()->forget(self::RESUME_SESSION_KEY);
+
+                return redirect()->route('front.booking_finished', $resumeCandidate)
+                    ->with('toast', [
+                        'type' => 'success',
+                        'title' => 'Pesanan sudah dibayar',
+                        'message' => 'Kami arahkan ke detail pesanan kamu.',
+                    ]);
+            } elseif ($resumeCandidate->product_id === $product->id) {
+                $resumeSubscription = $resumeCandidate;
+            }
         }
 
         // 1) Default tanpa varian
@@ -73,15 +181,13 @@ class BookingController extends Controller
         $couponError      = null;
         $discountAmount   = 0;
 
-        // 2) Jika user memilih varian paket, override dari detail paket
-        if ($request->filled('package_detail_id')) {
+        if ($detailId) {
             $detail = ProductPackageDetail::with('package')
                 ->whereHas('package', fn($q) => $q
                     ->where('product_id', $product->id)
                     ->where('is_enabled', true))
-                ->findOrFail((int) $request->integer('package_detail_id'));
+                ->findOrFail((int) $detailId);
 
-            // sharing jika TIDAK private
             $isSharing = ! (bool) ($detail->package->is_private ?? false);
             $seats     = (int) ($detail->package->seats ?: 1);
 
@@ -91,33 +197,28 @@ class BookingController extends Controller
                 'package_name'   => $detail->package->name,
                 'duration_value' => (int) $detail->duration_value,
                 'duration_unit'  => $detail->duration_unit,
-                'price'          => (int) $detail->price,   // asumsi: per-seat (sharing) / total (private)
+                'price'          => (int) $detail->price,
                 'seats'          => $seats,
                 'is_sharing'     => $isSharing,
             ];
 
-            // Panel harga mengikuti varian
             $basePrice        = (int) $picked['price'];
-            $perPerson        = $basePrice;        // per-seat (sharing) / total (private)
-            $grandTotalAmount = $perPerson;        // tampilkan nilai unit yang sama
+            $perPerson        = $basePrice;
+            $grandTotalAmount = $perPerson;
         }
 
-        // 3) Kupon: do NOT auto-apply coupon from URL query parameters.
-        // Only use previously submitted (old) input or session-backed values.
-        // This prevents accidental prefill when users open links containing ?coupon=...
         $couponCode = trim((string) old('coupon', ''));
         if ($couponCode !== '') {
             try {
                 $result = $couponService->validateAndCompute($couponCode, (int) $product->id, (int) $perPerson);
-                $discountAmount   = (int) $result->discountAmount;  // per-seat (sharing) / total (private)
+                $discountAmount   = (int) $result->discountAmount;
                 $couponApplied    = $result->coupon;
-                $grandTotalAmount = max(0, ((int) $perPerson) - $discountAmount); // per-seat net
+                $grandTotalAmount = max(0, ((int) $perPerson) - $discountAmount);
             } catch (\Throwable $e) {
                 $couponError = $e->getMessage();
             }
         }
 
-        // 4) Prefill form
         $prefill = [
             'name'   => old('name', Auth::user()->name  ?? ''),
             'email'  => old('email', Auth::user()->email ?? ''),
@@ -125,16 +226,45 @@ class BookingController extends Controller
             'coupon' => $couponCode,
         ];
 
-        return view('booking.booking', compact(
-            'product',
-            'basePrice',
-            'grandTotalAmount',
-            'picked',
-            'prefill',
-            'discountAmount',
-            'couponApplied',
-            'couponError'
-        ));
+        $showResumePrompt = false;
+        $resumePaymentUrl = null;
+        $startNewUrl = null;
+        if (! $ignorePending && $resumeSubscription) {
+            $expired = empty($resumeSubscription->qris_expires_at)
+                || $resumeSubscription->qris_expires_at->isPast();
+
+            if ($expired) {
+                session()->forget(self::RESUME_SESSION_KEY);
+                $resumeSubscription = null;
+            } else {
+                $showResumePrompt = true;
+                $resumePaymentUrl = route('front.booking.payment', $resumeSubscription);
+                $startNewUrl = route('front.booking', [
+                    'product' => $product->slug,
+                    'token' => $token,
+                    'ignore_pending' => 1,
+                ]);
+            }
+        } else {
+            $resumeSubscription = null;
+        }
+
+        return view('booking.booking', [
+            'product'               => $product,
+            'basePrice'             => $basePrice,
+            'grandTotalAmount'      => $grandTotalAmount,
+            'picked'                => $picked,
+            'prefill'               => $prefill,
+            'discountAmount'        => $discountAmount,
+            'couponApplied'         => $couponApplied,
+            'couponError'           => $couponError,
+            'bookingWindowSeconds'  => $bookingWindowSeconds,
+            'bookingAccessToken'    => $token,
+            'showResumePrompt'      => $showResumePrompt,
+            'resumeSubscription'    => $resumeSubscription,
+            'resumePaymentUrl'      => $resumePaymentUrl,
+            'startNewBookingUrl'    => $startNewUrl,
+        ]);
     }
 
     public function bookingStore(Product $product, Request $request, MidtransService $mid)
@@ -146,6 +276,27 @@ class BookingController extends Controller
                     'title' => 'Silakan login',
                     'message' => 'Anda harus login sebelum memesan.',
                 ]);
+        }
+
+        $access = session(self::ACCESS_SESSION_KEY, []);
+        $expiresAtTs = $access['expires_at'] ?? null;
+        $expiresAt = $expiresAtTs ? Carbon::createFromTimestamp($expiresAtTs) : null;
+        $sessionValid = ($access['product_id'] ?? null) === $product->id && $expiresAt && now()->lessThan($expiresAt);
+
+        if (! $sessionValid) {
+            $message = 'Sesi pemesanan Anda telah berakhir. Silakan kembali ke halaman produk dan mulai ulang.';
+            if ($request->ajax() || $request->boolean('ajax_request')) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => $message,
+                ], 419);
+            }
+
+            return redirect()->route('front.details', $product->slug)->withErrors(['error' => $message]);
+        }
+
+        if (! empty($access['package_detail_id'])) {
+            $request->merge(['package_detail_id' => $access['package_detail_id']]);
         }
 
         // EXPIRE & DELETE semua QRIS lama yang belum dibayar untuk user ini dan produk ini
@@ -295,6 +446,8 @@ class BookingController extends Controller
         try {
             $mid->createQrisCharge($sub);
 
+            session([self::RESUME_SESSION_KEY => $sub->id]);
+
             // Hapus snapshot booking dari session agar tidak dibuat ulang
             session()->forget('booking_data');
 
@@ -379,6 +532,12 @@ class BookingController extends Controller
                 'couponApplied'     => $couponApplied,
                 'couponError'       => $couponError,
                 'subscription'      => $sub,
+                'bookingWindowSeconds' => 0,
+                'bookingAccessToken'   => null,
+                'showResumePrompt'     => false,
+                'resumeSubscription'   => null,
+                'resumePaymentUrl'     => null,
+                'startNewBookingUrl'   => null,
             ]);
         } catch (\Throwable $e) {
             Log::error('Create Midtrans transaction failed', [
@@ -427,6 +586,11 @@ class BookingController extends Controller
 
         $discountAmount = (int) ($productSubscription->discount_amount ?? 0);
 
+        $resumeSeconds = 0;
+        if ($productSubscription->qris_expires_at && $productSubscription->qris_expires_at->greaterThan(now())) {
+            $resumeSeconds = $productSubscription->qris_expires_at->diffInSeconds(now());
+        }
+
         return view('booking.booking', [
             'product' => $product,
             'basePrice' => $basePrice,
@@ -437,12 +601,21 @@ class BookingController extends Controller
             'couponApplied' => null,
             'couponError' => null,
             'subscription' => $productSubscription,
+            'bookingWindowSeconds' => $resumeSeconds,
+            'bookingAccessToken' => null,
+            'showResumePrompt' => false,
+            'resumeSubscription' => null,
+            'resumePaymentUrl' => null,
+            'startNewBookingUrl' => null,
         ]);
     }
 
     public function bookingFinished(ProductSubscription $productSubscription)
     {
         $this->authorize('view', $productSubscription);
+
+        session()->forget(self::ACCESS_SESSION_KEY);
+        session()->forget(self::RESUME_SESSION_KEY);
 
         $productSubscription->loadMissing([
             'product',
