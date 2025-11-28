@@ -20,6 +20,10 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        $this->call(\Database\Seeders\RetrofitDefaultPackagesSeeder::class);
+        $this->call([
+            \Database\Seeders\FullProductSeeder::class,
+            \Database\Seeders\StreamingProductsSeeder::class,
+            \Database\Seeders\RetrofitDefaultPackagesSeeder::class,
+        ]);
     }
 }

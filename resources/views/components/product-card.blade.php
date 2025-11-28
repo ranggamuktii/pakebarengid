@@ -1,11 +1,11 @@
 @props(['product'])
 
 @php
-$variants = $product->packages?->flatMap->details ?? collect();
-$popularDetail = $variants->firstWhere('is_popular', true);
-$monthly = $variants->filter(fn($v) => in_array(strtolower($v->duration_unit), ['bulan', 'month']));
-$cheapest = ($monthly->isNotEmpty() ? $monthly : $variants)->sortBy('price')->first();
-$showDetail = $popularDetail ?: $cheapest;
+$details = $product->packages?->flatMap(function($pkg) {
+return $pkg->details?->where('is_active', true) ?? collect();
+}) ?? collect();
+$cheapest = $details->sortBy('price')->first();
+$showDetail = $cheapest;
 
 $priceToShow = (int) ($showDetail->price ?? ($product->price_per_person ?? 0));
 $unitToShow = $showDetail->duration_unit ?? 'bulan';
