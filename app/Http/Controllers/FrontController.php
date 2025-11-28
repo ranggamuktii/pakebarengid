@@ -20,6 +20,19 @@ class FrontController extends Controller
     public function index()
     {
         $data = $this->frontService->getFrontPageData();
+
+        // Ambil coupon promo aktif (logic sama seperti di navbar.blade.php)
+        $promoCoupon = \App\Models\Coupon::currentlyActive()
+            ->where('is_featured', true)
+            ->with('products:id,name')
+            ->latest('updated_at')
+            ->first();
+
+        if (!$promoCoupon) {
+            $promoCoupon = \App\Models\Coupon::currentlyActive()->with('products:id,name')->latest('updated_at')->first();
+        }
+
+        $data['promoCoupon'] = $promoCoupon;
         return view('front.index', $data);
     }
 

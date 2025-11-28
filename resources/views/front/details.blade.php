@@ -622,6 +622,12 @@
                     }),
                 });
 
+                // Jika unauthenticated (401), redirect ke login
+                if (response.status === 401) {
+                    window.location.href = '/login?alert=' + encodeURIComponent('Silakan login untuk melanjutkan.');
+                    return;
+                }
+
                 const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data?.ok && data.redirect) {

@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('content')
-<x-navbar />
+<x-navbar :promoCoupon="$promoCoupon" />
 <header
     class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
