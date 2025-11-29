@@ -13,6 +13,7 @@ use App\Http\Controllers\CouponController;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use App\Http\Controllers\AdminTwoFactorController;
+use App\Http\Controllers\AdminSecretController;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -90,6 +91,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 require __DIR__ . '/auth.php';
 
 Route::middleware(['auth'])->group(function () {
+    // Admin token (friendly) — allow access to this page to enter admin token
+    Route::get('/admin/token', [AdminSecretController::class, 'show'])->name('admin.secret.show');
+    Route::post('/admin/token', [AdminSecretController::class, 'store'])->name('admin.secret.store');
+
     Route::get('/admin/2fa', [AdminTwoFactorController::class, 'show'])->name('admin.2fa.show');
     Route::post('/admin/2fa/send', [AdminTwoFactorController::class, 'send'])->name('admin.2fa.send');
     Route::post('/admin/2fa/verify', [AdminTwoFactorController::class, 'verify'])->name('admin.2fa.verify');
