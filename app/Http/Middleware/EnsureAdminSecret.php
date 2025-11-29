@@ -28,14 +28,17 @@ class EnsureAdminSecret
             return redirect()->to($request->url());
         }
 
-        // For AJAX/JSON requests keep abort behavior
+        // For AJAX/JSON requests return a JSON payload with a friendly redirect
         if ($request->wantsJson()) {
             Log::warning('Blocked admin access by missing admin token (JSON request).', [
                 'url' => $request->fullUrl(),
                 'query' => $request->query(),
             ]);
 
-            abort(403);
+            return response()->json([
+                'message' => 'Admin access requires a token.',
+                'redirect' => route('admin.secret.show'),
+            ], 403);
         }
 
         // Store intended URL and redirect to friendly token entry page
