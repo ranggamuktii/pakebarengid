@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class EnsureAdminSecret
 {
@@ -15,16 +16,31 @@ class EnsureAdminSecret
             return $next($request);
         }
 
-        if ($request->session()->get('admin_secret_ok')) {
+        // Allow requests that have already been verified or are token routes
+        if ($request->session()->get('admin_secret_ok') || $request->routeIs('admin.secret.*')) {
             return $next($request);
         }
 
+        // Support token via query param (legacy behavior)
         if ($request->query('admin_token') === $requiredToken) {
             $request->session()->put('admin_secret_ok', true);
 
             return redirect()->to($request->url());
         }
 
-        abort(403);
+        // For AJAX/JSON requests keep abort behavior
+        if ($request->wantsJson()) {
+            Log::warning('Blocked admin access by missing admin token (JSON request).', [
+                'url' => $request->fullUrl(),
+                'query' => $request->query(),
+            ]);
+
+            abort(403);
+        }
+
+        // Store intended URL and redirect to friendly token entry page
+        $request->session()->put('admin_intended_url', $request->fullUrl());
+
+        return redirect()->route('admin.secret.show');
     }
 }
