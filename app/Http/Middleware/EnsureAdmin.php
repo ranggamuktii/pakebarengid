@@ -24,17 +24,7 @@ class EnsureAdmin
             return $next($request);
         }
 
-        Log::warning('Non-admin user tried to access Filament admin.', [
-            'user_id' => $user->id ?? null,
-            'email' => $user->email ?? null,
-            'ip' => $request->ip(),
-            'url' => $request->fullUrl(),
-        ]);
-
-        return redirect()->route('front.index')->with('toast', [
-            'type' => 'warning',
-            'title' => 'Akses ditolak',
-            'message' => 'Akunmu bukan admin.',
-        ]);
+        // Untuk keamanan, langsung abort 404 tanpa pesan/redirect
+        abort(404);
     }
 }

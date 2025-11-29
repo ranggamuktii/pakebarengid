@@ -15,8 +15,9 @@ class AdminTwoFactorController extends Controller
 {
     public function show(Request $request): View|RedirectResponse
     {
-        if (! Auth::check() || ! (bool) (Auth::user()->is_admin ?? false)) {
-            return redirect()->route('login');
+
+        if (! Auth::check() || ! (Auth::user()->is_admin ?? false)) {
+            abort(404);
         }
 
         return view('admin.verify-2fa');
@@ -24,10 +25,10 @@ class AdminTwoFactorController extends Controller
 
     public function send(Request $request): RedirectResponse
     {
-        $user = Auth::user();
 
-        if (! $user || ! (bool) ($user->is_admin ?? false)) {
-            return redirect()->route('login');
+        $user = Auth::user();
+        if (! $user || ! ($user->is_admin ?? false)) {
+            abort(404);
         }
 
         $code = random_int(100000, 999999);
@@ -56,10 +57,10 @@ class AdminTwoFactorController extends Controller
             'code' => ['required', 'digits:6'],
         ]);
 
-        $user = Auth::user();
 
-        if (! $user || ! (bool) ($user->is_admin ?? false)) {
-            return redirect()->route('login');
+        $user = Auth::user();
+        if (! $user || ! ($user->is_admin ?? false)) {
+            abort(404);
         }
 
         $record = EmailVerificationCode::where('user_id', $user->id)->first();

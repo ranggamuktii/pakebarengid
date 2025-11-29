@@ -30,12 +30,15 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        // Set session cookie khusus admin agar session admin dan client tidak tercampur
+        config(['session.cookie' => env('ADMIN_SESSION_COOKIE', 'pakebareng_admin_session')]);
+
         return $panel
             ->default()
             ->id('admin')
             ->path(env('FILAMENT_ADMIN_PATH', 'admin-panel'))
             ->login()
-            ->authGuard('web')
+            ->authGuard('admin')
             ->colors([
                 'primary' => [
                     50 => '#D9F9D5',
