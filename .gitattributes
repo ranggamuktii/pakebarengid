@@ -1,6 +1,6 @@
 * text=auto eol=lf
 
-# Shell scripts MUST use LF for Vercel
+# Shell scripts MUST use LF for CI or platform
 *.sh text eol=lf
 
 *.blade.php diff=html
