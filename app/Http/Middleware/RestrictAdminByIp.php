@@ -18,17 +18,42 @@ class RestrictAdminByIp
 
         $allowedIps = array_map('trim', explode(',', $ips));
 
+        // Determine client IP, prefer X-Forwarded-For when behind a proxy
+        $xForwardedFor = $request->header('X-Forwarded-For');
+        if ($xForwardedFor) {
+            $forwardedIps = array_map('trim', explode(',', $xForwardedFor));
+            // take the first IP in the list (original client IP)
+            $clientIp = $forwardedIps[0] ?? $request->ip();
+        } else {
+            $clientIp = $request->ip();
+        }
+
         // Allow localhost during local development to avoid blocking dev environment
-        if (app()->environment('local') && in_array($request->ip(), ['127.0.0.1', '::1'], true)) {
+        if (app()->environment('local') && in_array($clientIp, ['127.0.0.1', '::1'], true)) {
             return $next($request);
         }
 
-        if (! in_array($request->ip(), $allowedIps, true)) {
+        if (! in_array($clientIp, $allowedIps, true)) {
             Log::warning('Blocked admin access by IP restriction.', [
-                'ip' => $request->ip(),
+                'ip' => $clientIp,
+                'x_forwarded_for' => $xForwardedFor,
                 'allowed' => $allowedIps,
                 'url' => $request->fullUrl(),
+                'headers' => [
+                    'accept' => $request->header('Accept'),
+                    'x_requested_with' => $request->header('X-Requested-With'),
+                    'authorization' => $request->header('Authorization'),
+                    'cookie' => $request->header('Cookie'),
+                    'referer' => $request->header('Referer'),
+                    'user_agent' => $request->header('User-Agent'),
+                ],
             ]);
+
+            // If diagnostics are enabled (set ADMIN_DIAG=true in env), return a safe diagnostic header
+            if (filter_var(env('ADMIN_DIAG', false), FILTER_VALIDATE_BOOLEAN)) {
+                return response('Forbidden', 403)
+                    ->header('X-Admin-Diagnostic', 'ip-restricted');
+            }
 
             abort(403, 'Unauthorized.');
         }

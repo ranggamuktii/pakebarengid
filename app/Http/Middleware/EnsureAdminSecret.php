@@ -33,12 +33,26 @@ class EnsureAdminSecret
             Log::warning('Blocked admin access by missing admin token (JSON request).', [
                 'url' => $request->fullUrl(),
                 'query' => $request->query(),
+                'headers' => [
+                    'accept' => $request->header('Accept'),
+                    'x_requested_with' => $request->header('X-Requested-With'),
+                    'authorization' => $request->header('Authorization'),
+                    'cookie' => $request->header('Cookie'),
+                    'referer' => $request->header('Referer'),
+                    'user_agent' => $request->header('User-Agent'),
+                ],
             ]);
 
-            return response()->json([
+            $response = response()->json([
                 'message' => 'Admin access requires a token.',
                 'redirect' => route('admin.secret.show'),
             ], 403);
+
+            if (filter_var(env('ADMIN_DIAG', false), FILTER_VALIDATE_BOOLEAN)) {
+                $response->header('X-Admin-Diagnostic', 'missing-admin-token');
+            }
+
+            return $response;
         }
 
         // Store intended URL and redirect to friendly token entry page
