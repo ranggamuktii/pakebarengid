@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path(env('FILAMENT_ADMIN_PATH', 'pakebareng-admin'))
+            ->path(env('FILAMENT_ADMIN_PATH', 'admin-panel'))
             ->login()
             ->authGuard('web')
             ->colors([

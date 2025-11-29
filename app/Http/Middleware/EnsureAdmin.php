@@ -13,6 +13,11 @@ class EnsureAdmin
     {
         if (!Auth::check()) return $next($request); // biarkan halaman login admin
 
+        // Jika belum lolos 2FA, biarkan middleware 2FA yang handle (jangan blokir di sini)
+        if (!$request->session()->get('admin_2fa_verified')) {
+            return $next($request);
+        }
+
         $user = Auth::user();
 
         if ((bool)($user->is_admin ?? false)) {
