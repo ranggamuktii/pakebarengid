@@ -12,12 +12,27 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-
-
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use Notifiable, HasFactory, Notifiable;
+    use Notifiable, HasFactory;
+
+    /**
+     * Override Filament login: hanya user admin yang bisa login di admin panel.
+     */
+    public static function attemptLogin($request)
+    {
+        $credentials = $request->only('email', 'password');
+        $user = static::where('email', $credentials['email'])->first();
+        if (! $user || ! ($user->is_admin ?? false)) {
+            abort(404);
+        }
+        if (Hash::check($credentials['password'], $user->password)) {
+            auth()->guard('admin')->login($user, $request->boolean('remember'));
+            return true;
+        }
+        return false;
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -32,7 +47,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_admin',
     ];
     protected $casts = ['email_verified_at' => 'datetime', 'is_admin' => 'boolean'];
-
 
     /**
      * The attributes that should be hidden for serialization.
@@ -53,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->isAdmin(); // non-admin otomatis ditolak ke panel admin
     }
+
     /**
      * Get the attributes that should be cast.
      *
