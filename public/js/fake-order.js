@@ -2,101 +2,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = document.getElementById("fake-order-container");
     if (!container) return;
 
-    const NAME_API_URL = "https://randomuser.me/api/?nat=id&results=60";
+    // Nama dari backend — jangan panggil pihak ketiga langsung di frontend
+    const BACKEND_NAMES_URL = "/api/fake-orders/names";
+    const BACKEND_NEXT_URL = "/api/fake-orders/next";
+    const BACKEND_STREAM_URL = "/api/fake-orders/stream";
     const LOCAL_DATASET_URL = "/data/indonesian-names.json";
 
-    const products = [
-        "Netflix Premium",
-        "Spotify Premium",
-        "Disney+ Hotstar",
-        "YouTube Premium",
-        "Prime Video",
-        "Apple Music",
-        "HBO GO",
-        "Viu Premium",
-        "iQIYI VIP",
-        "Canva Pro",
-        "CapCut Pro",
-        "Microsoft 365",
-        "Zoom Pro",
-        "Google One",
-        "PlayStation Plus",
-        "Xbox Game Pass",
-        "Nintendo Switch Online",
-        "Adobe Creative Cloud",
-        "Coursera Plus",
-    ];
-
-    const indoCities = [
-        "Jakarta",
-        "Bandung",
-        "Surabaya",
-        "Bekasi",
-        "Depok",
-        "Tangerang",
-        "Bogor",
-        "Makassar",
-        "Yogyakarta",
-        "Semarang",
-        "Malang",
-        "Medan",
-        "Pontianak",
-        "Solo",
-        "Denpasar",
-        "Balikpapan",
-        "Banjarmasin",
-        "Palembang",
-        "Manado",
-        "Batam",
-        "Cirebon",
-        "Padang",
-        "Pekanbaru",
-        "Bandar Lampung",
-        "Mataram",
-        "Kupang",
-    ];
-
-    const paymentChannels = [
-        "BCA Mobile",
-        "BRImo",
-        "Livin Mandiri",
-        "BNI Mobile",
-        "GoPay",
-        "OVO",
-        "DANA",
-        "SeaBank",
-        "Jago",
-        "LinkAja",
-        "ShopeePay",
-        "PermataMobile",
-        "BJB Digi",
-        "BTN Mobile",
-        "Blu BCA",
-    ];
-
-    const progressPhrases = [
-        "lagi diproses tim",
-        "tinggal kami aktifin",
-        "udah masuk antrian",
-        "lagi di-lock slotnya",
-        "sisa nunggu verifikasi",
-        "lagi disusun aksesnya",
-        "udah dikirim ke CS",
-        "lagi ngecek bukti bayar",
-    ];
-
-    const timeDescriptors = [
-        "baru aja",
-        "barusan banget",
-        "tadi siang",
-        "sore ini",
-        "malam ini",
-        "abis Magrib",
-        "abis Isya",
-        "pas jam makan siang",
-        "sebelum kerja",
-        "pas commute",
-    ];
+    // Product / phrases moved to backend to avoid exposing internal logic
 
     let namesPool = [];
     let namesPoolBackup = [];
@@ -104,6 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let notificationsStarted = false;
     let activeMode = "normal";
     let modeSwitchAt = 0;
+    // Long-poll/backoff controls to avoid tight polling loop and high CPU/network
+    let longPollBackoff = 3000; // ms
+    const longPollMaxBackoff = 30000; // ms
+    let previewInitialized = false;
 
     const randomItem = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -563,12 +479,8 @@ document.addEventListener("DOMContentLoaded", () => {
         namesReady = true;
         return true;
     }
+    // Minimal local message builder (used only as a fallback when backend isn't reachable)
     function buildMessage(fullName, product) {
-        const city = randomItem(indoCities);
-        const channel = randomItem(paymentChannels);
-        const timeWord = randomItem(timeDescriptors);
-        const progress = randomItem(progressPhrases);
-
         const variants = [
             `<span class="fake-order-user">${fullName}</span> baru pesan!`,
             `<span class="fake-order-user">${fullName}</span> sudah checkout!`,
@@ -584,13 +496,229 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => notif.remove(), 300);
     }
 
+    // createNotification kept for polling fallback; prefer SSE below
     function createNotification() {
-        if (!namesReady) return; // belum ada nama, jangan bikin notif dulu
+        fetch(BACKEND_NEXT_URL, { credentials: "same-origin" })
+            .then((res) => {
+                if (!res.ok)
+                    throw new Error("Gagal ambil fake-order dari backend");
+                return res.json();
+            })
+            .then((payload) => {
+                const name =
+                    payload?.name ||
+                    formatName(getNextName() || generateFallbackName());
+                const product = payload?.product || "Layanan";
+                const metaText = payload?.meta || buildMessage(name, product);
+                renderNotification({ name, product, metaText });
+            })
+            .catch(() => {
+                if (!namesReady) return;
+                const fullName = formatName(
+                    getNextName() || generateFallbackName()
+                );
+                const product = "Layanan";
+                const metaText = buildMessage(fullName, product);
+                renderNotification({ name: fullName, product, metaText });
+            });
+    }
 
-        const fullName = formatName(getNextName() || generateFallbackName());
-        const product = randomItem(products);
-        const metaText = buildMessage(fullName, product);
+    // Start SSE connection; fallback to polling if EventSource unsupported or errors
+    function startSSE() {
+        if (!window.EventSource) {
+            // fallback to polling
+            longPollLoop();
+            return;
+        }
 
+        const es = new EventSource(BACKEND_STREAM_URL, {
+            withCredentials: true,
+        });
+
+        es.onmessage = function (e) {
+            try {
+                const payload = JSON.parse(e.data);
+                renderNotification({
+                    name: payload.name,
+                    product: payload.product,
+                    metaText: payload.meta,
+                });
+            } catch (err) {
+                // ignore malformed
+            }
+        };
+
+        es.onerror = function () {
+            // On error, close and fallback to polling after short delay
+            try {
+                es.close();
+            } catch (e) {}
+            setTimeout(() => longPollLoop(), 3000);
+        };
+    }
+
+    // Try Laravel Echo (broadcast) first; if window.Echo exists it will receive server broadcasts
+    function startBroadcastListener() {
+        if (window.Echo && typeof window.Echo.channel === "function") {
+            try {
+                window.Echo.channel("fake-orders").listen(
+                    "FakeOrderCreated",
+                    (e) => {
+                        const payload = e.payload || e;
+                        renderNotification({
+                            name: payload.name,
+                            product: payload.product,
+                            metaText: payload.meta,
+                        });
+                    }
+                );
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    // Long-poll loop: call longpoll endpoint repeatedly for environments without SSE
+    function longPollLoop() {
+        // Pause polling when page is not visible to avoid background load
+        if (document.hidden) {
+            setTimeout(() => longPollLoop(), 5000);
+            return;
+        }
+
+        fetch("/api/fake-orders/longpoll", { credentials: "same-origin" })
+            .then((res) => {
+                if (!res.ok) return Promise.reject();
+                return res.json();
+            })
+            .then((payload) => {
+                if (payload && (payload.name || payload.product)) {
+                    renderNotification({
+                        name: payload.name,
+                        product: payload.product,
+                        metaText: payload.meta || payload.product,
+                    });
+                }
+            })
+            .catch(() => {
+                // Optional: add a small delay on error to avoid tight loop
+                setTimeout(() => longPollLoop(), 2000);
+                return;
+            })
+            .finally(() => {
+                // Only continue polling if not errored
+                if (!document.hidden) {
+                    setTimeout(() => longPollLoop(), 0);
+                }
+            });
+    }
+
+    // Add small preview UI for `/api/activity-feed/new-order` showing minimal JSON
+    function createActivityFeedPreview(autoLoad = false) {
+        if (previewInitialized) return;
+        previewInitialized = true;
+
+        const previewWrap = document.createElement("div");
+        previewWrap.className = "fake-order-preview";
+        previewWrap.style.cssText =
+            "margin-bottom:12px;padding:10px;border-radius:8px;background:#fff;border:1px solid #e6e6e6;font-family:monospace;";
+
+        const title = document.createElement("div");
+        title.textContent = "Preview /api/activity-feed/new-order";
+        title.style.cssText = "font-weight:600;margin-bottom:8px;color:#111;";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Muat preview";
+        btn.style.cssText =
+            "margin-right:8px;padding:6px 10px;border-radius:6px;background:#298c47;color:#fff;border:none;cursor:pointer;";
+
+        const smallNote = document.createElement("span");
+        smallNote.style.cssText = "color:#666;font-size:12px;margin-left:8px;";
+        smallNote.textContent = "(menampilkan beberapa field minimal)";
+
+        const out = document.createElement("pre");
+        out.style.cssText =
+            "white-space:pre-wrap;word-break:break-word;margin-top:8px;background:#fafafa;padding:8px;border-radius:6px;border:1px solid #f0f0f0;max-height:200px;overflow:auto;";
+        out.textContent = "Belum dimuat";
+
+        btn.addEventListener("click", () => {
+            out.textContent = "Memuat...";
+            fetch("/api/activity-feed/new-order", {
+                credentials: "same-origin",
+            })
+                .then((res) => {
+                    if (!res.ok) throw new Error("Failed");
+                    return res.json();
+                })
+                .then((json) => {
+                    // pick a minimal set of keys if present
+                    const minimal = {};
+                    const prefer = [
+                        "name",
+                        "user",
+                        "product",
+                        "meta",
+                        "created_at",
+                        "createdAt",
+                        "time",
+                    ];
+                    prefer.forEach((k) => {
+                        if (json[k] !== undefined) minimal[k] = json[k];
+                    });
+                    // fallback if response is array or has nested payload
+                    if (!Object.keys(minimal).length) {
+                        if (Array.isArray(json) && json.length) {
+                            const item = json[0];
+                            prefer.forEach((k) => {
+                                if (item && item[k] !== undefined)
+                                    minimal[k] = item[k];
+                            });
+                        } else if (
+                            json.payload &&
+                            typeof json.payload === "object"
+                        ) {
+                            prefer.forEach((k) => {
+                                if (json.payload[k] !== undefined)
+                                    minimal[k] = json.payload[k];
+                            });
+                        }
+                    }
+                    out.textContent = JSON.stringify(
+                        minimal && Object.keys(minimal).length ? minimal : json,
+                        null,
+                        2
+                    );
+                })
+                .catch((err) => {
+                    out.textContent = "Gagal memuat preview.";
+                    // console.warn("Preview activity-feed error:", err);
+                });
+        });
+
+        previewWrap.appendChild(title);
+        previewWrap.appendChild(btn);
+        previewWrap.appendChild(smallNote);
+        previewWrap.appendChild(out);
+
+        // insert preview at top of container
+        if (container.firstChild)
+            container.insertBefore(previewWrap, container.firstChild);
+        else container.appendChild(previewWrap);
+
+        // Auto-load preview once after slight delay if requested (non-blocking)
+        if (autoLoad) {
+            setTimeout(() => {
+                try {
+                    btn.click();
+                } catch (e) {}
+            }, 600);
+        }
+    }
+
+    function renderNotification({ name, product, metaText }) {
         const notif = document.createElement("div");
         notif.className = "fake-order";
 
@@ -673,37 +801,31 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
-    function loadRemoteNames() {
-        fetch(NAME_API_URL)
+    // Muat nama dari backend (lebih aman daripada panggil layanan publik langsung)
+    function loadNamesFromBackend() {
+        fetch(BACKEND_NAMES_URL, { credentials: "same-origin" })
             .then((res) => {
-                if (!res.ok) throw new Error("Gagal mengambil nama dari API");
+                if (!res.ok)
+                    throw new Error("Gagal mengambil nama dari backend");
                 return res.json();
             })
             .then((data) => {
-                const prepared = Array.isArray(data?.results)
-                    ? enforceIndonesianNames(
-                          data.results
-                              .map(
-                                  (entry) =>
-                                      `${entry?.name?.first || ""} ${
-                                          entry?.name?.last || ""
-                                      }`
-                              )
-                              .filter(Boolean)
-                      )
+                // Backend harus mengembalikan array string nama
+                const prepared = Array.isArray(data)
+                    ? enforceIndonesianNames(data)
                     : [];
 
                 if (!setNamesPool(prepared)) {
-                    throw new Error("Nama dari API kosong");
+                    throw new Error("Nama dari backend kosong");
                 }
 
                 startNotificationsOnce();
             })
             .catch((err) => {
-                console.warn(
-                    "Gagal load nama dari API, fallback ke dataset lokal:",
-                    err
-                );
+                // console.warn(
+                //     "Gagal load nama dari backend, fallback ke dataset lokal:",
+                //     err
+                // );
                 loadLocalNames();
             });
     }
@@ -801,5 +923,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return filtered;
     }
 
-    loadRemoteNames();
+    // Mulai dengan memanggil backend; backend menentukan sumber data dan logika.
+    loadNamesFromBackend();
+
+    // Buat preview otomatis dimuat sekali agar endpoint `/api/activity-feed/new-order`
+    // terlihat friendly ketika dibuka langsung atau saat halaman dimuat.
+    try {
+        createActivityFeedPreview(true);
+    } catch (e) {}
 });

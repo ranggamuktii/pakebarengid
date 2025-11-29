@@ -671,12 +671,12 @@
 
 <x-footer />
 
-<div id="fake-order-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col-reverse gap-3"></div>
+<div id="activity-feed-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col-reverse gap-3"></div>
 @endsection
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
-<script src="{{ asset('js/fake-order.js') }}"></script>
+<script src="{{ asset('js/activity-feed.js') }}"></script>
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {

@@ -34,7 +34,9 @@
 
   @if (Request::is('/'))
   <style>
-    .fake-order {
+    /* Keep styles compatible with both old `.fake-order` and new `.activity-feed` names */
+    .fake-order,
+    .activity-feed {
       position: relative;
       background: #ffffff;
       padding: 12px 20px;
@@ -50,17 +52,20 @@
       transition: all 0.35s cubic-bezier(.21, 1, .33, 1);
     }
 
-    .fake-order.show {
+    .fake-order.show,
+    .activity-feed.show {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
 
-    .fake-order.hide {
+    .fake-order.hide,
+    .activity-feed.hide {
       opacity: 0;
       transform: translateY(15px) scale(0.97);
     }
 
-    .fake-order-avatar {
+    .fake-order-avatar,
+    .activity-feed-avatar {
       width: 42px;
       height: 42px;
       border-radius: 999px;
@@ -73,17 +78,18 @@
       background: #298c47;
       flex-shrink: 0;
       overflow: hidden;
-      /* lingkaran untuk ikon */
     }
 
-    .fake-order-content {
+    .fake-order-content,
+    .activity-feed-content {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 1px;
     }
 
-    .fake-order-label {
+    .fake-order-label,
+    .activity-feed-label {
       font-size: 12px;
       color: #374151;
       font-weight: 600;
@@ -92,24 +98,28 @@
       text-transform: capitalize;
     }
 
-    .fake-order-title {
+    .fake-order-title,
+    .activity-feed-title {
       font-size: 16px;
       font-weight: 700;
       color: #298c47;
     }
 
-    .fake-order-meta {
+    .fake-order-meta,
+    .activity-feed-meta {
       font-size: 13px;
       color: #4b5563;
     }
 
     /* nama user lebih tebal & lebih gelap dikit */
-    .fake-order-meta .fake-order-user {
+    .fake-order-meta .fake-order-user,
+    .activity-feed-meta .activity-user {
       font-weight: 600;
       color: #111827;
     }
 
-    .fake-order-close {
+    .fake-order-close,
+    .activity-feed-close {
       position: absolute;
       right: 14px;
       top: 50%;
@@ -128,7 +138,8 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .fake-order-close:hover {
+    .fake-order-close:hover,
+    .activity-feed-close:hover {
       background: rgba(41, 140, 71, 0.12);
       color: #298c47;
     }
@@ -144,7 +155,7 @@
   <x-toast />
 
   @if (Request::is('/'))
-  <div id="fake-order-container"
+  <div id="activity-feed-container"
     class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3"></div>
   @endif
 

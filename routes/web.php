@@ -20,6 +20,14 @@ Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
+// Make activity-feed helper endpoints available on the web middleware so
+// public JS in `public/js/activity-feed.js` can fetch them at /api/activity-feed/*
+Route::get('/api/activity-feed/order-today', [\App\Http\Controllers\ActivityFeedController::class, 'names']);
+Route::get('/api/activity-feed/new-order', [\App\Http\Controllers\ActivityFeedController::class, 'next']);
+Route::get('/api/activity-feed/stream', [\App\Http\Controllers\ActivityFeedController::class, 'stream']);
+Route::get('/api/activity-feed/longpoll', [\App\Http\Controllers\ActivityFeedController::class, 'longpoll']);
+Route::post('/api/activity-feed/broadcast', [\App\Http\Controllers\ActivityFeedController::class, 'broadcast']);
+
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
     ->name('oauth.google.redirect');
 

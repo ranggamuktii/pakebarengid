@@ -376,15 +376,6 @@ $showPromoBanner = true;
 
 
         if (timerEl && targetTime > 0) {
-            console.log('Timer Debug:', {
-                targetTimestamp: promoBanner.dataset.targetTs,
-                targetTimeMs: targetTime,
-                targetDate: new Date(targetTime).toLocaleString('id-ID'),
-                currentTimeMs: new Date().getTime(),
-                currentDate: new Date().toLocaleString('id-ID'),
-                distanceMs: targetTime - new Date().getTime()
-            });
-
             const updateTimer = () => {
                 const now = new Date().getTime();
                 const distance = targetTime - now;

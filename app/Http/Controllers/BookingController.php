@@ -654,32 +654,17 @@ class BookingController extends Controller
     public function checkBookingDetails(StoreCheckBookingRequest $request)
     {
         $validated = $request->validated();
+        $bookingDetails = \App\Models\ProductSubscription::where('booking_trx_id', $validated['booking_trx_id'])
+            ->when(!empty($validated['phone']), function ($q) use ($validated) {
+                $q->where('phone', $validated['phone']);
+            })
+            ->first();
 
-        $bookingData = $this->bookingService->getBookingDetailsWithGroupAndCapacity($validated);
-
-        if (! $bookingData) {
+        if (! $bookingDetails) {
             return redirect()->route('front.check_booking')->withErrors(['error' => 'Transaction not found']);
         }
 
-        // Provide safe defaults so the Blade view never throws when controller/service
-        // returns partial or empty data. The service normally returns an array
-        // of keys consumed by the view; merge with defaults to be defensive.
-        $defaults = [
-            'bookingDetails'   => null,
-            'product'          => null,
-            'packageDetail'    => null,
-            // Group/Sharing dimatikan: tidak kirim data subscriptionGroup ke view
-            'productCapacity'  => null,
-            'remainingSlots'   => null,
-            'participants'     => collect(),
-            'isSharing'        => false,
-            'perPerson'        => 0,
-            'originalPrice'    => 0,
-            'createdAtStr'     => '-',
-        ];
-
-        $data = array_merge($defaults, $bookingData);
-
-        return view('booking.check_booking_details', $data);
+        // Redirect ke halaman GET detail pesanan agar user bisa refresh tanpa error
+        return redirect()->route('front.booking_finished', $bookingDetails);
     }
 }
