@@ -3,38 +3,43 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdmin
 {
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        // Jika belum login, biarkan akses untuk halaman login admin
-        if (! Auth::check()) {
+        // Biarkan semua route auth Filament (login, logout, dll) jalan,
+        // karena sudah difilter duluan oleh EnsureAdminSecret.
+        if ($request->routeIs('filament.admin.auth.*')) {
             return $next($request);
         }
 
-        $user = Auth::user();
+        // Pakai guard yang dipakai Filament (admin)
+        $user = Filament::auth()->user();
+        // atau: $user = auth()->guard('admin')->user();
 
-        // Jika user sudah login tetapi bukan admin, langsung block dengan 404
+        // Kalau belum login, biarkan middleware Authenticate yang redirect ke login
+        if (! $user) {
+            return $next($request);
+        }
+
+        // Kalau sudah login tapi bukan admin → blok + log + 404
         if (! (bool) ($user->is_admin ?? false)) {
             Log::warning('Non-admin user tried to access Filament admin.', [
                 'user_id' => $user->id ?? null,
-                'email' => $user->email ?? null,
-                'ip' => $request->ip(),
-                'url' => $request->fullUrl(),
+                'email'   => $user->email ?? null,
+                'ip'      => $request->ip(),
+                'url'     => $request->fullUrl(),
             ]);
 
-            // Untuk keamanan, langsung abort 404 tanpa pesan/redirect
             abort(404);
         }
 
-        // Jika admin dan belum lolos 2FA, biarkan middleware 2FA yang handle (jangan blokir di sini)
-        if (! $request->session()->get('admin_2fa_verified')) {
-            return $next($request);
-        }
+        // Tambahan security lain (2FA, IP whitelist) bisa ditaruh di sini nanti
 
         return $next($request);
     }
