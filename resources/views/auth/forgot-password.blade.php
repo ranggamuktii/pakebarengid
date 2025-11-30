@@ -1,7 +1,7 @@
 <x-guest-layout>
     <!-- Header -->
     <div class="text-center flex justify-center items-center flex-col">
-        <img src="{{ Vite::asset('resources/images/logo/square-logo.webp') }}" alt="logo pakebareng.id" class="w-12">
+        <img src="{{ asset('assets/images/logos/square-logo.webp') }}" alt="logo pakebareng.id" class="w-12">
         <h2 class="text-lg sm:text-xl font-semibold text-patungan-black font-Grifter mt-2">
             Lupa Kata Sandi
         </h2>
@@ -28,16 +28,15 @@
                 required
                 autofocus
                 autocomplete="email"
-                placeholder="nama@email.com"
-            />
+                placeholder="nama@email.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Actions -->
         <div class="flex items-center justify-between">
             <a href="{{ route('login') }}"
-               class="text-sm font-medium text-patungan-green hover:underline">
-               Kembali ke Masuk
+                class="text-sm font-medium text-patungan-green hover:underline">
+                Kembali ke Masuk
             </a>
 
             <x-primary-button>

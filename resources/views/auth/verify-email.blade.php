@@ -1,7 +1,7 @@
 <x-guest-layout>
     {{-- Header --}}
     <div class="text-center flex justify-center items-center flex-col">
-        <img src="{{ Vite::asset('resources/images/logo/square-logo.webp') }}" alt="logo pakebareng.id" class="w-12">
+        <img src="{{ asset('assets/images/logos/square-logo.webp') }}" alt="logo pakebareng.id" class="w-12">
         <h2 class="text-lg sm:text-xl font-semibold text-patungan-black font-Grifter mt-2">
             Verifikasi Email
         </h2>

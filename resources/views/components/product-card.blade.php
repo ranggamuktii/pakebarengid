@@ -18,7 +18,7 @@ $durationValue = $showDetail->duration_value ?? 1;
 
         {{-- BANNER (h-32) --}}
         <div class="relative h-32 w-full overflow-hidden bg-gray-100">
-            <img src="{{ Storage::url($product->thumbnail) }}" alt="{{ $product->name }}"
+            <img src="{{ $product->thumbnail ? asset('storage/' . ltrim($product->thumbnail, '/')) : asset('assets/images/thumbnails/select-product.png') }}" alt="{{ $product->name }}"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
 
             <div class="absolute inset-0 bg-gradient-to-t from-emerald-900/40 to-transparent opacity-60"></div>
@@ -42,7 +42,7 @@ $durationValue = $showDetail->duration_value ?? 1;
             <div class="flex items-center gap-2">
                 <div
                     class="h-10 w-10 shrink-0 rounded-xl bg-gray-50 border border-gray-100 p-1 flex items-center justify-center">
-                    <img src="{{ Storage::url($product->photo) }}" class="h-full w-full object-contain" alt="icon">
+                    <img src="{{ $product->photo ? asset('storage/' . ltrim($product->photo, '/')) : asset('assets/images/icons/Star.svg') }}" class="h-full w-full object-contain" alt="icon">
                 </div>
                 <div class="min-w-0 flex-1">
                     <h3
