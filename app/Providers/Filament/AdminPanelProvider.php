@@ -86,8 +86,10 @@ class AdminPanelProvider extends PanelProvider
                 // Temporarily disable 2FA redirect for debugging/dev convenience.
                 // Re-enable by restoring this line:
                 // \App\Http\Middleware\EnsureAdminTwoFactor::class,
-                \App\Http\Middleware\RestrictAdminByIp::class,
-                \App\Http\Middleware\EnsureAdminSecret::class,
+                // Temporarily disable IP restriction and admin-token checks for local debugging.
+                // Re-enable by restoring these lines:
+                // \App\Http\Middleware\RestrictAdminByIp::class,
+                // \App\Http\Middleware\EnsureAdminSecret::class,
             ]);
     }
 }

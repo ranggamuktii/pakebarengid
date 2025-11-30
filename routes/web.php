@@ -99,3 +99,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/admin/2fa/send', [AdminTwoFactorController::class, 'send'])->name('admin.2fa.send');
     Route::post('/admin/2fa/verify', [AdminTwoFactorController::class, 'verify'])->name('admin.2fa.verify');
 });
+
+// Temporary development helper (removed): dev login route was here and has been deleted.
+
+// Temporary debug route removed.
