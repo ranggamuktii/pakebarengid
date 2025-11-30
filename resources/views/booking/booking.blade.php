@@ -819,6 +819,44 @@
 </script>
 
 <script>
+    // Modal untuk kupon tidak ditemukan / gagal
+    function showCouponNotFoundModal(couponCode, message) {
+        const existing = document.getElementById('coupon-notfound-modal');
+        if (existing) existing.remove();
+
+        const modalHTML = `
+            <div id="coupon-notfound-modal" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-scale-in">
+                    <div class="flex flex-col items-center text-center space-y-3">
+                        <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Kupon Tidak Ditemukan</h3>
+                        <div class="space-y-2">
+                            <p class="text-slate-600">Kode kupon <span class="font-bold text-red-600">${couponCode}</span> tidak dapat diterapkan.</p>
+                            <p class="text-sm text-slate-500">${message}</p>
+                        </div>
+                    </div>
+                    <button id="coupon-notfound-ok-btn"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200">
+                        Oke
+                    </button>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        const okBtn = document.getElementById('coupon-notfound-ok-btn');
+        if (okBtn) {
+            okBtn.addEventListener('click', function() {
+                const modal = document.getElementById('coupon-notfound-modal');
+                if (modal) modal.remove();
+            });
+        }
+    }
+
     /**
      * Payment poller utility
      * - holder: DOM element that contains data-status-url, data-exp, data-is-paid, data-booking-trx-id
@@ -1672,6 +1710,13 @@
                         feedbackEl.textContent = errorMsg;
                         feedbackEl.className = 'text-xs text-red-600 font-medium';
                     }
+
+                    // Ensure any previously applied coupon is cleared so state is not stuck
+                    const hidden = document.getElementById('applied_coupon_code');
+                    if (hidden) hidden.value = '';
+
+                    // Show a modal to inform the user (similar to success modal but for errors)
+                    showCouponNotFoundModal(code, errorMsg);
                 }
             } catch (e) {
                 render(0, UNIT_PRICE);
@@ -1681,9 +1726,14 @@
                     feedbackEl.textContent = 'Gagal memeriksa kupon.';
                     feedbackEl.className = 'text-xs text-red-600 font-medium';
                 }
+                // Clear any applied coupon on network error as well
+                const hiddenErr = document.getElementById('applied_coupon_code');
+                if (hiddenErr) hiddenErr.value = '';
             } finally {
                 applyBtn.disabled = false;
                 applyBtn.classList.remove('opacity-70');
+                // Allow subsequent attempts
+                isApplying = false;
             }
         }
 
