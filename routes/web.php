@@ -14,6 +14,10 @@ use App\Http\Controllers\MidtransController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use App\Http\Controllers\AdminTwoFactorController;
 use App\Http\Controllers\AdminSecretController;
+use App\Http\Controllers\ActivityFeedController;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 
@@ -21,13 +25,17 @@ Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
-// Make activity-feed helper endpoints available on the web middleware so
-// public JS in `public/js/activity-feed.js` can fetch them at /api/activity-feed/*
-Route::get('/api/activity-feed/order-today', [\App\Http\Controllers\ActivityFeedController::class, 'names']);
-Route::get('/api/activity-feed/new-order', [\App\Http\Controllers\ActivityFeedController::class, 'next']);
-Route::get('/api/activity-feed/stream', [\App\Http\Controllers\ActivityFeedController::class, 'stream']);
-Route::get('/api/activity-feed/longpoll', [\App\Http\Controllers\ActivityFeedController::class, 'longpoll']);
-Route::post('/api/activity-feed/broadcast', [\App\Http\Controllers\ActivityFeedController::class, 'broadcast']);
+Route::get('/api/activity-feed/order-today', [ActivityFeedController::class, 'names']);
+Route::get('/api/activity-feed/new-order', [ActivityFeedController::class, 'next']);
+Route::get('/api/activity-feed/stream', [ActivityFeedController::class, 'stream']);
+Route::get('/api/activity-feed/longpoll', [ActivityFeedController::class, 'longpoll']);
+Route::post('/api/activity-feed/broadcast', [ActivityFeedController::class, 'broadcast']);
+Route::get('/api/customer-activity/batch', [ActivityFeedController::class, 'batch']);
+Route::get('/api/orders/recent', [ActivityFeedController::class, 'recentOrders']);
+
+Route::middleware('api')->prefix('orders')->group(function () {
+    Route::get('recent', [ActivityFeedController::class, 'recentOrders']);
+});
 
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
     ->name('oauth.google.redirect');
@@ -74,7 +82,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('front.booking_finished')
         ->middleware('can:view,productSubscription');
 
-    // legacy payment route removed — payment is handled inside booking page now
 
     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
         ->name('front.check_booking_auto')
@@ -87,6 +94,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('midtrans.status')
         ->middleware('can:view,productSubscription');
 });
+
+Route::get('storage/{path}', function ($path) {
+    $fullPath = storage_path('app/public/' . $path);
+
+    if (! File::exists($fullPath)) {
+        abort(404);
+    }
+
+    $mimeType = File::mimeType($fullPath);
+
+    return Response::file($fullPath, [
+        'Content-Type' => $mimeType,
+    ]);
+})->where('path', '.*');
 
 require __DIR__ . '/auth.php';
 
