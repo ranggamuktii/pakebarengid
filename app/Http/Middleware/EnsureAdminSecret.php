@@ -10,6 +10,14 @@ class EnsureAdminSecret
 {
     public function handle(Request $request, Closure $next)
     {
+        // Allow the admin panel root to be publicly viewable (non-login) per recent flow change.
+        // This lets everyone access `/{FILAMENT_ADMIN_PATH}` (e.g. `/admin-panel`) without token requirement.
+        $adminPath = trim((string) env('FILAMENT_ADMIN_PATH', 'admin-panel'), '/');
+
+        if ($request->method() === 'GET' && ($request->is($adminPath) || $request->is($adminPath . '/'))) {
+            return $next($request);
+        }
+
         $requiredToken = env('ADMIN_ACCESS_TOKEN');
 
         if (! $requiredToken) {

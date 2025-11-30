@@ -87,8 +87,8 @@ class ActivityFeedController extends Controller
         ];
 
         $preparedNames = $this->prepareNames($names);
-        $name = $preparedNames[array_rand($preparedNames)] ?? 'Pelanggan';
-        $product = $products[array_rand($products)];
+        $name = $this->pickRandom($preparedNames, 'Pelanggan');
+        $product = $this->pickRandom($products, 'Layanan');
 
         $payload = [
             'name' => $name,
@@ -103,7 +103,7 @@ class ActivityFeedController extends Controller
     public function broadcast(Request $request)
     {
         $preparedNames = $this->prepareNames([]);
-        $name = $preparedNames[array_rand($preparedNames)] ?? 'Pelanggan';
+        $name = $this->pickRandom($preparedNames, 'Pelanggan');
         $product = 'Layanan';
         $meta = "<span class=\"activity-user\">{$name}</span> menyelesaikan pesanan.";
 
@@ -128,7 +128,7 @@ class ActivityFeedController extends Controller
         if (empty($preparedNames)) {
             $preparedNames = ['Pelanggan'];
         }
-        $name = $preparedNames[array_rand($preparedNames)];
+        $name = $this->pickRandom($preparedNames, 'Pelanggan');
         $product = 'Layanan';
 
         $payload = [
@@ -187,8 +187,8 @@ class ActivityFeedController extends Controller
                 $delay = app(ActivityFeedController::class)->getNaturalDelay();
                 sleep($delay);
 
-                $name = $preparedNames[array_rand($preparedNames)] ?? 'Pelanggan';
-                $product = $products[array_rand($products)];
+                $name = $this->pickRandom($preparedNames, 'Pelanggan');
+                $product = $this->pickRandom($products, 'Layanan');
 
                 $payload = [
                     'name' => $name,
@@ -252,5 +252,19 @@ class ActivityFeedController extends Controller
         shuffle($clean);
 
         return array_slice($clean, 0, 60);
+    }
+
+    /**
+     * Safe random picker: return random element from array or fallback value.
+     */
+    private function pickRandom(array $arr, string $fallback = ''): string
+    {
+        if (empty($arr)) {
+            return $fallback;
+        }
+
+        $idx = random_int(0, count($arr) - 1);
+
+        return $arr[$idx] ?? $fallback;
     }
 }
