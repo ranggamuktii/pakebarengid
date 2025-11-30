@@ -9,6 +9,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use App\Filament\Pages\Notifications;
 use Filament\Panel;
+use Illuminate\Support\Facades\Log;
 use Filament\PanelProvider;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -33,12 +34,43 @@ class AdminPanelProvider extends PanelProvider
         // Set session cookie khusus admin agar session admin dan client tidak tercampur
         config(['session.cookie' => env('ADMIN_SESSION_COOKIE', 'pakebareng_admin_session')]);
 
+        // Ensure an 'admin' guard exists at runtime. Some production deployments
+        // run with a cached or different config where the 'admin' guard may be
+        // missing which causes Filament to throw "Auth guard [admin] is not defined.".
+        // Add a runtime definition for the guard and minimal provider if missing
+        // so the admin panel can boot. Log the condition so it can be fixed in
+        // the deployed config permanently.
+        $guards = config('auth.guards') ?? [];
+        $providers = config('auth.providers') ?? [];
+
+        if (! is_array($guards) || ! array_key_exists('admin', $guards)) {
+            Log::warning('Auth guard "admin" missing in config; adding runtime fallback guard and provider. Please add a persistent "admin" guard to config/auth.php and clear config cache.');
+
+            // Ensure a minimal 'users' provider exists (typical Eloquent provider)
+            if (! is_array($providers) || ! array_key_exists('users', $providers)) {
+                config(['auth.providers.users' => [
+                    'driver' => 'eloquent',
+                    'model' => \App\Models\User::class,
+                ]]);
+                Log::info('Added runtime auth.providers.users with App\\Models\\User model.');
+            }
+
+            // Add the admin guard pointing to the users provider
+            config(['auth.guards.admin' => [
+                'driver' => 'session',
+                'provider' => 'users',
+            ]]);
+        }
+
+        // Use the admin guard explicitly (now guaranteed to exist at runtime)
+        $adminGuard = 'admin';
+
         return $panel
             ->default()
             ->id('admin')
             ->path(env('FILAMENT_ADMIN_PATH', 'admin-panel'))
             ->login()
-            ->authGuard('admin')
+            ->authGuard($adminGuard)
             ->colors([
                 'primary' => [
                     50 => '#D9F9D5',

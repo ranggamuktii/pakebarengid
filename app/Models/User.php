@@ -2,62 +2,47 @@
 
 namespace App\Models;
 
-use Filament\Panel;
 use App\Mail\VerifyEmailCode;
-use Illuminate\Support\Facades\Mail;
 use App\Models\EmailVerificationCode;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use Notifiable, HasFactory;
+    use HasFactory, Notifiable;
 
     /**
-     * Override Filament login: hanya user admin yang bisa login di admin panel.
-    <?php
-
-    namespace App\Models;
-
-    use Filament\Panel;
-    use App\Mail\VerifyEmailCode;
-    use Illuminate\Support\Facades\Mail;
-    use App\Models\EmailVerificationCode;
-    use Illuminate\Support\Facades\Hash;
-    use Illuminate\Contracts\Auth\MustVerifyEmail;
-    use Illuminate\Database\Eloquent\Factories\HasFactory;
-    use Illuminate\Foundation\Auth\User as Authenticatable;
-    use Illuminate\Notifications\Notifiable;
-
-    class User extends Authenticatable implements MustVerifyEmail
-    {
-        /** @use HasFactory<\Database\Factories\UserFactory> */
-    use Notifiable, HasFactory;
-
-    /**
-     * Override Filament login: hanya user admin yang bisa login di admin panel.
+     * Override login untuk admin Filament:
+     * hanya user dengan is_admin = true yang boleh login ke guard "admin".
      */
-    public static function attemptLogin($request)
+    public static function attemptLogin($request): bool
     {
         $credentials = $request->only('email', 'password');
-        $user = static::where('email', $credentials['email'])->first();
+
+        $user = static::where('email', $credentials['email'] ?? null)->first();
+
+        // Kalau user tidak ditemukan atau bukan admin, samarkan dengan 404
         if (! $user || ! ($user->is_admin ?? false)) {
             abort(404);
         }
-        if (Hash::check($credentials['password'], $user->password)) {
+
+        if (Hash::check($credentials['password'] ?? '', $user->password)) {
             auth()->guard('admin')->login($user, $request->boolean('remember'));
+
             return true;
         }
+
         return false;
     }
 
     /**
-     * The attributes that are mass assignable.
+     * Kolom yang boleh diisi mass-assignment.
      *
      * @var list<string>
      */
@@ -68,10 +53,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'is_admin',
     ];
-    protected $casts = ['email_verified_at' => 'datetime', 'is_admin' => 'boolean'];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Kolom yang disembunyikan saat serialisasi.
      *
      * @var list<string>
      */
@@ -80,18 +64,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
     ];
 
-    public function isAdmin(): bool
-    {
-        return (bool) ($this->is_admin ?? false) || ($this->role ?? null) === 'admin';
-    }
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return $this->isAdmin(); // non-admin otomatis ditolak ke panel admin
-    }
-
     /**
-     * Get the attributes that should be cast.
+     * Casting atribut.
      *
      * @return array<string, string>
      */
@@ -99,18 +73,52 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'is_admin'          => 'boolean',
+            'password'          => 'hashed',
         ];
     }
 
+    /**
+     * Helper cek admin.
+     */
+    public function isAdmin(): bool
+    {
+        return (bool) ($this->is_admin ?? false)
+            || ($this->role ?? null) === 'admin';
+    }
+
+    /**
+     * Filament: boleh akses panel apa?
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // Untuk panel dengan id 'admin', hanya admin yang boleh
+        if ($panel->getId() === 'admin') {
+            return $this->isAdmin();
+        }
+
+        // Panel lain (kalau ada) bisa diatur sesuai kebutuhan
+        return true;
+    }
+
+    /**
+     * Kirim verifikasi email via kode 6 digit.
+     */
     public function sendEmailVerificationNotification(): void
     {
-        if ($this->hasVerifiedEmail()) return;
+        if ($this->hasVerifiedEmail()) {
+            return;
+        }
 
-        $record = EmailVerificationCode::firstOrNew(['user_id' => $this->id]);
+        $record = EmailVerificationCode::firstOrNew([
+            'user_id' => $this->id,
+        ]);
 
         // throttle 60 detik biar nggak spam
-        if ($record->last_sent_at && now()->diffInSeconds($record->last_sent_at) < 60) {
+        if (
+            $record->last_sent_at &&
+            now()->diffInSeconds($record->last_sent_at) < 60
+        ) {
             return;
         }
 
@@ -127,4 +135,3 @@ class User extends Authenticatable implements MustVerifyEmail
         Mail::to($this->email)->send(new VerifyEmailCode($code));
     }
 }
-                // throttle 60 detik biar nggak spam
