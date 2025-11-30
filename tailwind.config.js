@@ -9,6 +9,19 @@ export default {
         "./resources/views/**/*.blade.php",
         "./resources/**/*.{js,ts,vue,jsx,tsx}", // <— tambah ini
     ],
+    safelist: [
+        // common spacing utilities that might be added dynamically or used in templates
+        /^p[trblxy]?-/,
+        /^m[trblxy]?-/,
+        /^pt-/,
+        /^pb-/,
+        /^pt\d?-/,
+        /^mt-/,
+        /^min-h-/,
+        /^min-w-/,
+        /^w-/,
+        /^h-/,
+    ],
     theme: {
         extend: {
             fontFamily: {
