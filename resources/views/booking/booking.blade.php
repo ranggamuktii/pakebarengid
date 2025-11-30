@@ -1126,9 +1126,11 @@
             if (remaining <= 0) {
                 clearInterval(timerId);
                 setBtnState(false, 'Bayar Sekarang', 'Waktu Habis');
+                // Tampilkan toast warning sebelum redirect
+                showToast('warning', 'Waktu Pembayaran Habis', 'Sesi pembayaran kamu sudah berakhir. Silakan ulangi pemesanan.');
                 setTimeout(() => {
                     window.location.href = redirectUrl;
-                }, 1500);
+                }, 2000);
             }
         }
 
