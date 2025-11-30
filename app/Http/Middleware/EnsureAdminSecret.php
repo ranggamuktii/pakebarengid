@@ -4,33 +4,45 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdminSecret
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Session flag: sudah lewat kunci rahasia atau belum
         $sessionKey = 'admin_secret_ok';
 
-        // Kalau sudah pernah lolos di session ini, lanjut saja
+        // Kalau sudah pernah lolos di session ini, lanjut saja.
         if ($request->session()->get($sessionKey)) {
             return $next($request);
         }
 
         $paramName = 'k'; // nama query param, misal ?k=xxxx
-        $expected  = env('ADMIN_ACCESS_KEY');
-        $provided  = $request->query($paramName);
+        $expected  = (string) config('app.admin_access_key'); // ambil dari config
+        $provided  = (string) $request->query($paramName);
 
-        // Kalau kunci cocok → set flag → redirect ke URL tanpa ?k
-        if ($expected && hash_equals((string) $expected, (string) $provided)) {
+        // Kalau belum diset ADMIN_ACCESS_KEY di .env, JANGAN kunci apa pun.
+        // (biar nggak ke-lock karena salah edit .env)
+        if ($expected === '') {
+            Log::warning('ADMIN_ACCESS_KEY is empty; admin secret protection is DISABLED.');
+            return $next($request);
+        }
+
+        // Kalau cocok → simpan di session dan bersihkan query param
+        if (hash_equals($expected, $provided)) {
             $request->session()->put($sessionKey, true);
 
-            // Bersihkan query param supaya URL jadi bersih
             return redirect()->to($request->url());
         }
 
-        // Kalau tidak ada / salah → pura-pura halaman nggak ada
+        // Kalau salah → log + pura-pura 404
+        Log::warning('Admin secret mismatch.', [
+            'ip'      => $request->ip(),
+            'url'     => $request->fullUrl(),
+            'has_key' => $provided !== '',
+        ]);
+
         abort(404);
     }
 }

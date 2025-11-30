@@ -2,6 +2,8 @@
 
 return [
 
+    'admin_access_key' => env('ADMIN_ACCESS_KEY'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name
