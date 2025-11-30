@@ -3,16 +3,19 @@
 @section('content')
 <x-navbar :promoCoupon="$promoCoupon" />
 <header
-    class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-28 md:px-16 md:pb-[50px] md:pt-[25px] relative">
+    class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-6 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
     <h1
-        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-6 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
+        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center -mt-8 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
         <span class="!block">Nikmatin Layanan</span>
 
-        {{-- Ini adalah target untuk animasi ketik kita. --}}
-        {{-- Class gradient tetap ada agar warnanya sesuai. --}}
-        <span id="typed-text"
-            class="bg-gradient-to-r from-green-500 to-green-500 bg-clip-text text-transparent whitespace-nowrap md:ml-4"></span>
+        <span class="!block w-full flex justify-center">
+            <span id="typed-text"
+                class="font-Grifter text-3xl sm:text-4xl md:text-6xl leading-tight
+               bg-gradient-to-r from-green-500 to-green-500 bg-clip-text text-transparent
+               min-h-[3rem] sm:min-h-[3.5rem] md:min-h-[4.5rem]">
+            </span>
+        </span>
 
         <span class="!block w-full"> Hemat Biaya, Tanpa Berduka</span>
     </h1>
@@ -678,6 +681,16 @@
 <script src="{{ asset('js/accordion.js') }}"></script>
 <script src="{{ asset('js/activity-feed.js') }}"></script>
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+<style>
+    .typed-cursor {
+        display: inline-block;
+        line-height: 1;
+        font-size: inherit;
+        transform: translateY(-0.08em);
+        /* kalau mau sedikit dinaikkan */
+        opacity: 0.95;
+    }
+</style>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Opsi untuk animasi ketik

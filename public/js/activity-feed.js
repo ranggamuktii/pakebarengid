@@ -508,7 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const safeProduct = order?.product_name || order?.product || "Layanan";
 
-        const metaText = `<span class="activity-user">${safeName}</span> menyelesaikan pesanan.`;
+        const metaText = `Pesanan baru dari <span class="activity-user">${safeName}</span>`;
 
         const notif = document.createElement("div");
         notif.className = "activity-feed";

@@ -144,7 +144,7 @@ $showPromoBanner = true;
     {{-- === END PROMO BAR === --}}
 
     {{-- === NAVBAR ORIGINAL === --}}
-    <nav class="w-full bg-white shadow-[0px_10px_30px_0px_rgba(12,15,36,0.05)] relative z-40">
+    <nav class="w-full bg-white shadow-[0px_5px_5px_0px_rgba(12,15,36,0.03)] relative z-40">
         <div class="flex items-center justify-between max-w-[1280px] mx-auto h-20 md:h-24 px-4 md:px-9">
             <a href="{{ route('front.index') }}" class="shrink-0">
                 <img src="{{ asset('assets/images/logos/logo.svg') }}" class="h-5 md:h-8" alt="logo">
