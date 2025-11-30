@@ -7,6 +7,7 @@ use App\Mail\VerifyEmailCode;
 use Illuminate\Support\Facades\Mail;
 use App\Models\EmailVerificationCode;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,6 +16,27 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
+    use Notifiable, HasFactory;
+
+    /**
+     * Override Filament login: hanya user admin yang bisa login di admin panel.
+    <?php
+
+    namespace App\Models;
+
+    use Filament\Panel;
+    use App\Mail\VerifyEmailCode;
+    use Illuminate\Support\Facades\Mail;
+    use App\Models\EmailVerificationCode;
+    use Illuminate\Support\Facades\Hash;
+    use Illuminate\Contracts\Auth\MustVerifyEmail;
+    use Illuminate\Database\Eloquent\Factories\HasFactory;
+    use Illuminate\Foundation\Auth\User as Authenticatable;
+    use Illuminate\Notifications\Notifiable;
+
+    class User extends Authenticatable implements MustVerifyEmail
+    {
+        /** @use HasFactory<\Database\Factories\UserFactory> */
     use Notifiable, HasFactory;
 
     /**
@@ -105,3 +127,4 @@ class User extends Authenticatable implements MustVerifyEmail
         Mail::to($this->email)->send(new VerifyEmailCode($code));
     }
 }
+                // throttle 60 detik biar nggak spam

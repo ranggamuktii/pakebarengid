@@ -10,11 +10,11 @@ class RestrictAdminByIp
 {
     public function handle(Request $request, Closure $next)
     {
-        // Allow the admin panel root to be publicly viewable (non-login) per recent flow change.
-        // This lets everyone access `/{FILAMENT_ADMIN_PATH}` (e.g. `/admin-panel`) without IP blocking.
+        // Allow all requests under the admin panel path to bypass IP restriction per owner's request.
+        // This makes `/{$FILAMENT_ADMIN_PATH}` and its subpaths publicly reachable (login still enforced).
         $adminPath = trim((string) env('FILAMENT_ADMIN_PATH', 'admin-panel'), '/');
 
-        if ($request->method() === 'GET' && ($request->is($adminPath) || $request->is($adminPath . '/'))) {
+        if ($request->is($adminPath) || $request->is($adminPath . '/*') || $request->is($adminPath . '/')) {
             return $next($request);
         }
 

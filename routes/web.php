@@ -55,7 +55,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
     });
 
-    Route::put('/settings/password', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('/settings/password', [PasswordController::class, 'update'])->name('profile.password.update');
 
     // Route::get('/booking/payment', [BookingController::class, 'payment'])->name('front.payment');
     // Route::post('/booking/payment', [BookingController::class, 'paymentStore'])->name('front.payment_store');

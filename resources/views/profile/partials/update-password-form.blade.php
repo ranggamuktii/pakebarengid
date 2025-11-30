@@ -9,7 +9,7 @@
         </p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.password.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('put')
 
@@ -38,8 +38,8 @@
             <x-primary-button>{{ __('Simpan') }}</x-primary-button>
 
             @if (session('status') === 'password-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600">{{ __('Berhasil disimpan.') }}</p>
+            <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
+                class="text-sm text-gray-600">{{ __('Berhasil disimpan.') }}</p>
             @endif
         </div>
     </form>

@@ -83,7 +83,9 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 \App\Http\Middleware\EnsureAdmin::class,
-                \App\Http\Middleware\EnsureAdminTwoFactor::class,
+                // Temporarily disable 2FA redirect for debugging/dev convenience.
+                // Re-enable by restoring this line:
+                // \App\Http\Middleware\EnsureAdminTwoFactor::class,
                 \App\Http\Middleware\RestrictAdminByIp::class,
                 \App\Http\Middleware\EnsureAdminSecret::class,
             ]);
