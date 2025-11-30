@@ -683,12 +683,15 @@
 <script src="{{ asset('js/activity-feed.js') }}"></script>
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 <style>
-    .typed-cursor {
+    /* Ensure caret aligns whether Typed.js inserts it inside or alongside */
+    .typed-cursor,
+    #typed-text .typed-cursor {
         display: inline-block;
+        position: relative;
+        top: -0.12em;
+        /* nudge upward to align with font baseline */
         line-height: 1;
         font-size: inherit;
-        transform: translateY(-0.08em);
-        /* kalau mau sedikit dinaikkan */
         opacity: 0.95;
     }
 </style>
