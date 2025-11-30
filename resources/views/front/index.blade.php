@@ -3,10 +3,10 @@
 @section('content')
 <x-navbar :promoCoupon="$promoCoupon" />
 <header
-    class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-12 md:px-16 md:pb-[50px] md:pt-[25px] relative">
+    class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-12 pt-10 md:px-16 md:pb-[50px] md:pt-[25px] relative">
 
     <h1
-        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-0 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
+        class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-4 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
         <span class="!block">Nikmatin Layanan</span>
 
         <span class="!block w-full flex justify-center">
