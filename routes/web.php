@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FrontController;
@@ -16,11 +19,13 @@ use App\Http\Controllers\AdminTwoFactorController;
 use App\Http\Controllers\AdminSecretController;
 use App\Http\Controllers\ActivityFeedController;
 
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Response;
+/*
+|--------------------------------------------------------------------------
+| Front Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
-
 Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name('front.details');
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
@@ -37,6 +42,12 @@ Route::middleware('api')->prefix('orders')->group(function () {
     Route::get('recent', [ActivityFeedController::class, 'recentOrders']);
 });
 
+/*
+|--------------------------------------------------------------------------
+| OAuth & Midtrans
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
     ->name('oauth.google.redirect');
 
@@ -45,43 +56,64 @@ Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
 
 Route::post('/midtrans/notify', [MidtransController::class, 'notify'])
     ->name('midtrans.notify')
-    ->withoutMiddleware([VerifyCsrfToken::class]); // ← penting untuk Laravel 11
+    ->withoutMiddleware([VerifyCsrfToken::class]); // penting untuk endpoint callback
 
 Route::get('/midtrans/finish', [MidtransController::class, 'finish'])->name('midtrans.finish');
+
+/*
+|--------------------------------------------------------------------------
+| User Authenticated Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileMenuController::class, 'index'])->name('profile.menu');
 
-    Route::get('/dashboard', fn() => redirect()->route('profile.menu', ['tab' => 'dashboard']))->name('dashboard');
-    Route::get('/subscriptions', fn() => redirect()->route('profile.menu', ['tab' => 'subscriptions']))->name('subscriptions.index');
+    Route::get(
+        '/dashboard',
+        fn() => redirect()->route('profile.menu', ['tab' => 'dashboard'])
+    )->name('dashboard');
+
+    Route::get(
+        '/subscriptions',
+        fn() => redirect()->route('profile.menu', ['tab' => 'subscriptions'])
+    )->name('subscriptions.index');
 
     Route::prefix('settings/profile')->name('profile.')->group(function () {
-        Route::get('/', fn() => redirect()->route('profile.menu', ['tab' => 'settings']))->name('edit');
+        Route::get(
+            '/',
+            fn() => redirect()->route('profile.menu', ['tab' => 'settings'])
+        )->name('edit');
 
         Route::patch('/', [ProfileController::class, 'update'])->name('update');
-
         Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
     });
 
-    Route::put('/settings/password', [PasswordController::class, 'update'])->name('profile.password.update');
+    Route::put('/settings/password', [PasswordController::class, 'update'])
+        ->name('profile.password.update');
 
-    // Route::get('/booking/payment', [BookingController::class, 'payment'])->name('front.payment');
-    // Route::post('/booking/payment', [BookingController::class, 'paymentStore'])->name('front.payment_store');
+    Route::post('/booking/{product:slug}/prepare', [BookingController::class, 'prepare'])
+        ->name('front.booking.prepare');
 
-    Route::post('/booking/{product:slug}/prepare', [BookingController::class, 'prepare'])->name('front.booking.prepare');
     Route::get('/booking/payment/{productSubscription}', [BookingController::class, 'payment'])
         ->name('front.booking.payment')
         ->middleware('can:view,productSubscription');
-    Route::get('/booking/{product:slug}', [BookingController::class, 'booking'])->name('front.booking');
-    Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'])->name('front.booking_store');
 
-    Route::get('/check-booking', [BookingController::class, 'checkBooking'])->name('front.check_booking');
-    Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])->name('front.check_booking_details');
+    Route::get('/booking/{product:slug}', [BookingController::class, 'booking'])
+        ->name('front.booking');
+
+    Route::post('/booking/{product:slug}', [BookingController::class, 'bookingStore'])
+        ->name('front.booking_store');
+
+    Route::get('/check-booking', [BookingController::class, 'checkBooking'])
+        ->name('front.check_booking');
+
+    Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])
+        ->name('front.check_booking_details');
 
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])
         ->name('front.booking_finished')
         ->middleware('can:view,productSubscription');
-
 
     Route::get('/check-booking/auto', [BookingController::class, 'checkBookingAuto'])
         ->name('front.check_booking_auto')
@@ -95,7 +127,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('can:view,productSubscription');
 });
 
-Route::get('storage/{path}', function ($path) {
+/*
+|--------------------------------------------------------------------------
+| Serve Public Storage Files (with CORS)
+|--------------------------------------------------------------------------
+|
+| Ini akan melayani file dari storage/app/public melalui URL:
+|   https://pakebareng.id/storage/{path}
+|
+| Dipakai juga oleh Filament (disk "public") dan frontend:
+|   - FileUpload disk('public')->directory('products')
+|   - asset('storage/'.$product->thumbnail)
+|
+*/
+
+Route::get('storage/{path}', function (string $path) {
     $fullPath = storage_path('app/public/' . $path);
 
     if (! File::exists($fullPath)) {
@@ -105,18 +151,33 @@ Route::get('storage/{path}', function ($path) {
     $mimeType = File::mimeType($fullPath);
 
     return Response::file($fullPath, [
-        'Content-Type' => $mimeType,
+        'Content-Type'              => $mimeType,
+        // CORS: izinkan file ini di-load dari origin lain (misal subdomain admin)
+        'Access-Control-Allow-Origin' => '*',
     ]);
 })->where('path', '.*');
 
 require __DIR__ . '/auth.php';
 
-Route::middleware(['auth'])->group(function () {
-    // Admin token (friendly) — allow access to this page to enter admin token
-    Route::get('/admin/token', [AdminSecretController::class, 'show'])->name('admin.secret.show');
-    Route::post('/admin/token', [AdminSecretController::class, 'store'])->name('admin.secret.store');
+/*
+|--------------------------------------------------------------------------
+| Admin Helper Routes (after auth)
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/admin/2fa', [AdminTwoFactorController::class, 'show'])->name('admin.2fa.show');
-    Route::post('/admin/2fa/send', [AdminTwoFactorController::class, 'send'])->name('admin.2fa.send');
-    Route::post('/admin/2fa/verify', [AdminTwoFactorController::class, 'verify'])->name('admin.2fa.verify');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/token', [AdminSecretController::class, 'show'])
+        ->name('admin.secret.show');
+
+    Route::post('/admin/token', [AdminSecretController::class, 'store'])
+        ->name('admin.secret.store');
+
+    Route::get('/admin/2fa', [AdminTwoFactorController::class, 'show'])
+        ->name('admin.2fa.show');
+
+    Route::post('/admin/2fa/send', [AdminTwoFactorController::class, 'send'])
+        ->name('admin.2fa.send');
+
+    Route::post('/admin/2fa/verify', [AdminTwoFactorController::class, 'verify'])
+        ->name('admin.2fa.verify');
 });
