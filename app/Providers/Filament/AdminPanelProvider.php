@@ -97,7 +97,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                \App\Http\Middleware\EnsureAdminSecret::class, // ⬅️ kunci rahasia → 404 kalau salah
+                // \App\Http\Middleware\EnsureAdminSecret::class,
             ])
             // Middleware auth khusus panel
             ->authMiddleware([
