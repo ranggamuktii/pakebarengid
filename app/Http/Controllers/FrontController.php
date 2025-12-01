@@ -93,22 +93,6 @@ class FrontController extends Controller
             $query->where('is_popular', true);
         }
 
-        // Filter status ketersediaan
-        if ($request->filled('status')) {
-            if ($request->status === 'available') {
-                $query->where('is_available', true);
-            } elseif ($request->status === 'unavailable') {
-                $query->where('is_available', false);
-            }
-        }
-
-        // Filter tipe langganan berdasarkan package type
-        if ($request->filled('type') && $request->type !== 'all') {
-            $query->whereHas('packages', function ($q) use ($request) {
-                $q->where('type', $request->type);
-            });
-        }
-
         // Search
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');

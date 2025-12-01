@@ -5,7 +5,7 @@
 
 {{-- Hero Section --}}
 <header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-8 pt-16 sm:pt-20 md:px-16 md:pb-12 md:pt-[25px]">
-    <h1 class="font-Grifter text-2xl sm:text-3xl md:text-5xl text-center mt-4 md:mt-[42px] leading-tight md:leading-[60px]">
+    <h1 class="font-Grifter text-2xl sm:text-3xl md:text-6xl text-center mt-4 md:mt-[42px] leading-tight md:leading-[60px]">
         Semua Layanan Premium
     </h1>
     <p class="text-md md:text-lg text-center mt-2 md:max-w-[70%] text-patungan-grey font-medium">
@@ -19,8 +19,12 @@
         <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] lg:grid-cols-[320px_1fr] gap-6 md:gap-8">
 
             {{-- SIDEBAR: Filters --}}
-            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto bg-black/50 md:bg-transparent -translate-x-full md:translate-x-0 transition-transform duration-300">
-                <div class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm">
+            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto invisible md:visible opacity-0 md:opacity-100 transition-opacity duration-300">
+                {{-- Backdrop --}}
+                <div class="absolute inset-0 bg-black/50 md:hidden"></div>
+
+                {{-- Sidebar Content --}}
+                <div class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300">
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="font-Grifter font-bold text-xl md:text-2xl">Filter & Urutkan</h2>
                         <button
@@ -88,92 +92,6 @@
                                     <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-patungan-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-patungan-orange"></div>
                                 </div>
                             </label>
-                        </div>
-
-                        {{-- Status Filter --}}
-                        <div class="space-y-3">
-                            <label class="font-semibold text-base md:text-lg block">Status</label>
-                            <div class="space-y-2">
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="status"
-                                        value="all"
-                                        {{ request('status', 'all') === 'all' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Semua</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="status"
-                                        value="available"
-                                        {{ request('status') === 'available' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Tersedia</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="status"
-                                        value="unavailable"
-                                        {{ request('status') === 'unavailable' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Habis</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        {{-- Subscription Type Filter --}}
-                        <div class="space-y-3">
-                            <label class="font-semibold text-base md:text-lg block">Tipe Langganan</label>
-                            <div class="space-y-2">
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="type"
-                                        value="all"
-                                        {{ request('type', 'all') === 'all' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Semua</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="type"
-                                        value="private"
-                                        {{ request('type') === 'private' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Private</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="type"
-                                        value="sharing"
-                                        {{ request('type') === 'sharing' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Sharing</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="type"
-                                        value="invite"
-                                        {{ request('type') === 'invite' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Invite</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="type"
-                                        value="family"
-                                        {{ request('type') === 'family' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Family Plan</span>
-                                </label>
-                            </div>
                         </div>
 
                         {{-- Action Buttons --}}
@@ -269,40 +187,67 @@
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('filter-form');
         const inputs = form.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+        const searchInput = form.querySelector('input[name="search"]');
         const sidebar = document.getElementById('filter-sidebar');
         const mobileFilterBtn = document.getElementById('mobile-filter-btn');
         const closeFilterBtn = document.getElementById('close-filter-btn');
+        let searchTimeout;
 
-        // Auto-submit on filter change
+        // Auto-submit on filter change (radio/checkbox)
         inputs.forEach(input => {
             input.addEventListener('change', function() {
                 form.submit();
             });
         });
 
+        // Real-time search with debounce
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    form.submit();
+                }, 500); // 500ms debounce
+            });
+        }
+
         // Mobile sidebar toggle
         if (mobileFilterBtn) {
             mobileFilterBtn.addEventListener('click', function() {
-                sidebar.classList.remove('-translate-x-full');
-                sidebar.classList.add('translate-x-0');
+                const sidebarContent = sidebar.querySelector('div:last-child');
+                sidebar.classList.remove('invisible', 'opacity-0');
+                sidebar.classList.add('visible', 'opacity-100');
+                setTimeout(() => {
+                    sidebarContent.classList.remove('-translate-x-full');
+                    sidebarContent.classList.add('translate-x-0');
+                }, 10);
                 document.body.style.overflow = 'hidden';
             });
         }
 
         if (closeFilterBtn) {
             closeFilterBtn.addEventListener('click', function() {
-                sidebar.classList.add('-translate-x-full');
-                sidebar.classList.remove('translate-x-0');
+                const sidebarContent = sidebar.querySelector('div:last-child');
+                sidebarContent.classList.add('-translate-x-full');
+                sidebarContent.classList.remove('translate-x-0');
+                setTimeout(() => {
+                    sidebar.classList.add('opacity-0', 'invisible');
+                    sidebar.classList.remove('opacity-100', 'visible');
+                }, 300); // Match transition duration
                 document.body.style.overflow = '';
             });
         }
 
-        // Close sidebar when clicking overlay (only on mobile)
+        // Close sidebar when clicking backdrop (only on mobile)
         if (sidebar) {
             sidebar.addEventListener('click', function(e) {
                 if (e.target === sidebar && window.innerWidth < 768) {
-                    sidebar.classList.add('-translate-x-full');
-                    sidebar.classList.remove('translate-x-0');
+                    const sidebarContent = sidebar.querySelector('div:last-child');
+                    sidebarContent.classList.add('-translate-x-full');
+                    sidebarContent.classList.remove('translate-x-0');
+                    setTimeout(() => {
+                        sidebar.classList.add('opacity-0', 'invisible');
+                        sidebar.classList.remove('opacity-100', 'visible');
+                    }, 300);
                     document.body.style.overflow = '';
                 }
             });
