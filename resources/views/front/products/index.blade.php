@@ -205,8 +205,20 @@
             searchInput.addEventListener('input', function() {
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => {
-                    form.submit();
+                    // Only auto-submit on desktop, not mobile
+                    if (window.innerWidth >= 768) {
+                        form.submit();
+                    }
                 }, 500); // 500ms debounce
+            });
+
+            // Manual submit on Enter key for mobile
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(searchTimeout);
+                    form.submit();
+                }
             });
         }
 

@@ -23,7 +23,7 @@ class FrontService
             ->latest()
             ->get();
 
-        // Produk baru + data paket aktif
+        // Produk baru + data paket aktif (limit 9 untuk homepage)
         $newProducts = Product::whereHas(
             'packages',
             fn($q) =>
@@ -35,7 +35,7 @@ class FrontService
                     ->with(['details' => fn($d) => $d->where('is_active', true)]),
             ])
             ->latest()
-            ->paginate(6);
+            ->paginate(9);
 
         // Tambahkan info ringkas untuk kartu produk (min price & varian termurah)
         $popularProducts->each($this->attachMinDetail(...));
