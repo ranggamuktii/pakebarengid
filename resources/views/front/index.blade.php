@@ -8,9 +8,9 @@
 
     <h1
         class="font-Grifter text-3xl sm:text-4xl md:text-6xl text-center mt-4 md:mt-[42px] flex justify-center flex-wrap max-w-[1080px] leading-tight md:leading-18">
-        <span class="!block">Nikmatin Layanan</span>
+        <span class="!block md:!inline md:mr-3">Nikmatin Layanan</span>
 
-        <span class="!block w-full flex justify-center">
+        <span class="flex w-full md:w-auto justify-center">
             <span id="typed-text"
                 class="font-Grifter text-3xl sm:text-4xl md:text-6xl leading-tight
                bg-gradient-to-r from-green-500 to-green-500 bg-clip-text text-transparent
@@ -28,28 +28,34 @@
     <div
         class="flex flex-col items-stretch justify-center w-full gap-3 mt-8 md:flex-row md:items-center md:gap-6 md:mt-16 md:w-auto">
         <a href="#Products"
-            class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
+            class="hover-playful flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange">
             <span class="text-base font-bold leading-5 text-white md:text-lg">Lihat Layanan</span>
             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}"
                 class="flex w-5 md:w-6 shrink-0" alt="icon">
         </a>
 
         <a href="#How-It-Works"
-            class="flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
+            class="hover-playful flex items-center justify-center rounded-full h-12 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-white border border-patungan-border">
             <span class="text-base font-bold leading-5 md:text-lg">Lihat Cara Pesan</span>
         </a>
     </div>
 </header>
 
-<img loading="lazy" src="{{ asset('assets/images/photos/orang-pakebareng.svg') }}" alt="tes"
-    class="md:w-[80%] md:mx-auto">
+<img
+    loading="lazy"
+    src="{{ asset('assets/images/photos/orang-pakebareng.svg') }}"
+    alt="tes"
+    id="hero-image"
+    class="md:w-[80%] md:mx-auto hero-image-animation relative hover-playful
+           -top-0 md:-top-14" />
 
 
 <section id="Stats" class="flex justify-center w-full bg-patungan-black">
     <div class="w-full max-w-[1280px] px-6 py-10 md:px-16 md:py-[42px]">
         <div class="grid grid-cols-2 gap-6 md:flex md:items-center md:justify-center md:gap-8">
             <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
-                <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
+                <p
+                    class="stats-number font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
                     2.209+</p>
                 <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total User
                 </p>
@@ -59,7 +65,8 @@
                 class="hidden w-6 md:flex shrink-0" alt="icon">
 
             <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
-                <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
+                <p
+                    class="stats-number font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
                     100+</p>
                 <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Happy
                     Client</p>
@@ -69,7 +76,9 @@
                 class="hidden w-6 md:flex shrink-0" alt="icon">
 
             <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
-                <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">12
+                <p
+                    class="stats-number font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
+                    12
                 </p>
                 <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total
                     Services</p>
@@ -79,7 +88,8 @@
                 class="hidden w-6 md:flex shrink-0" alt="icon">
 
             <div class="flex flex-col w-full md:w-[222px] gap-[6px] text-center">
-                <p class="font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
+                <p
+                    class="stats-number font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
                     4.920+</p>
                 <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total
                     Transactions</p>
@@ -103,7 +113,7 @@
         class="relative z-10 flex flex-col w-full max-w-[1280px] mx-auto gap-8 px-4 sm:px-6 md:px-10 lg:px-16 py-12 md:py-[100px]">
         <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center md:gap-8">
             <div class="flex flex-col gap-3 md:gap-5">
-                <h2 class="text-sm font-bold md:text-xl text-patungan-red">Our Services</h2>
+                <h2 class="hover-soft-scale text-sm font-bold md:text-xl text-patungan-red">Our Services</h2>
                 <p class="text-2xl font-bold leading-tight font-Grifter sm:text-3xl md:text-4xl">
                     Beragam Account bisa kamu nikmati 🥳
                 </p>
@@ -122,7 +132,8 @@
             </div>
         </div>
 
-        <div id="product-grid" data-last-page="{{ $newProducts->lastPage() }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 mt-6">
+        <div id="product-grid" data-last-page="{{ $newProducts->lastPage() }}"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 mt-6">
             @forelse ($newProducts as $product)
             <x-product-card :product="$product" />
             @empty
@@ -152,20 +163,14 @@
 
 
         <div class="mt-4 text-center">
-            <button id="load-more-btn"
-                class="flex items-center justify-center gap-3 mx-auto transition-all duration-300 rounded-full bg-patungan-orange/10 h-14 px-9 hover:bg-patungan-orange/20">
+            <a
+                href="{{ route('products.index') }}"
+                id="load-more-btn"
+                class="hover-playful inline-flex items-center justify-center cursor-pointer gap-3 mx-auto transition-all duration-300 rounded-full bg-patungan-orange/10 h-14 px-9 hover:bg-patungan-orange/20">
                 <span class="font-bold text-patungan-green">Lihat Semua</span>
-                <svg id="loading-spinner" class="hidden w-5 h-5 mr-3 -ml-1 animate-spin text-patungan-green"
-                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                        stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                    </path>
-                </svg>
-                <img id="load-more-icon" src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}"
+                <img src="{{ asset('assets/images/icons/arrow-right-orange.svg') }}"
                     class="w-6" alt="icon">
-            </button>
+            </a>
         </div>
     </div>
 </section>
@@ -180,7 +185,9 @@
         <div class="flex flex-col w-full md:max-w-[510px] gap-6 md:gap-[54px] h-fit md:sticky md:top-20">
             <div class="flex flex-col gap-6 md:gap-8 md:mt-20">
                 <div class="flex flex-col gap-3 md:gap-5">
-                    <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">How it
+                    <h2
+                        class="hover-soft-scale font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+                        How it
                         Works</h2>
                     <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
                         Prosesnya Mudah & Cepat
@@ -232,7 +239,7 @@
             </div>
 
             <a href="{{ url('/#Products') }}"
-                class="flex items-center rounded-full h-11 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center">
+                class="hover-playful flex items-center rounded-full h-11 md:h-[60px] w-full md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center">
                 <span class="text-base font-bold leading-5 text-white md:text-lg">Pesan Sekarang</span>
                 <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}"
                     class="flex w-5 md:w-6 shrink-0" alt="icon">
@@ -242,11 +249,13 @@
 
     <div class="flex flex-col w-full md:max-w-[560px] gap-6 md:gap-8">
         {{-- STEP 1 --}}
-        <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
+        <div class="card hover-soft-scale flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
-                        class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">1</span>
+                        class="flex w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">
+                        1
+                    </span>
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Pilih Layanan</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
@@ -261,11 +270,13 @@
         </div>
 
         {{-- STEP 2 --}}
-        <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
+        <div class="card hover-soft-scale flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
-                        class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">2</span>
+                        class="flex w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">
+                        2
+                    </span>
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Bayar via QRIS
                     </p>
                 </div>
@@ -281,11 +292,13 @@
         </div>
 
         {{-- STEP 3 --}}
-        <div class="card flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
+        <div class="card hover-soft-scale flex flex-col w-full rounded-[24px] md:rounded-[32px] bg-white overflow-hidden">
             <div class="flex flex-col gap-4 p-5 md:gap-6 md:p-6">
                 <div class="flex items-center gap-3 md:gap-4">
                     <span
-                        class="flex w-10 md:w-11 shrink-0 rounded-[100px] h-12 md:h-[56px] bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">3</span>
+                        class="flex w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">
+                        3
+                    </span>
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Akun Diproses</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
@@ -308,7 +321,8 @@
         <div class="flex flex-col-reverse items-center gap-10 md:flex-row md:items-center md:gap-16">
             {{-- LEFT: COPY QRIS --}}
             <div class="w-full md:w-1/2 flex flex-col gap-4 md:gap-6 text-center md:text-left">
-                <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+                <h2
+                    class="hover-soft-scale font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
                     Metode Pembayaran
                 </h2>
                 <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
@@ -349,7 +363,7 @@
             {{-- RIGHT: QRIS --}}
             <div class="w-full md:w-1/2 flex justify-center md:justify-end">
                 <img loading="lazy" src="{{ asset('assets/images/thumbnails/qris-payments.svg') }}"
-                    class="w-[300px] sm:w-[600px] md:w-[760px] lg:w-[900px] xl:w-[1100px] h-auto"
+                    class="hover-soft-scale w-[300px] sm:w-[600px] md:w-[760px] lg:w-[900px] xl:w-[1100px] h-auto"
                     alt="QRIS Pakebareng">
             </div>
         </div>
@@ -362,7 +376,8 @@
 
     {{-- Heading (boxed) --}}
     <div class="flex flex-col gap-4 md:gap-5 text-center px-6 md:px-16 max-w-[1280px] mx-auto">
-        <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+        <h2
+            class="hover-soft-scale font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
             Pelanggan Bahagia
         </h2>
         <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
@@ -433,7 +448,7 @@
                     @if ($dup===2) aria-hidden="true" @endif>
                     @foreach ($items as $it)
                     <div
-                        class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
+                        class="card hover-soft-scale flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
                         <div class="flex items-center gap-3">
                             <div class="flex overflow-hidden rounded-full w-14 h-14 md:w-16 md:h-16 shrink-0">
@@ -474,7 +489,7 @@
                     @if ($dup===2) aria-hidden="true" @endif>
                     @foreach ($items as $it)
                     <div
-                        class="card flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
+                        class="card hover-soft-scale flex flex-col w-[260px] sm:w-[300px] md:w-[322px] h-full shrink-0
                           rounded-2xl md:rounded-3xl p-5 md:p-6 gap-5 md:gap-6 bg-white">
                         <div class="flex items-center gap-3">
                             <div class="flex overflow-hidden rounded-full w-14 h-14 md:w-16 md:h-16 shrink-0">
@@ -510,16 +525,17 @@
         {{-- Foreground CTA (full-bleed + center) --}}
         <div id="Foreground"
             class="pointer-events-none z-10 absolute bottom-0 left-1/2 -translate-x-1/2 w-[100vw]
-             md:left-0 md:translate-x-0 md:w-full
-             h-40 md:h-[457px] flex items-end justify-center
-             bg-[linear-gradient(180deg,rgba(245,243,246,0)_0%,#F5F3F6_100%)]">
+     md:left-0 md:translate-x-0 md:w-full
+     h-40 md:h-[457px] flex items-end justify-center pb-6 md:pb-10
+     bg-[linear-gradient(180deg,rgba(245,243,246,0)_0%,#F5F3F6_100%)]">
             <a href="{{ url('/#Products') }}"
-                class="pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-4 md:mb-0">
+                class="hover-playful pointer-events-auto flex items-center rounded-full h-11 md:h-[60px] w-full max-w-xs md:w-fit px-6 md:px-9 gap-[6px] bg-patungan-orange justify-center mb-0">
                 <span class="text-base font-bold leading-5 text-white md:text-lg">Pesan Sekarang</span>
                 <img loading="lazy" src="{{ asset('assets/images/icons/arrow-right-white.svg') }}"
                     class="w-5 md:w-6" alt="icon">
             </a>
         </div>
+
     </div>
 </section>
 
@@ -527,7 +543,8 @@
     class="py-12 md:py-[100px] bg-[linear-gradient(270deg,rgba(255,255,255,0.5)_50%,rgba(243,239,245,0)_100%)]">
     <div class="content flex flex-col w-full max-w-[1580px] mx-auto gap-8 md:gap-8 px-6 md:px-16">
         <div class="flex flex-col gap-4 px-0 text-center md:gap-5 md:px-16">
-            <h2 class="font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
+            <h2
+                class="hover-soft-scale font-bold text-sm md:text-xl leading-[22px] md:leading-[25px] text-patungan-red">
                 Pertanyaan yang Sering Diajukan
             </h2>
             <p class="font-Grifter font-bold text-2xl sm:text-3xl md:text-4xl leading-tight md:leading-[37px]">
@@ -539,7 +556,8 @@
             {{-- LEFT --}}
             <div id="Left-Cards" class="flex flex-col flex-1 gap-4 md:gap-6">
                 {{-- FAQ 1 --}}
-                <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
+                <div
+                    class="hover-soft-scale flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">1</p>
 
                     <div class="flex flex-col transition-all duration-300 accordion group">
@@ -566,7 +584,8 @@
                 </div>
 
                 {{-- FAQ 3 --}}
-                <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
+                <div
+                    class="hover-soft-scale flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">3</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
@@ -590,7 +609,8 @@
                 </div>
 
                 {{-- FAQ 5 --}}
-                <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
+                <div
+                    class="hover-soft-scale flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">5</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
@@ -618,7 +638,8 @@
             {{-- RIGHT --}}
             <div id="Right-Cards" class="flex flex-col flex-1 gap-4 md:gap-6">
                 {{-- FAQ 2 --}}
-                <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
+                <div
+                    class="hover-soft-scale flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">2</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
@@ -642,7 +663,8 @@
                 </div>
 
                 {{-- FAQ 4 --}}
-                <div class="flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
+                <div
+                    class="hover-soft-scale flex flex-col gap-4 p-6 bg-white faq-card rounded-2xl md:rounded-3xl md:p-8">
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-[22px] md:leading-[25px]">4</p>
                     <div class="flex flex-col transition-all duration-300 accordion group">
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
@@ -671,8 +693,6 @@
 </section>
 
 
-
-
 <x-footer />
 
 <div id="activity-feed-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col-reverse gap-3"></div>
@@ -693,6 +713,111 @@
         line-height: 1;
         font-size: inherit;
         opacity: 0.95;
+    }
+
+    /* Global scroll / entrance animations */
+    .scroll-in {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(6px);
+        transition:
+            opacity 600ms ease-out,
+            transform 600ms ease-out,
+            filter 600ms ease-out;
+    }
+
+    .scroll-in-visible {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+
+    /* Stats section: modern pop-in effect */
+    .stats-card.scroll-in {
+        transform: translateY(22px) scale(0.96);
+    }
+
+    .stats-card.scroll-in-visible {
+        transform: translateY(0) scale(1);
+    }
+
+    .counter-number {
+        will-change: contents;
+    }
+
+    /* Stats numbers hover interaction */
+    .stats-number {
+        transition:
+            color 260ms ease-out,
+            transform 260ms ease-out,
+            text-shadow 260ms ease-out,
+            background 260ms ease-out,
+            -webkit-text-fill-color 260ms ease-out;
+    }
+
+    .stats-number:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(90deg, #22c55e, #a855f7);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 18px rgba(88, 28, 135, 0.65);
+    }
+
+    /* Basic hover: subtle scale for cards, headings, gallery images */
+    .hover-soft-scale {
+        transition: transform 300ms ease-in, box-shadow 300ms ease-in;
+        transform-origin: center;
+    }
+
+    .hover-soft-scale:hover {
+        transform: scale(1.03);
+    }
+
+    /* Playful hover: hero + CTA & key elements */
+    .hover-playful {
+        transition: transform 280ms ease-in-out, box-shadow 280ms ease-in-out;
+        transform-origin: center;
+    }
+
+    .hover-playful:hover {
+        transform: scale(1.05) rotate(-1.5deg);
+    }
+
+    /* Hero image layered entrance */
+    .hero-feature-image {
+        position: relative;
+        z-index: 10;
+        transform-origin: center bottom;
+    }
+
+    .hero-feature-image.scroll-in {
+        opacity: 0;
+        transform: translateY(40px) scale(0.98);
+        filter: blur(8px);
+        transition:
+            opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+            transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+            filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hero-feature-image.scroll-in-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+
+    @media (min-width: 768px) {
+        .hero-feature-image {
+            margin-top: 1.5rem;
+            margin-bottom: -3.5rem;
+        }
+
+        #Stats {
+            position: relative;
+            z-index: 30;
+        }
     }
 </style>
 <script>
@@ -723,9 +848,6 @@
     document.addEventListener('DOMContentLoaded', function() {
         // --- Element References ---
         const grid = document.getElementById('product-grid');
-        const loadMoreBtn = document.getElementById('load-more-btn');
-        const spinner = document.getElementById('loading-spinner');
-        const loadMoreIcon = document.getElementById('load-more-icon');
         const searchInput = document.getElementById('search-input');
         const emptyState = document.getElementById('empty-state');
 
@@ -739,7 +861,7 @@
         let debounceTimeout;
 
         // Safety guard kalau elemen tidak ada
-        if (!grid || !loadMoreBtn || !spinner || !loadMoreIcon || !searchInput || !emptyState) return;
+        if (!grid || !searchInput || !emptyState) return;
 
         // --- Fetch Products ---
         const productsEndpoint = "{{ route('api.products') }}";
@@ -747,9 +869,6 @@
         const fetchProducts = async (page = 1, searchTerm = '', append = false) => {
             try {
                 isLoading = true;
-                spinner.classList.remove('hidden');
-                loadMoreIcon.classList.add('hidden');
-                loadMoreBtn.disabled = true;
 
                 if (!append) {
                     grid.innerHTML = `
@@ -760,20 +879,15 @@
 
                 const url = `${productsEndpoint}?page=${page}&search=${encodeURIComponent(searchTerm)}`;
                 const response = await fetch(url);
-                const data = await response.json(); // ✅ baru boleh akses data
-
-                // console.log untuk debugging (opsional)
-                // console.log('data.total:', data.total);
-                // console.log('emptyState has hidden?', emptyState.classList.contains('hidden'));
+                const data = await response.json();
 
                 // --- Empty state duluan ---
                 if (!data || data.total === 0) {
                     grid.innerHTML = '';
-                    emptyState.classList.remove('hidden'); // ✅ tampilkan
-                    loadMoreBtn.style.display = 'none';
-                    return; // stop render berikutnya
+                    emptyState.classList.remove('hidden');
+                    return;
                 } else {
-                    emptyState.classList.add('hidden'); // ✅ sembunyikan bila ada data
+                    emptyState.classList.add('hidden');
                 }
 
                 // --- Render data ---
@@ -786,12 +900,6 @@
                 currentPage = page;
                 lastPage = data.last_page ?? lastPage;
 
-                // --- Atur tombol "Lihat Semua" ---
-                if (currentPage >= lastPage) {
-                    loadMoreBtn.style.display = 'none';
-                } else {
-                    loadMoreBtn.style.display = 'flex';
-                }
             } catch (error) {
                 console.error('Gagal memuat produk:', error);
                 grid.innerHTML = `
@@ -799,21 +907,10 @@
           Terjadi kesalahan saat memuat produk.
         </div>`;
                 emptyState.classList.add('hidden');
-                loadMoreBtn.style.display = 'none';
             } finally {
                 isLoading = false;
-                spinner.classList.add('hidden');
-                loadMoreIcon.classList.remove('hidden');
-                loadMoreBtn.disabled = false;
             }
         };
-
-        // --- Tombol "Lihat Semua" ---
-        loadMoreBtn.addEventListener('click', () => {
-            if (!isLoading && currentPage < lastPage) {
-                fetchProducts(currentPage + 1, currentSearchTerm, true);
-            }
-        });
 
         // --- Pencarian (debounce) ---
         searchInput.addEventListener('input', (e) => {
@@ -825,12 +922,136 @@
                 fetchProducts(1, currentSearchTerm, false);
             }, 500);
         });
+    });
+</script>
 
-        // --- Initial state untuk tombol ---
-        if (currentPage >= lastPage) {
-            loadMoreBtn.style.display = 'none';
+{{-- SCRIPT: Stats counter + layered & global scroll animations --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ====== SETUP: Stats Section Counters ======
+        const statsSection = document.getElementById('Stats');
+        const counterNumbers = statsSection ?
+            statsSection.querySelectorAll('p.font-Grifter') : [];
+
+        counterNumbers.forEach((el) => {
+            const rawText = (el.textContent || '').trim();
+            if (!rawText) return;
+
+            const suffixMatch = rawText.match(/[+]+$/);
+            const suffix = suffixMatch ? suffixMatch[0] : '';
+            const numeric = rawText.replace(/[^\d]/g, '');
+            const target = parseInt(numeric, 10);
+
+            if (!Number.isFinite(target) || target <= 0) {
+                return;
+            }
+
+            el.dataset.counterTarget = String(target);
+            el.dataset.counterSuffix = suffix;
+            el.dataset.counterOriginal = rawText;
+            el.classList.add('counter-number', 'scroll-in');
+        });
+
+        // Tandai container stats untuk efek pop-in modern
+        if (statsSection) {
+            const statCards = statsSection.querySelectorAll('.flex.flex-col.w-full.text-center');
+            statCards.forEach((card) => {
+                card.classList.add('stats-card', 'scroll-in');
+            });
+        }
+
+        // ====== Hero Image: layered entrance dari bawah / belakang ======
+        const heroImage = document.querySelector("img[src*='orang-pakebareng.svg']");
+        if (heroImage) {
+            heroImage.classList.add('hero-feature-image', 'scroll-in');
+        }
+
+        // ====== Global scroll animations untuk heading, paragraf, dan gambar lain ======
+        const autoScrollSelectors = [
+            'section h2',
+            'section h3',
+            'section p',
+            'section img',
+        ];
+        const autoScrollElements = document.querySelectorAll(autoScrollSelectors.join(','));
+
+        autoScrollElements.forEach((el) => {
+            // Di Stats, animasi dihandle lewat container & counter-number
+            if (el.closest('#Stats')) return;
+
+            if (!el.classList.contains('scroll-in')) {
+                el.classList.add('scroll-in');
+            }
+        });
+
+        // ====== Counter Animation Utility ======
+        const formatWithThousandSeparator = (value) => {
+            const int = Math.floor(value);
+            return int.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        };
+
+        const animateCounter = (el) => {
+            const target = parseInt(el.dataset.counterTarget || '0', 10);
+            if (!Number.isFinite(target) || target <= 0) return;
+
+            const suffix = el.dataset.counterSuffix || '';
+            const duration = 1400; // ms
+            const startTime = performance.now();
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // smooth ease-in-out
+                const eased =
+                    progress < 0.5 ?
+                    2 * progress * progress :
+                    1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+                const current = Math.floor(target * eased);
+                el.textContent = `${formatWithThousandSeparator(current)}${suffix}`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = `${formatWithThousandSeparator(target)}${suffix}`;
+                }
+            };
+
+            requestAnimationFrame(step);
+        };
+
+        // ====== Intersection Observer: trigger animasi saat elemen masuk viewport ======
+        const scrollElements = document.querySelectorAll('.scroll-in');
+        if (!scrollElements.length) return;
+
+        const revealElement = (el) => {
+            el.classList.add('scroll-in-visible');
+
+            if (el.classList.contains('counter-number') && !el.dataset.counterDone) {
+                animateCounter(el);
+                el.dataset.counterDone = 'true';
+            }
+        };
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            revealElement(entry.target);
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.3,
+                }
+            );
+
+            scrollElements.forEach((el) => observer.observe(el));
         } else {
-            loadMoreBtn.style.display = 'flex';
+            // Fallback lama: tampilkan langsung tanpa observer
+            scrollElements.forEach((el) => revealElement(el));
         }
     });
 </script>
