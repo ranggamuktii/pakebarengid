@@ -78,4 +78,59 @@ class FrontController extends Controller
 
         return view('front.details', compact('product', 'packages'));
     }
+
+    public function products(Request $request)
+    {
+        $query = Product::with(['packages.details']);
+
+        // Filter berdasarkan platform/nama produk
+        if ($request->filled('platform') && $request->platform !== 'all') {
+            $query->where('name', 'like', '%' . $request->platform . '%');
+        }
+
+        // Filter best seller
+        if ($request->filled('best_seller') && $request->best_seller === '1') {
+            $query->where('is_popular', true);
+        }
+
+        // Filter status ketersediaan
+        if ($request->filled('status')) {
+            if ($request->status === 'available') {
+                $query->where('is_available', true);
+            } elseif ($request->status === 'unavailable') {
+                $query->where('is_available', false);
+            }
+        }
+
+        // Filter tipe langganan berdasarkan package type
+        if ($request->filled('type') && $request->type !== 'all') {
+            $query->whereHas('packages', function ($q) use ($request) {
+                $q->where('type', $request->type);
+            });
+        }
+
+        // Search
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        // Pagination
+        $products = $query->latest()->paginate(12)->appends($request->query());
+
+        // Ambil semua platform unik untuk filter
+        $platforms = Product::select('name')->distinct()->orderBy('name')->get();
+
+        // Ambil coupon promo aktif
+        $promoCoupon = \App\Models\Coupon::currentlyActive()
+            ->where('is_featured', true)
+            ->with('products:id,name')
+            ->latest('updated_at')
+            ->first();
+
+        if (!$promoCoupon) {
+            $promoCoupon = \App\Models\Coupon::currentlyActive()->with('products:id,name')->latest('updated_at')->first();
+        }
+
+        return view('front.products.index', compact('products', 'platforms', 'promoCoupon'));
+    }
 }

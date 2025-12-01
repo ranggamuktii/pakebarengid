@@ -26,6 +26,7 @@ use App\Http\Controllers\ActivityFeedController;
 */
 
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
+Route::get('/products', [FrontController::class, 'products'])->name('products.index');
 Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name('front.details');
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
