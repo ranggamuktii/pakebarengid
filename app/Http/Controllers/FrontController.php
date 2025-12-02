@@ -245,9 +245,10 @@ class FrontController extends Controller
      */
     public function sitemap()
     {
-        // Get all active products with slug
-        $products = \App\Models\Product::where('is_enabled', true)
-            ->select('slug', 'updated_at')
+        // Get all products with slug (no is_enabled check since column doesn't exist)
+        $products = \App\Models\Product::select('slug', 'updated_at')
+            ->whereNotNull('slug')
+            ->orderBy('updated_at', 'desc')
             ->get();
 
         return response()
