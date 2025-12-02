@@ -20,170 +20,169 @@
     </div>
 </header>
 
-{{-- Main Content: Sidebar + Product Grid --}}
+{{-- Main Content: Filter + Product Grid --}}
 <section class="w-full bg-gray-50/50 py-12 md:py-16">
     <div class="w-full max-w-[1280px] mx-auto px-6 md:px-16">
-        <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] lg:grid-cols-[320px_1fr] gap-6 md:gap-8">
 
-            {{-- SIDEBAR: Filters --}}
-            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto hidden md:block">
-                {{-- Backdrop --}}
-                <div id="filter-backdrop" class="absolute inset-0 bg-black/50 md:hidden opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-                {{-- Sidebar Content --}}
-                <div id="filter-panel" class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300">
-                    <div class="flex items-center justify-between mb-6">
-                        <h2 class="font-Grifter font-bold text-xl md:text-2xl">Filter & Urutkan</h2>
-                        <button
-                            id="close-filter-btn"
-                            type="button"
-                            class="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-
-                    <form id="filter-form" method="GET" action="{{ route('products.index') }}" class="space-y-6">
-                        {{-- Search --}}
-                        <div class="space-y-3">
-                            <label class="font-semibold text-base md:text-lg block">Cari Produk</label>
-                            <input
-                                type="text"
-                                name="search"
-                                value="{{ request('search') }}"
-                                placeholder="Ketik nama produk..."
-                                class="w-full px-4 py-2.5 border border-patungan-border rounded-full focus:ring-2 focus:ring-patungan-orange focus:border-patungan-orange transition-all duration-300" />
-                        </div>
-
-                        {{-- Platform Filter --}}
-                        <div class="space-y-3">
-                            <label class="font-semibold text-base md:text-lg block">Platform</label>
-                            <div class="space-y-2 max-h-[200px] overflow-y-auto pr-2">
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="platform"
-                                        value="all"
-                                        {{ request('platform', 'all') === 'all' ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">Semua Aplikasi</span>
-                                </label>
-
-                                @foreach($platforms as $platform)
-                                <label class="flex items-center gap-2 cursor-pointer group">
-                                    <input
-                                        type="radio"
-                                        name="platform"
-                                        value="{{ strtolower($platform->name) }}"
-                                        {{ request('platform') === strtolower($platform->name) ? 'checked' : '' }}
-                                        class="w-4 h-4 text-patungan-orange focus:ring-2 focus:ring-patungan-orange border-gray-300" />
-                                    <span class="text-sm md:text-base group-hover:text-patungan-orange transition-colors">{{ $platform->name }}</span>
-                                </label>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        {{-- Best Seller Toggle --}}
-                        <div class="space-y-3">
-                            <label class="font-semibold text-base md:text-lg block">Best Seller</label>
-                            <label class="flex items-center justify-between cursor-pointer">
-                                <span class="text-sm md:text-base">Tampilkan Hanya Best Seller</span>
-                                <div class="relative">
-                                    <input
-                                        type="checkbox"
-                                        name="best_seller"
-                                        value="1"
-                                        {{ request('best_seller') ? 'checked' : '' }}
-                                        class="sr-only peer" />
-                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-patungan-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-patungan-orange"></div>
-                                </div>
-                            </label>
-                        </div>
-
-                        {{-- Action Buttons --}}
-                        <div class="pt-4 border-t border-patungan-border">
-                            <a
-                                href="{{ route('products.index') }}"
-                                class="w-full flex items-center justify-center rounded-full h-11 md:h-12 px-6 gap-2 bg-white border border-patungan-border text-patungan-grey font-semibold text-base hover:bg-gray-50 transition-all duration-300">
-                                Reset Filter
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </aside>
-
-            {{-- MAIN CONTENT: Product Grid --}}
-            <main class="w-full">
-                {{-- Mobile Filter Button --}}
-                <button
-                    id="mobile-filter-btn"
-                    type="button"
-                    class="md:hidden mb-4 flex items-center justify-center gap-2 w-full rounded-full h-12 px-6 bg-white border border-patungan-border hover:bg-gray-50 transition-all duration-300">
+        {{-- DESKTOP: Inline Filters --}}
+        <form id="filter-form-desktop" method="GET" action="{{ route('products.index') }}" class="hidden md:block mb-8">
+            <div class="bg-white rounded-3xl p-6 shadow-sm">
+                <div class="flex items-center gap-2 mb-5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                     </svg>
-                    <span class="font-semibold text-base">Filter & Urutkan</span>
-                </button>
-
-                {{-- Header with Total Count --}}
-                <div class="flex items-center justify-between mb-6 md:mb-8">
-                    <div class="flex items-center gap-3">
-                        <h3 class="font-Grifter font-bold text-xl md:text-2xl">
-                            @if(request('platform') && request('platform') !== 'all')
-                            {{ ucfirst(request('platform')) }}
-                            @else
-                            Semua Aplikasi
-                            @endif
-                        </h3>
-                        <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-patungan-orange/10 text-patungan-green font-bold text-sm">
-                            {{ $products->total() }} total
-                        </span>
-                    </div>
+                    <h2 class="font-Grifter font-bold text-xl">Filter & Urutkan</h2>
                 </div>
 
-                {{-- Product Grid --}}
-                @if($products->count() > 0)
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-8">
-                    @foreach($products as $product)
-                    <x-product-card :product="$product" />
-                    @endforeach
-                </div>
-
-                {{-- Pagination --}}
-                @if($products->hasPages())
-                <div class="mt-8 md:mt-12">
-                    {{ $products->links() }}
-                </div>
-                @endif
-                @else
-                {{-- Empty State --}}
-                <div class="text-center py-16 md:py-24">
-                    <div class="flex justify-center mb-6">
-                        <div class="relative w-24 h-24">
-                            <div class="absolute inset-0 bg-gray-200 rounded-full animate-ping opacity-75"></div>
-                            <div class="relative flex items-center justify-center w-full h-full bg-gray-200 rounded-full">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" class="w-10 h-10 text-gray-400">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                </svg>
-                            </div>
+                <div class="space-y-5">
+                    {{-- Platform Pills --}}
+                    <div>
+                        <label class="font-semibold text-sm block mb-3">Platform</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="platform" value="all" {{ request('platform', 'all') === 'all' ? 'checked' : '' }} class="sr-only peer" />
+                                <span class="inline-block px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition-all peer-checked:bg-patungan-orange peer-checked:text-white peer-checked:border-patungan-orange hover:border-patungan-orange">Semua Aplikasi</span>
+                            </label>
+                            @foreach($platforms as $platform)
+                            <label class="cursor-pointer">
+                                <input type="radio" name="platform" value="{{ strtolower($platform->name) }}" {{ request('platform') === strtolower($platform->name) ? 'checked' : '' }} class="sr-only peer" />
+                                <span class="inline-block px-4 py-2 rounded-full border border-gray-300 text-sm font-medium transition-all peer-checked:bg-patungan-orange peer-checked:text-white peer-checked:border-patungan-orange hover:border-patungan-orange">{{ $platform->name }}</span>
+                            </label>
+                            @endforeach
                         </div>
                     </div>
-                    <h3 class="font-bold text-xl md:text-2xl text-gray-400 mb-2">Produk tidak ditemukan</h3>
-                    <p class="text-gray-400 mb-6">Coba gunakan filter lain atau reset filter untuk melihat semua produk.</p>
-                    <a
-                        href="{{ route('products.index') }}"
-                        class="hover-playful inline-flex items-center justify-center rounded-full h-11 md:h-12 px-6 md:px-9 gap-2 bg-patungan-orange text-white font-bold text-base">
-                        Lihat Semua Produk
-                    </a>
+
+                    {{-- Best Seller --}}
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" name="best_seller" value="1" {{ request('best_seller') ? 'checked' : '' }} class="sr-only peer" />
+                            <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-patungan-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-patungan-orange"></div>
+                            <span class="font-semibold text-sm">Best Seller</span>
+                        </label>
+                        <a href="{{ route('products.index') }}" class="text-sm text-patungan-grey hover:text-patungan-orange font-medium">Reset Filter</a>
+                    </div>
                 </div>
-                @endif
-            </main>
+            </div>
+        </form>
+
+        {{-- MOBILE: Sidebar Filter --}}
+        <aside id="filter-sidebar" class="md:hidden fixed inset-0 z-50 hidden">
+            <div id="filter-backdrop" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+            <div id="filter-panel" class="bg-white w-[85%] max-w-sm h-full overflow-y-auto p-5 shadow-lg relative -translate-x-full transition-transform duration-300">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-Grifter font-bold text-xl">Filter & Urutkan</h2>
+                    <button id="close-filter-btn" type="button" class="p-2 hover:bg-gray-100 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="filter-form-mobile" method="GET" action="{{ route('products.index') }}" class="space-y-6">
+                    <div class="space-y-3">
+                        <label class="font-semibold text-base block">Platform</label>
+                        <div class="space-y-2 max-h-[200px] overflow-y-auto pr-2">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="radio" name="platform" value="all" {{ request('platform', 'all') === 'all' ? 'checked' : '' }} class="w-4 h-4 text-patungan-orange" />
+                                <span class="text-sm">Semua Aplikasi</span>
+                            </label>
+                            @foreach($platforms as $platform)
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="radio" name="platform" value="{{ strtolower($platform->name) }}" {{ request('platform') === strtolower($platform->name) ? 'checked' : '' }} class="w-4 h-4 text-patungan-orange" />
+                                <span class="text-sm">{{ $platform->name }}</span>
+                            </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="font-semibold text-base block">Best Seller</label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm">Tampilkan Hanya Best Seller</span>
+                            <input type="checkbox" name="best_seller" value="1" {{ request('best_seller') ? 'checked' : '' }} class="sr-only peer" />
+                            <div class="relative w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-patungan-orange"></div>
+                        </label>
+                    </div>
+
+                    <div class="pt-4 border-t space-y-3">
+                        <button type="submit" class="w-full rounded-full h-12 px-6 bg-patungan-orange text-white font-semibold">Terapkan Filter</button>
+                        <a href="{{ route('products.index') }}" class="w-full flex items-center justify-center rounded-full h-12 px-6 bg-white border border-patungan-border text-patungan-grey font-semibold">Reset Filter</a>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        {{-- MAIN CONTENT: Product Grid --}}
+        <div class="w-full">
+            {{-- Mobile Filter Button --}}
+            <button
+                id="mobile-filter-btn"
+                type="button"
+                class="md:hidden mb-4 flex items-center justify-center gap-2 w-full rounded-full h-12 px-6 bg-white border border-patungan-border hover:bg-gray-50 transition-all duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                <span class="font-semibold text-base">Filter & Urutkan</span>
+            </button>
+
+            {{-- Header with Total Count --}}
+            <div class="flex items-center justify-between mb-6 md:mb-8">
+                <div class="flex items-center gap-3">
+                    <h3 class="font-Grifter font-bold text-xl md:text-2xl">
+                        @if(request('platform') && request('platform') !== 'all')
+                        {{ ucfirst(request('platform')) }}
+                        @else
+                        Semua Aplikasi
+                        @endif
+                    </h3>
+                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-patungan-orange/10 text-patungan-green font-bold text-sm">
+                        {{ $products->total() }} total
+                    </span>
+                </div>
+            </div>
+
+            {{-- Product Grid --}}
+            @if($products->count() > 0)
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-8">
+                @foreach($products as $product)
+                <x-product-card :product="$product" />
+                @endforeach
+            </div>
+
+            {{-- Pagination --}}
+            @if($products->hasPages())
+            <div class="mt-8 md:mt-12">
+                {{ $products->links() }}
+            </div>
+            @endif
+            @else
+            {{-- Empty State --}}
+            <div class="text-center py-16 md:py-24">
+                <div class="flex justify-center mb-6">
+                    <div class="relative w-24 h-24">
+                        <div class="absolute inset-0 bg-gray-200 rounded-full animate-ping opacity-75"></div>
+                        <div class="relative flex items-center justify-center w-full h-full bg-gray-200 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="w-10 h-10 text-gray-400">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="font-bold text-xl md:text-2xl text-gray-400 mb-2">Produk tidak ditemukan</h3>
+                <p class="text-gray-400 mb-6">Coba gunakan filter lain atau reset filter untuk melihat semua produk.</p>
+                <a
+                    href="{{ route('products.index') }}"
+                    class="hover-playful inline-flex items-center justify-center rounded-full h-11 md:h-12 px-6 md:px-9 gap-2 bg-patungan-orange text-white font-bold text-base">
+                    Lihat Semua Produk
+                </a>
+            </div>
+            @endif
         </div>
     </div>
+</section>
 </section>
 
 <x-footer />
@@ -192,52 +191,29 @@
 @push('after-scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('filter-form');
-        const inputs = form.querySelectorAll('input[type="radio"], input[type="checkbox"]');
-        const searchInput = form.querySelector('input[name="search"]');
+        const desktopForm = document.getElementById('filter-form-desktop');
+        const mobileForm = document.getElementById('filter-form-mobile');
         const sidebar = document.getElementById('filter-sidebar');
         const mobileFilterBtn = document.getElementById('mobile-filter-btn');
         const closeFilterBtn = document.getElementById('close-filter-btn');
-        let searchTimeout;
 
-        // Auto-submit on filter change (radio/checkbox)
-        inputs.forEach(input => {
-            input.addEventListener('change', function() {
-                form.submit();
-            });
-        });
-
-        // Real-time search with debounce
-        if (searchInput) {
-            searchInput.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(() => {
-                    // Only auto-submit on desktop, not mobile
-                    if (window.innerWidth >= 768) {
-                        form.submit();
-                    }
-                }, 500); // 500ms debounce
-            });
-
-            // Manual submit on Enter key for mobile
-            searchInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    clearTimeout(searchTimeout);
-                    form.submit();
-                }
+        // Desktop: Auto-submit on filter change
+        if (desktopForm) {
+            const inputs = desktopForm.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+            inputs.forEach(input => {
+                input.addEventListener('change', () => desktopForm.submit());
             });
         }
 
         // Mobile sidebar toggle
-        if (mobileFilterBtn) {
+        if (mobileFilterBtn && sidebar) {
             mobileFilterBtn.addEventListener('click', function() {
                 const backdrop = document.getElementById('filter-backdrop');
                 const panel = document.getElementById('filter-panel');
 
                 sidebar.classList.remove('hidden');
                 setTimeout(() => {
-                    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                    backdrop.classList.remove('opacity-0');
                     backdrop.classList.add('opacity-100');
                     panel.classList.remove('-translate-x-full');
                     panel.classList.add('translate-x-0');
@@ -246,38 +222,36 @@
             });
         }
 
-        if (closeFilterBtn) {
+        if (closeFilterBtn && sidebar) {
             closeFilterBtn.addEventListener('click', function() {
                 const backdrop = document.getElementById('filter-backdrop');
                 const panel = document.getElementById('filter-panel');
 
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-0');
                 backdrop.classList.remove('opacity-100');
                 panel.classList.add('-translate-x-full');
                 panel.classList.remove('translate-x-0');
                 setTimeout(() => {
                     sidebar.classList.add('hidden');
+                    document.body.style.overflow = '';
                 }, 300);
-                document.body.style.overflow = '';
             });
         }
 
-        // Close sidebar when clicking backdrop (only on mobile)
-        if (sidebar) {
-            const backdrop = document.getElementById('filter-backdrop');
-            if (backdrop) {
-                backdrop.addEventListener('click', function() {
-                    const panel = document.getElementById('filter-panel');
-                    backdrop.classList.add('opacity-0', 'pointer-events-none');
-                    backdrop.classList.remove('opacity-100');
-                    panel.classList.add('-translate-x-full');
-                    panel.classList.remove('translate-x-0');
-                    setTimeout(() => {
-                        sidebar.classList.add('hidden');
-                    }, 300);
+        // Close sidebar when clicking backdrop
+        const backdrop = document.getElementById('filter-backdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', function() {
+                const panel = document.getElementById('filter-panel');
+                backdrop.classList.add('opacity-0');
+                backdrop.classList.remove('opacity-100');
+                panel.classList.add('-translate-x-full');
+                panel.classList.remove('translate-x-0');
+                setTimeout(() => {
+                    sidebar.classList.add('hidden');
                     document.body.style.overflow = '';
-                });
-            }
+                }, 300);
+            });
         }
     });
 </script>
