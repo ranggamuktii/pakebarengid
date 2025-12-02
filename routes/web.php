@@ -32,11 +32,37 @@ Route::get('/faq', function () {
     return view('front.faq');
 })->name('front.faq');
 
+Route::get('/site.webmanifest', function () {
+    return response()
+        ->json([
+            'name' => 'Pakebareng',
+            'short_name' => 'Pakebareng',
+            'description' => 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem patungan aman dan terpercaya',
+            'start_url' => '/',
+            'display' => 'standalone',
+            'background_color' => '#ffffff',
+            'theme_color' => '#22c55e',
+            'orientation' => 'portrait-primary',
+            'icons' => [
+                [
+                    'src' => asset('assets/images/logos/square-logo.webp'),
+                    'sizes' => '512x512',
+                    'type' => 'image/webp',
+                    'purpose' => 'any maskable',
+                ],
+            ],
+            'categories' => ['shopping', 'lifestyle', 'entertainment'],
+            'lang' => 'id-ID',
+            'dir' => 'ltr',
+        ], 200, ['Content-Type' => 'application/manifest+json']);
+});
+
 // Dynamic Sitemap for SEO
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
+// Activity Feed Routes - Disabled
 // Route::get('/api/activity-feed/order-today', [ActivityFeedController::class, 'names']);
 // Route::get('/api/activity-feed/new-order', [ActivityFeedController::class, 'next']);
 // Route::get('/api/activity-feed/stream', [ActivityFeedController::class, 'stream']);

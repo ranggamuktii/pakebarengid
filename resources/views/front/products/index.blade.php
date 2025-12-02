@@ -31,12 +31,12 @@ $pageDescription = 'Jelajahi katalog lengkap akun sharing dan patungan premium: 
         <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] lg:grid-cols-[320px_1fr] gap-6 md:gap-8">
 
             {{-- SIDEBAR: Filters --}}
-            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto invisible md:visible opacity-0 md:opacity-100 transition-opacity duration-300">
+            <aside id="filter-sidebar" class="hidden md:block w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto">
                 {{-- Backdrop --}}
-                <div class="absolute inset-0 bg-black/50 md:hidden"></div>
+                <div id="filter-sidebar-backdrop" class="absolute inset-0 bg-black/50 md:hidden opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
                 {{-- Sidebar Content --}}
-                <div class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300">
+                <div id="filter-sidebar-panel" class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300 md:duration-0">
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="font-Grifter font-bold text-xl md:text-2xl">Filter & Urutkan</h2>
                         <button
@@ -198,33 +198,97 @@ $pageDescription = 'Jelajahi katalog lengkap akun sharing dan patungan premium: 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('filter-form');
-        const inputs = form.querySelectorAll('input[type="radio"], input[type="checkbox"]');
-        const searchInput = form.querySelector('input[name="search"]');
+        const inputs = form ? form.querySelectorAll('input[type="radio"], input[type="checkbox"]') : [];
+        const searchInput = form ? form.querySelector('input[name="search"]') : null;
         const sidebar = document.getElementById('filter-sidebar');
+        const sidebarBackdrop = document.getElementById('filter-sidebar-backdrop');
+        const sidebarPanel = document.getElementById('filter-sidebar-panel');
         const mobileFilterBtn = document.getElementById('mobile-filter-btn');
         const closeFilterBtn = document.getElementById('close-filter-btn');
         let searchTimeout;
+        let resizeTimeout;
 
-        // Auto-submit on filter change (radio/checkbox)
-        inputs.forEach(input => {
-            input.addEventListener('change', function() {
-                form.submit();
+        // Helpers -----------------------------------------------------------------
+        const openSidebar = () => {
+            if (!sidebar || !sidebarPanel) return;
+            sidebar.dataset.state = 'open';
+            sidebar.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                sidebarBackdrop?.classList.remove('opacity-0', 'pointer-events-none');
+                sidebarBackdrop?.classList.add('opacity-100');
+                sidebarPanel.classList.remove('-translate-x-full');
+                sidebarPanel.classList.add('translate-x-0');
             });
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeSidebar = () => {
+            if (!sidebar || !sidebarPanel) return;
+            sidebar.dataset.state = 'closed';
+            sidebarBackdrop?.classList.add('opacity-0', 'pointer-events-none');
+            sidebarBackdrop?.classList.remove('opacity-100');
+            sidebarPanel.classList.add('-translate-x-full');
+            sidebarPanel.classList.remove('translate-x-0');
+            setTimeout(() => {
+                if (window.innerWidth < 768) {
+                    sidebar.classList.add('hidden');
+                }
+                document.body.style.overflow = '';
+            }, 300);
+        };
+
+        const syncSidebarState = () => {
+            if (!sidebar || !sidebarPanel) {
+                document.body.style.overflow = '';
+                return;
+            }
+
+            const isDesktop = window.innerWidth >= 768;
+            const isOpen = sidebar.dataset.state === 'open';
+
+            if (isDesktop) {
+                sidebar.classList.remove('hidden');
+                sidebarPanel.classList.add('translate-x-0');
+                sidebarPanel.classList.remove('-translate-x-full');
+                sidebarBackdrop?.classList.add('opacity-0', 'pointer-events-none');
+                sidebarBackdrop?.classList.remove('opacity-100');
+                document.body.style.overflow = '';
+            } else if (isOpen) {
+                sidebar.classList.remove('hidden');
+                sidebarBackdrop?.classList.remove('opacity-0', 'pointer-events-none');
+                sidebarBackdrop?.classList.add('opacity-100');
+                sidebarPanel.classList.add('translate-x-0');
+                sidebarPanel.classList.remove('-translate-x-full');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('hidden');
+                sidebarBackdrop?.classList.add('opacity-0', 'pointer-events-none');
+                sidebarBackdrop?.classList.remove('opacity-100');
+                sidebarPanel.classList.add('-translate-x-full');
+                sidebarPanel.classList.remove('translate-x-0');
+                document.body.style.overflow = '';
+            }
+        };
+
+        if (sidebar && !sidebar.dataset.state) {
+            sidebar.dataset.state = 'closed';
+        }
+
+        // Filters -----------------------------------------------------------------
+        inputs.forEach(input => {
+            input.addEventListener('change', () => form.submit());
         });
 
-        // Real-time search with debounce
-        if (searchInput) {
+        if (searchInput && form) {
             searchInput.addEventListener('input', function() {
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => {
-                    // Only auto-submit on desktop, not mobile
                     if (window.innerWidth >= 768) {
                         form.submit();
                     }
-                }, 500); // 500ms debounce
+                }, 500);
             });
 
-            // Manual submit on Enter key for mobile
             searchInput.addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
@@ -234,48 +298,31 @@ $pageDescription = 'Jelajahi katalog lengkap akun sharing dan patungan premium: 
             });
         }
 
-        // Mobile sidebar toggle
+        // Mobile sidebar -----------------------------------------------------------
         if (mobileFilterBtn) {
-            mobileFilterBtn.addEventListener('click', function() {
-                const sidebarContent = sidebar.querySelector('div:last-child');
-                sidebar.classList.remove('invisible', 'opacity-0');
-                sidebar.classList.add('visible', 'opacity-100');
-                setTimeout(() => {
-                    sidebarContent.classList.remove('-translate-x-full');
-                    sidebarContent.classList.add('translate-x-0');
-                }, 10);
-                document.body.style.overflow = 'hidden';
-            });
+            mobileFilterBtn.addEventListener('click', openSidebar);
         }
 
         if (closeFilterBtn) {
-            closeFilterBtn.addEventListener('click', function() {
-                const sidebarContent = sidebar.querySelector('div:last-child');
-                sidebarContent.classList.add('-translate-x-full');
-                sidebarContent.classList.remove('translate-x-0');
-                setTimeout(() => {
-                    sidebar.classList.add('opacity-0', 'invisible');
-                    sidebar.classList.remove('opacity-100', 'visible');
-                }, 300); // Match transition duration
-                document.body.style.overflow = '';
-            });
+            closeFilterBtn.addEventListener('click', closeSidebar);
         }
 
-        // Close sidebar when clicking backdrop (only on mobile)
-        if (sidebar) {
-            sidebar.addEventListener('click', function(e) {
-                if (e.target === sidebar && window.innerWidth < 768) {
-                    const sidebarContent = sidebar.querySelector('div:last-child');
-                    sidebarContent.classList.add('-translate-x-full');
-                    sidebarContent.classList.remove('translate-x-0');
-                    setTimeout(() => {
-                        sidebar.classList.add('opacity-0', 'invisible');
-                        sidebar.classList.remove('opacity-100', 'visible');
-                    }, 300);
-                    document.body.style.overflow = '';
-                }
-            });
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', closeSidebar);
         }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && window.innerWidth < 768 && sidebar?.dataset.state === 'open') {
+                closeSidebar();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(syncSidebarState, 150);
+        });
+
+        syncSidebarState();
     });
 </script>
 @endpush

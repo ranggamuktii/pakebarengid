@@ -99,6 +99,7 @@
 
         /* Error code: animasi masuk + interaksi hover */
         .error-code {
+            font-size: clamp(72px, 24vw, 140px);
             cursor: pointer;
             animation:
                 error-code-pop var(--duration-slow) var(--ease-spring-bouncy),
