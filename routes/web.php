@@ -28,6 +28,12 @@ use App\Http\Controllers\ActivityFeedController;
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 Route::get('/products', [FrontController::class, 'products'])->name('products.index');
 Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name('front.details');
+Route::get('/faq', function () {
+    return view('front.faq');
+})->name('front.faq');
+
+// Dynamic Sitemap for SEO
+Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 

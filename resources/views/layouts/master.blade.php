@@ -9,10 +9,26 @@
   {{-- SEO Meta Tags --}}
   <title>{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah | Netflix, Spotify, YouTube Premium' }}</title>
   <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium, Disney+, dan banyak lagi. Hemat hingga 70% dengan sistem patungan aman dan terpercaya.' }}" />
-  <meta name="keywords" content="akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, patungan netflix, patungan spotify, langganan netflix murah, langganan spotify murah, pakebareng" />
+  <meta name="keywords" content="{{ implode(', ', config('search-keywords.seo_keywords', ['akun premium murah', 'netflix murah', 'spotify premium murah', 'youtube premium murah', 'disney plus murah', 'patungan netflix', 'patungan spotify', 'jual akun netflix', 'beli spotify murah', 'akun sharing legal'])) }}" />
   <meta name="author" content="Pakebareng" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="{{ url()->current() }}" />
+
+  {{-- Google Search Console Verification (Replace with your verification code) --}}
+  {{-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE_HERE" /> --}}
+
+  {{-- Google Analytics 4 (Replace with your measurement ID) --}}
+  {{-- Uncomment and add your GA4 ID: G-XXXXXXXXXX --}}
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1TQ9GQEEYZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', 'G-1TQ9GQEEYZ');
+  </script>
 
   {{-- Open Graph Meta Tags --}}
   <meta property="og:locale" content="id_ID" />

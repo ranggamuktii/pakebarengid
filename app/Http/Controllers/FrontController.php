@@ -238,4 +238,20 @@ class FrontController extends Controller
 
         return view('front.products.index', compact('products', 'platforms', 'promoCoupon'));
     }
+
+    /**
+     * Generate dynamic sitemap.xml for SEO
+     * URL: /sitemap.xml
+     */
+    public function sitemap()
+    {
+        // Get all active products with slug
+        $products = \App\Models\Product::where('is_enabled', true)
+            ->select('slug', 'updated_at')
+            ->get();
+
+        return response()
+            ->view('sitemap', compact('products'))
+            ->header('Content-Type', 'text/xml');
+    }
 }

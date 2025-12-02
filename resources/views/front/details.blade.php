@@ -1,5 +1,11 @@
 @extends('layouts.master')
 
+@php
+// SEO Meta Tags untuk detail produk
+$pageTitle = $product->name . ' Murah - Akun Premium Sharing Legal | Pakebareng';
+$pageDescription = 'Beli ' . $product->name . ' murah dengan sistem patungan aman dan terpercaya. Harga mulai dari Rp ' . number_format($packages->min(fn($p) => $p->details->min('price')), 0, ',', '.') . '/bulan. Garansi 100%, anti hold, support 24/7.';
+@endphp
+
 @section('content')
 
 <x-navbar />
@@ -482,6 +488,58 @@
 @endsection
 
 @push('after-scripts')
+{{-- Schema.org Product Structured Data for Rich Snippets --}}
+<script type="application/ld+json">
+    {
+        "@context": "https://schema.org/",
+        "@type": "Product",
+        "name": "{{ $product->name }}",
+        "image": "{{ Storage::url($product->thumbnail) }}",
+        "description": "Langganan {{ $product->name }} murah dengan sistem patungan aman dan legal. Hemat hingga 70% dari harga normal.",
+        "brand": {
+            "@type": "Brand",
+            "name": "{{ $product->name }}"
+        },
+        "offers": {
+            "@type": "AggregateOffer",
+            "url": "{{ url()->current() }}",
+            "priceCurrency": "IDR",
+            "lowPrice": "{{ $packages->min(fn($p) => $p->details->min('price')) }}",
+            "highPrice": "{{ $packages->max(fn($p) => $p->details->max('price')) }}",
+            "offerCount": "{{ $packages->sum(fn($p) => $p->details->count()) }}",
+            "availability": "https://schema.org/InStock",
+            "priceValidUntil": "{{ now()->addYear()->format('Y-m-d') }}"
+        },
+        "seller": {
+            "@type": "Organization",
+            "name": "Pakebareng"
+        }
+    }
+</script>
+
+{{-- Breadcrumb Schema for Better Navigation --}}
+<script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [{
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Beranda",
+            "item": "{{ url('/') }}"
+        }, {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Produk",
+            "item": "{{ url('/products') }}"
+        }, {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "{{ $product->name }}"
+        }]
+    }
+</script>
+
 <script src="{{ asset('js/nav-tab.js') }}"></script>
 
 <style>
