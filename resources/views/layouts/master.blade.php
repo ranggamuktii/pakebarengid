@@ -59,7 +59,16 @@
   <link rel="manifest" href="{{ asset('site.webmanifest') }}" />
   <meta name="theme-color" content="#22c55e" />
 
-  {{-- Preconnect for performance --}}
+  {{-- Mobile Optimization --}}
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pakebareng" />
+
+  {{-- Performance Optimization --}}
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -90,6 +99,24 @@
         "https://www.facebook.com/pakebareng",
         "https://twitter.com/pakebareng"
       ]
+    }
+  </script>
+
+  {{-- WebSite Schema for Enhanced Search --}}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Pakebareng",
+      "url": "{{ url('/') }}",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "{{ url('/products') }}?search={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
     }
   </script>
 
