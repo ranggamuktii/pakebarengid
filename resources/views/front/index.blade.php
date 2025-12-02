@@ -28,7 +28,8 @@ $keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, 
     </h1>
     <p
         class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[70%] text-patungan-grey font-medium">
-        Platform <strong>akun sharing</strong> dan <strong>patungan</strong> terpercaya untuk Netflix, Spotify, YouTube Premium, dan layanan premium lainnya. Hemat hingga 70% dengan sistem aman dan legal!</p>
+        Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner
+        untuk menghemat pengeluaranmu!</p>
 
     {{-- SEO Hidden Content for Better Keyword Coverage --}}
     <div class="sr-only" aria-hidden="true">
@@ -712,7 +713,7 @@ $keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, 
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
-<script src="{{ asset('js/activity-feed.js?v=' . filemtime(public_path('js/activity-feed.js'))) }}"></script>
+<!-- <script src="{{ asset('js/activity-feed.js?v=' . filemtime(public_path('js/activity-feed.js'))) }}"></script> -->
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 <style>
     /* Ensure caret aligns whether Typed.js inserts it inside or alongside */
