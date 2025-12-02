@@ -11,21 +11,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <title>419 - Halaman Kedaluwarsa | Pakebareng</title>
-
-    <head>
-        ...
-        <style>
-            html,
-            body {
-                height: 100%;
-            }
-        </style>
-    </head>
-
+    <style>
+        html,
+        body {
+            height: 100%;
+        }
+    </style>
 </head>
 
 <body
-    class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-emerald-50 via-white to-emerald-100 min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12 relative overflow-hidden">
+    class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-amber-50 via-white to-yellow-100 min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12 relative overflow-hidden">
 
     <!-- Soft background glow -->
     <div class="pointer-events-none absolute inset-0 -z-10 opacity-80 w-full h-full">

@@ -37,17 +37,17 @@ Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap')
 
 Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.products');
 
-Route::get('/api/activity-feed/order-today', [ActivityFeedController::class, 'names']);
-Route::get('/api/activity-feed/new-order', [ActivityFeedController::class, 'next']);
-Route::get('/api/activity-feed/stream', [ActivityFeedController::class, 'stream']);
-Route::get('/api/activity-feed/longpoll', [ActivityFeedController::class, 'longpoll']);
-Route::post('/api/activity-feed/broadcast', [ActivityFeedController::class, 'broadcast']);
-Route::get('/api/customer-activity/batch', [ActivityFeedController::class, 'batch']);
-Route::get('/api/orders/recent', [ActivityFeedController::class, 'recentOrders']);
+// Route::get('/api/activity-feed/order-today', [ActivityFeedController::class, 'names']);
+// Route::get('/api/activity-feed/new-order', [ActivityFeedController::class, 'next']);
+// Route::get('/api/activity-feed/stream', [ActivityFeedController::class, 'stream']);
+// Route::get('/api/activity-feed/longpoll', [ActivityFeedController::class, 'longpoll']);
+// Route::post('/api/activity-feed/broadcast', [ActivityFeedController::class, 'broadcast']);
+// Route::get('/api/customer-activity/batch', [ActivityFeedController::class, 'batch']);
+// Route::get('/api/orders/recent', [ActivityFeedController::class, 'recentOrders']);
 
-Route::middleware('api')->prefix('orders')->group(function () {
-    Route::get('recent', [ActivityFeedController::class, 'recentOrders']);
-});
+// Route::middleware('api')->prefix('orders')->group(function () {
+//     Route::get('recent', [ActivityFeedController::class, 'recentOrders']);
+// });
 
 /*
 |--------------------------------------------------------------------------

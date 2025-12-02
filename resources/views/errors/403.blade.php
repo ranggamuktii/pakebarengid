@@ -21,7 +21,7 @@
 </head>
 
 <body
-    class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-emerald-50 via-white to-emerald-100 min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12 relative overflow-hidden">
+    class="font-['Plus_Jakarta_Sans'] bg-gradient-to-br from-red-50 via-white to-orange-100 min-h-[100dvh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12 relative overflow-hidden">
 
     <!-- Soft background glow -->
     <div class="pointer-events-none absolute inset-0 -z-10 opacity-80 w-full h-full">

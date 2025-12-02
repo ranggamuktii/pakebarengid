@@ -11,17 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <title>404 - Halaman Tidak Ditemukan | Pakebareng</title>
-
-    <head>
-        ...
-        <style>
-            html,
-            body {
-                height: 100%;
-            }
-        </style>
-    </head>
-
+    <style>
+        html,
+        body {
+            height: 100%;
+        }
+    </style>
 </head>
 
 <body
