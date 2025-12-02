@@ -1,6 +1,19 @@
+/**
+ * Activity Feed System v2.0
+ * WARNING: No longpoll endpoint used. Uses polling with /api/orders/recent
+ * Last updated: 2024-12-02
+ */
 document.addEventListener("DOMContentLoaded", () => {
     const container = document.getElementById("activity-feed-container");
     if (!container) return;
+
+    // Prevent any old longpoll requests from cache
+    if (window.longPollLoop) {
+        delete window.longPollLoop;
+    }
+    if (window.longPollActive !== undefined) {
+        delete window.longPollActive;
+    }
 
     // ====== ENDPOINTS ======
     const BACKEND_PRIMARY_URL = "/api/orders/recent";

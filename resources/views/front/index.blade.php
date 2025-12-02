@@ -712,7 +712,7 @@ $keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, 
 
 @push('after-scripts')
 <script src="{{ asset('js/accordion.js') }}"></script>
-<script src="{{ asset('js/activity-feed.js') }}"></script>
+<script src="{{ asset('js/activity-feed.js?v=' . filemtime(public_path('js/activity-feed.js'))) }}"></script>
 <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 <style>
     /* Ensure caret aligns whether Typed.js inserts it inside or alongside */
