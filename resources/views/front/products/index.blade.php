@@ -39,7 +39,7 @@
                         {{-- Platform Pills --}}
                         <div>
                             <label class="font-semibold text-sm block mb-3">Platform</label>
-                            <div class="flex flex-wrap gap-2">
+                            <div class="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="platform" value="all" {{ request('platform', 'all') === 'all' ? 'checked' : '' }} class="sr-only peer" />
                                     <span class="inline-block px-3 py-1.5 rounded-full border border-gray-300 text-xs font-medium transition-all peer-checked:bg-patungan-orange peer-checked:text-white peer-checked:border-patungan-orange hover:border-patungan-orange">Semua</span>
@@ -54,13 +54,13 @@
                         </div>
 
                         {{-- Best Seller --}}
-                        <div class="pt-4 border-t border-gray-200">
-                            <label class="flex items-center gap-3 cursor-pointer mb-4">
+                        <div class="pt-4 border-t border-gray-200 space-y-3">
+                            <label class="flex items-center gap-3 cursor-pointer">
                                 <input type="checkbox" name="best_seller" value="1" {{ request('best_seller') ? 'checked' : '' }} class="sr-only peer" />
                                 <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-patungan-orange rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-patungan-orange"></div>
                                 <span class="font-semibold text-sm">Best Seller</span>
                             </label>
-                            <a href="{{ route('products.index') }}" class="text-sm text-patungan-grey hover:text-patungan-orange font-medium">Reset Filter</a>
+                            <a href="{{ route('products.index') }}" class="inline-block text-sm text-patungan-grey hover:text-patungan-orange font-medium">Reset Filter</a>
                         </div>
                     </form>
                 </div>
