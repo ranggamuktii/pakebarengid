@@ -26,12 +26,12 @@
         <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] lg:grid-cols-[320px_1fr] gap-6 md:gap-8">
 
             {{-- SIDEBAR: Filters --}}
-            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto invisible md:visible opacity-0 md:opacity-100 transition-opacity duration-300">
+            <aside id="filter-sidebar" class="w-full md:w-auto fixed md:static inset-0 md:inset-auto z-50 md:z-auto hidden md:block">
                 {{-- Backdrop --}}
-                <div class="absolute inset-0 bg-black/50 md:hidden"></div>
+                <div id="filter-backdrop" class="absolute inset-0 bg-black/50 md:hidden opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
                 {{-- Sidebar Content --}}
-                <div class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300">
+                <div id="filter-panel" class="bg-white w-[85%] max-w-sm md:max-w-none md:w-full h-full md:h-auto overflow-y-auto md:overflow-visible md:rounded-3xl p-5 md:p-6 md:sticky md:top-6 shadow-lg md:shadow-sm relative -translate-x-full md:translate-x-0 transition-transform duration-300">
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="font-Grifter font-bold text-xl md:text-2xl">Filter & Urutkan</h2>
                         <button
@@ -232,12 +232,15 @@
         // Mobile sidebar toggle
         if (mobileFilterBtn) {
             mobileFilterBtn.addEventListener('click', function() {
-                const sidebarContent = sidebar.querySelector('div:last-child');
-                sidebar.classList.remove('invisible', 'opacity-0');
-                sidebar.classList.add('visible', 'opacity-100');
+                const backdrop = document.getElementById('filter-backdrop');
+                const panel = document.getElementById('filter-panel');
+
+                sidebar.classList.remove('hidden');
                 setTimeout(() => {
-                    sidebarContent.classList.remove('-translate-x-full');
-                    sidebarContent.classList.add('translate-x-0');
+                    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                    backdrop.classList.add('opacity-100');
+                    panel.classList.remove('-translate-x-full');
+                    panel.classList.add('translate-x-0');
                 }, 10);
                 document.body.style.overflow = 'hidden';
             });
@@ -245,31 +248,36 @@
 
         if (closeFilterBtn) {
             closeFilterBtn.addEventListener('click', function() {
-                const sidebarContent = sidebar.querySelector('div:last-child');
-                sidebarContent.classList.add('-translate-x-full');
-                sidebarContent.classList.remove('translate-x-0');
+                const backdrop = document.getElementById('filter-backdrop');
+                const panel = document.getElementById('filter-panel');
+
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                backdrop.classList.remove('opacity-100');
+                panel.classList.add('-translate-x-full');
+                panel.classList.remove('translate-x-0');
                 setTimeout(() => {
-                    sidebar.classList.add('opacity-0', 'invisible');
-                    sidebar.classList.remove('opacity-100', 'visible');
-                }, 300); // Match transition duration
+                    sidebar.classList.add('hidden');
+                }, 300);
                 document.body.style.overflow = '';
             });
         }
 
         // Close sidebar when clicking backdrop (only on mobile)
         if (sidebar) {
-            sidebar.addEventListener('click', function(e) {
-                if (e.target === sidebar && window.innerWidth < 768) {
-                    const sidebarContent = sidebar.querySelector('div:last-child');
-                    sidebarContent.classList.add('-translate-x-full');
-                    sidebarContent.classList.remove('translate-x-0');
+            const backdrop = document.getElementById('filter-backdrop');
+            if (backdrop) {
+                backdrop.addEventListener('click', function() {
+                    const panel = document.getElementById('filter-panel');
+                    backdrop.classList.add('opacity-0', 'pointer-events-none');
+                    backdrop.classList.remove('opacity-100');
+                    panel.classList.add('-translate-x-full');
+                    panel.classList.remove('translate-x-0');
                     setTimeout(() => {
-                        sidebar.classList.add('opacity-0', 'invisible');
-                        sidebar.classList.remove('opacity-100', 'visible');
+                        sidebar.classList.add('hidden');
                     }, 300);
                     document.body.style.overflow = '';
-                }
-            });
+                });
+            }
         }
     });
 </script>
