@@ -1,28 +1,83 @@
 <!DOCTYPE html>
-<html class="scroll-smooth">
+<html lang="id" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  {{-- SEO Meta Tags --}}
+  <title>{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah | Netflix, Spotify, YouTube Premium' }}</title>
+  <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium, Disney+, dan banyak lagi. Hemat hingga 70% dengan sistem patungan aman dan terpercaya.' }}" />
+  <meta name="keywords" content="akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, patungan netflix, patungan spotify, langganan netflix murah, langganan spotify murah, pakebareng" />
+  <meta name="author" content="Pakebareng" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="{{ url()->current() }}" />
+
+  {{-- Open Graph Meta Tags --}}
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah' }}" />
+  <meta property="og:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70% dengan sistem patungan aman.' }}" />
+  <meta property="og:url" content="{{ url()->current() }}" />
+  <meta property="og:site_name" content="Pakebareng" />
+  <meta property="og:image" content="{{ asset('assets/images/logos/square-logo.webp') }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pakebareng - Platform Akun Premium Murah" />
+
+  {{-- Twitter Card Meta Tags --}}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah' }}" />
+  <meta name="twitter:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70%.' }}" />
+  <meta name="twitter:image" content="{{ asset('assets/images/logos/square-logo.webp') }}" />
+  <meta name="twitter:site" content="@pakebareng" />
+
+  {{-- Favicon - Multiple formats for better compatibility --}}
+  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('android-chrome-192x192.png') }}" />
+  <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('android-chrome-512x512.png') }}" />
+  <link rel="manifest" href="{{ asset('site.webmanifest') }}" />
+  <meta name="theme-color" content="#22c55e" />
+
+  {{-- Preconnect for performance --}}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   @stack('before-styles')
 
-  {{-- muat CSS + JS via Vite (Tailwind v4) --}}
-  {{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
+  {{-- Vite Assets --}}
+  @vite(['resources/css/app.css'])
+
+  {{-- Google Fonts --}}
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  {{-- Structured Data (JSON-LD) --}}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Pakebareng",
+      "url": "{{ url('/') }}",
+      "logo": "{{ asset('assets/images/logos/square-logo.webp') }}",
+      "description": "Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem patungan aman dan terpercaya.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "ID"
+      },
+      "sameAs": [
+        "https://www.instagram.com/pakebareng",
+        "https://www.facebook.com/pakebareng",
+        "https://twitter.com/pakebareng"
+      ]
+    }
+  </script>
 
   @stack('after-styles')
-  <!-- <link rel="stylesheet" href="{{asset('css/app.css') }}" /> -->
-  @vite(['resources/css/app.css'])
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" href="{{ asset('assets/images/logos/square-logo.webp') }}">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
-    rel="stylesheet" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
-    rel="stylesheet" />
-  <title>Pakebareng | Platform akun premium murah</title>
   <style>
     /* Mengubah warna kursor animasi ketik */
     .typed-cursor {

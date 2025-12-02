@@ -1,16 +1,28 @@
 @extends('layouts.master')
 
+@php
+$pageTitle = 'Semua Produk Akun Sharing & Patungan Premium Murah | Pakebareng';
+$pageDescription = 'Jelajahi katalog lengkap akun sharing dan patungan premium: Netflix murah, Spotify Premium, YouTube Premium, Disney+, Viu, Canva Pro, dan banyak lagi. Hemat hingga 70% dengan sistem patungan aman di Pakebareng.';
+@endphp
+
 @section('content')
 <x-navbar :promoCoupon="$promoCoupon" />
 
 {{-- Hero Section --}}
 <header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-8 pt-16 sm:pt-20 md:px-16 md:pb-12 md:pt-[25px]">
     <h1 class="font-Grifter text-2xl sm:text-3xl md:text-6xl text-center mt-4 md:mt-[42px] leading-tight md:leading-[60px]">
-        Semua Layanan Premium
+        Semua Layanan <span class="text-patungan-primary">Akun Sharing</span> Premium
     </h1>
     <p class="text-md md:text-lg text-center mt-2 md:max-w-[70%] text-patungan-grey font-medium">
-        Temukan berbagai layanan premium dengan harga lebih hemat. Filter sesuai kebutuhanmu!
+        Pilih paket <strong>patungan</strong> dan <strong>akun sharing premium</strong> yang sesuai kebutuhanmu. Hemat hingga 70%!
     </p>
+
+    {{-- SEO Hidden Content for Better Indexing --}}
+    <div class="sr-only" aria-hidden="true">
+        <h2>Katalog Lengkap Akun Sharing dan Patungan Premium Murah</h2>
+        <p>Daftar produk akun sharing: Netflix murah, Spotify Premium murah, YouTube Premium murah, Disney+ Hotstar murah, Viu Premium, Canva Pro, Grammarly Premium, Apple Music, Amazon Prime Video, HBO GO, WeTV, iQIYI, dan layanan premium lainnya dengan sistem patungan aman.</p>
+        <p>Keyword: akun sharing netflix, akun sharing spotify, patungan netflix murah, patungan spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia</p>
+    </div>
 </header>
 
 {{-- Main Content: Sidebar + Product Grid --}}

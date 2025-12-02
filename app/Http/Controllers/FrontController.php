@@ -41,13 +41,73 @@ class FrontController extends Controller
     {
         $query = \App\Models\Product::with(['packages.details']);
 
-        // Jika ada input pencarian, tambahkan kondisi WHERE
+        // Search with advanced keyword mapping and prioritization
         if ($request->has('search') && $request->input('search') != '') {
             $searchTerm = $request->input('search');
-            $query->where('name', 'like', '%' . $searchTerm . '%');
-        }
+            $searchLower = strtolower(trim($searchTerm));
 
-        // Lakukan paginasi setelah semua kondisi diterapkan
+            // Get keyword mapping from config
+            $keywordMap = config('search-keywords.keyword_map', []);
+
+            $matchedProducts = [];
+            $exactMatches = [];
+            $partialMatches = [];
+
+            // 1. Check for exact keyword matches (longest to shortest for better accuracy)
+            $keywords = array_keys($keywordMap);
+            usort($keywords, function ($a, $b) {
+                return strlen($b) - strlen($a); // Sort by length descending
+            });
+
+            foreach ($keywords as $keyword) {
+                if (strpos($searchLower, $keyword) !== false) {
+                    $products = $keywordMap[$keyword];
+
+                    // If keyword is exact match or very specific, prioritize
+                    if ($searchLower === $keyword || strlen($keyword) > 10) {
+                        $exactMatches = array_merge($exactMatches, $products);
+                    } else {
+                        $partialMatches = array_merge($partialMatches, $products);
+                    }
+                }
+            }
+
+            // Combine matches with exact matches first
+            $matchedProducts = array_unique(array_merge($exactMatches, $partialMatches));
+
+            if (!empty($matchedProducts)) {
+                // Build query with smart prioritization
+                $query->where(function ($q) use ($matchedProducts, $searchTerm, $exactMatches) {
+                    // First priority: exact matches from config
+                    if (!empty($exactMatches)) {
+                        foreach (array_unique($exactMatches) as $product) {
+                            $q->orWhere('name', 'like', '%' . $product . '%');
+                        }
+                    }
+
+                    // Second priority: partial matches from config
+                    foreach ($matchedProducts as $product) {
+                        if (!in_array($product, $exactMatches)) {
+                            $q->orWhere('name', 'like', '%' . $product . '%');
+                        }
+                    }
+
+                    // Third priority: original search term (fallback)
+                    $q->orWhere('name', 'like', '%' . $searchTerm . '%');
+                });
+
+                // Order by relevance: exact matches first
+                if (!empty($exactMatches)) {
+                    $query->orderByRaw("CASE 
+                        WHEN LOWER(name) LIKE '%" . strtolower($exactMatches[0] ?? '') . "%' THEN 1
+                        ELSE 2
+                    END");
+                }
+            } else {
+                // No keyword match - default search by name
+                $query->where('name', 'like', '%' . $searchTerm . '%');
+            }
+        }        // Lakukan paginasi setelah semua kondisi diterapkan
         $products = $query->latest()->paginate(6);
 
         // Penting: appends() agar paginasi "ingat" query pencarian
@@ -93,12 +153,73 @@ class FrontController extends Controller
             $query->where('is_popular', true);
         }
 
-        // Search
+        // Search with advanced keyword mapping and prioritization
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
+            $searchTerm = $request->search;
+            $searchLower = strtolower(trim($searchTerm));
 
-        // Pagination
+            // Get keyword mapping from config
+            $keywordMap = config('search-keywords.keyword_map', []);
+
+            $matchedProducts = [];
+            $exactMatches = [];
+            $partialMatches = [];
+
+            // 1. Check for exact keyword matches (longest to shortest for better accuracy)
+            $keywords = array_keys($keywordMap);
+            usort($keywords, function ($a, $b) {
+                return strlen($b) - strlen($a); // Sort by length descending
+            });
+
+            foreach ($keywords as $keyword) {
+                if (strpos($searchLower, $keyword) !== false) {
+                    $products = $keywordMap[$keyword];
+
+                    // If keyword is exact match or very specific, prioritize
+                    if ($searchLower === $keyword || strlen($keyword) > 10) {
+                        $exactMatches = array_merge($exactMatches, $products);
+                    } else {
+                        $partialMatches = array_merge($partialMatches, $products);
+                    }
+                }
+            }
+
+            // Combine matches with exact matches first
+            $matchedProducts = array_unique(array_merge($exactMatches, $partialMatches));
+
+            if (!empty($matchedProducts)) {
+                // Build query with smart prioritization
+                $query->where(function ($q) use ($matchedProducts, $searchTerm, $exactMatches) {
+                    // First priority: exact matches from config
+                    if (!empty($exactMatches)) {
+                        foreach (array_unique($exactMatches) as $product) {
+                            $q->orWhere('name', 'like', '%' . $product . '%');
+                        }
+                    }
+
+                    // Second priority: partial matches from config
+                    foreach ($matchedProducts as $product) {
+                        if (!in_array($product, $exactMatches)) {
+                            $q->orWhere('name', 'like', '%' . $product . '%');
+                        }
+                    }
+
+                    // Third priority: original search term (fallback)
+                    $q->orWhere('name', 'like', '%' . $searchTerm . '%');
+                });
+
+                // Order by relevance: exact matches first
+                if (!empty($exactMatches)) {
+                    $query->orderByRaw("CASE 
+                        WHEN LOWER(name) LIKE '%" . strtolower($exactMatches[0] ?? '') . "%' THEN 1
+                        ELSE 2
+                    END");
+                }
+            } else {
+                // No keyword match - default search by name
+                $query->where('name', 'like', '%' . $searchTerm . '%');
+            }
+        }        // Pagination
         $products = $query->latest()->paginate(12)->appends($request->query());
 
         // Ambil semua platform unik untuk filter

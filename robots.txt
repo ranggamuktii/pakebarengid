@@ -1,2 +1,15 @@
+# Pakebareng - Platform Akun Premium Murah
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/
+Disallow: /checkout
+Disallow: /profile
+Disallow: /profile/*
+
+# Sitemap
+Sitemap: https://pakebareng.id/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1

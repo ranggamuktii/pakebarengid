@@ -1,5 +1,11 @@
 @extends('layouts.master')
 
+@php
+$pageTitle = 'Pakebareng - Platform Akun Premium Murah | Akun Sharing Netflix, Spotify, YouTube';
+$pageDescription = 'Pakebareng adalah platform akun sharing dan patungan Netflix, Spotify, YouTube Premium, Disney+ murah. Hemat hingga 70% dengan sistem patungan aman, terpercaya, dan legal. Langganan premium mulai dari Rp 10.000/bulan.';
+$keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, akun sharing netflix, akun sharing spotify, patungan akun premium, langganan netflix murah, langganan spotify murah, share akun premium, beli akun premium, akun bersama, subscription sharing';
+@endphp
+
 @section('content')
 <x-navbar :promoCoupon="$promoCoupon" />
 <header
@@ -22,8 +28,14 @@
     </h1>
     <p
         class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[70%] text-patungan-grey font-medium">
-        Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner
-        untuk menghemat pengeluaranmu!</p>
+        Platform <strong>akun sharing</strong> dan <strong>patungan</strong> terpercaya untuk Netflix, Spotify, YouTube Premium, dan layanan premium lainnya. Hemat hingga 70% dengan sistem aman dan legal!</p>
+
+    {{-- SEO Hidden Content for Better Keyword Coverage --}}
+    <div class="sr-only" aria-hidden="true">
+        <h2>Akun Sharing Premium Murah - Patungan Netflix, Spotify, YouTube</h2>
+        <p>Cari akun sharing murah? Pakebareng menyediakan layanan patungan dan sharing akun premium seperti Netflix, Spotify Premium, YouTube Premium, Disney+, Viu, Apple Music, dan banyak lagi dengan harga terjangkau. Sistem patungan aman, terpercaya, dan legal dengan garansi 100%.</p>
+        <p>Keyword: akun sharing netflix, akun sharing spotify, patungan netflix murah, patungan spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia, akun bersama premium</p>
+    </div>
 
     <div
         class="flex flex-col items-stretch justify-center w-full gap-3 mt-8 md:flex-row md:items-center md:gap-6 md:mt-16 md:w-auto">
