@@ -434,7 +434,7 @@ class BookingController extends Controller
             'customer_bank_account'      => null,
             'payment_method'             => 'qris',
             'payment_gateway'            => 'midtrans-core',
-            'booking_trx_id'             => now()->format('ymdHis') . '-' . $product->id,
+            // booking_trx_id akan di-generate otomatis oleh Observer
             'is_paid'                    => false,
             'gateway_order_id'           => $orderId,
 
