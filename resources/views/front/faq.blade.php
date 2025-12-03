@@ -1,8 +1,8 @@
 @extends('layouts.master')
 
 @php
-$pageTitle = 'FAQ - Pertanyaan Seputar Akun Sharing & Patungan Premium | Pakebareng';
-$pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patungan Netflix, Spotify, YouTube Premium. Panduan lengkap cara beli, garansi, keamanan, dan legalitas akun premium murah di Pakebareng.';
+$pageTitle = 'FAQ - Pertanyaan Seputar Akun Sharing Premium | Pakebareng';
+$pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun sharing Netflix, Spotify, YouTube Premium. Panduan lengkap cara beli, garansi, keamanan, dan legalitas akun premium murah di Pakebareng.';
 @endphp
 
 @section('content')
@@ -15,7 +15,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
             Frequently Asked Questions
         </h1>
         <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-            Pertanyaan yang sering ditanyakan seputar akun sharing dan patungan premium di Pakebareng
+            Pertanyaan yang sering ditanyakan seputar akun sharing premium di Pakebareng
         </p>
     </div>
 
@@ -37,7 +37,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
                         </span>
                     </summary>
                     <p class="mt-3 text-gray-600 leading-relaxed">
-                        Pakebareng adalah platform akun sharing dan patungan premium terpercaya di Indonesia. Kami menyediakan layanan berlangganan Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, dan berbagai akun premium lainnya dengan harga lebih murah hingga 70% dari harga normal melalui sistem patungan yang aman dan legal.
+                        Pakebareng adalah platform akun sharing premium terpercaya di Indonesia. Kami menyediakan layanan berlangganan Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, dan berbagai akun premium lainnya dengan harga lebih murah hingga 70% dari harga normal melalui sistem akun sharing yang aman dan legal.
                     </p>
                 </details>
 
@@ -57,7 +57,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
 
                 <details class="group">
                     <summary class="cursor-pointer list-none flex justify-between items-center font-semibold text-gray-900 hover:text-patungan-primary transition-colors">
-                        <span>Bagaimana cara kerja sistem patungan?</span>
+                        <span>Bagaimana cara kerja sistem akun sharing?</span>
                         <span class="transition group-open:rotate-180">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -65,7 +65,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
                         </span>
                     </summary>
                     <p class="mt-3 text-gray-600 leading-relaxed">
-                        Sistem patungan bekerja dengan membagi biaya langganan premium dengan beberapa pengguna lain. Misalnya, paket family Netflix untuk 4 orang, biayanya dibagi 4 sehingga masing-masing hanya bayar 25% dari harga normal. Anda tetap mendapat akses penuh ke semua fitur premium tanpa batasan.
+                        Sistem akun sharing bekerja dengan membagi biaya langganan premium dengan beberapa pengguna lain. Misalnya, paket family Netflix untuk 4 orang, biayanya dibagi 4 sehingga masing-masing hanya bayar 25% dari harga normal. Anda tetap mendapat akses penuh ke semua fitur premium tanpa batasan.
                     </p>
                 </details>
             </div>
@@ -273,7 +273,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
             "name": "Apa itu Pakebareng?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Pakebareng adalah platform akun sharing dan patungan premium terpercaya di Indonesia. Kami menyediakan layanan berlangganan Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, dan berbagai akun premium lainnya dengan harga lebih murah hingga 70% dari harga normal melalui sistem patungan yang aman dan legal."
+                "text": "Pakebareng adalah platform akun sharing premium terpercaya di Indonesia. Kami menyediakan layanan berlangganan Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, dan berbagai akun premium lainnya dengan harga lebih murah hingga 70% dari harga normal melalui sistem akun sharing yang aman dan legal."
             }
         }, {
             "@type": "Question",
@@ -284,10 +284,10 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, patun
             }
         }, {
             "@type": "Question",
-            "name": "Bagaimana cara kerja sistem patungan?",
+            "name": "Bagaimana cara kerja sistem akun sharing?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Sistem patungan bekerja dengan membagi biaya langganan premium dengan beberapa pengguna lain. Misalnya, paket family Netflix untuk 4 orang, biayanya dibagi 4 sehingga masing-masing hanya bayar 25% dari harga normal. Anda tetap mendapat akses penuh ke semua fitur premium tanpa batasan."
+                "text": "Sistem akun sharing bekerja dengan membagi biaya langganan premium dengan beberapa pengguna lain. Misalnya, paket family Netflix untuk 4 orang, biayanya dibagi 4 sehingga masing-masing hanya bayar 25% dari harga normal. Anda tetap mendapat akses penuh ke semua fitur premium tanpa batasan."
             }
         }, {
             "@type": "Question",

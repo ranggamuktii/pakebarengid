@@ -8,8 +8,8 @@
 
   {{-- SEO Meta Tags --}}
   <title>{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah | Netflix, Spotify, YouTube Premium' }}</title>
-  <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium, Disney+, dan banyak lagi. Hemat hingga 70% dengan sistem patungan aman dan terpercaya.' }}" />
-  <meta name="keywords" content="{{ implode(', ', config('search-keywords.seo_keywords', ['akun premium murah', 'netflix murah', 'spotify premium murah', 'youtube premium murah', 'disney plus murah', 'patungan netflix', 'patungan spotify', 'jual akun netflix', 'beli spotify murah', 'akun sharing legal'])) }}" />
+  <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium, Disney+, dan banyak lagi. Hemat hingga 70% dengan sistem akun sharing aman dan terpercaya.' }}" />
+  <meta name="keywords" content="{{ implode(', ', config('search-keywords.seo_keywords', ['akun premium murah', 'netflix murah', 'spotify premium murah', 'youtube premium murah', 'disney plus murah', 'akun sharing netflix', 'akun sharing spotify', 'jual akun netflix', 'beli spotify murah', 'akun sharing legal'])) }}" />
   <meta name="author" content="Pakebareng" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="{{ url()->current() }}" />
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="id_ID" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah' }}" />
-  <meta property="og:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70% dengan sistem patungan aman.' }}" />
+  <meta property="og:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70% dengan sistem akun sharing aman.' }}" />
   <meta property="og:url" content="{{ url()->current() }}" />
   <meta property="og:site_name" content="Pakebareng" />
   <meta property="og:image" content="{{ asset('assets/images/logos/square-logo.webp') }}" />
@@ -85,7 +85,7 @@
       "name": "Pakebareng",
       "url": "{{ url('/') }}",
       "logo": "{{ asset('assets/images/logos/square-logo.webp') }}",
-      "description": "Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem patungan aman dan terpercaya.",
+      "description": "Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem akun sharing aman dan terpercaya.",
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "ID"

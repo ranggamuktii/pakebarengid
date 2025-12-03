@@ -13,7 +13,7 @@ class CreateProduct extends CreateRecord
     {
         $data = $this->form->getState();
 
-        // Logika lama patungan dihapus karena fitur sharing/grup dimatikan.
+        // Logika lama sharing dihapus karena fitur sharing/grup dimatikan.
         // Admin bisa mengelola paket manual lewat repeater packages.
     }
 }

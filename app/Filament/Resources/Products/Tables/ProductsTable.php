@@ -37,7 +37,7 @@ class ProductsTable
                     ->label('Popular'),
                 TextColumn::make('packages_count')
                     ->counts('packages')->label('Jumlah Paket')->sortable(),
-                // IconColumn::make('enable_patungan')->label('Patungan')->boolean(),
+                // IconColumn::make('enable_patungan')->label('Sharing')->boolean(),
                 // IconColumn::make('enable_private')->label('Private')->boolean(),
             ])
             ->filters([

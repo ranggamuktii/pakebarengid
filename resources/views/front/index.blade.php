@@ -2,8 +2,8 @@
 
 @php
 $pageTitle = 'Pakebareng - Platform Akun Premium Murah | Akun Sharing Netflix, Spotify, YouTube';
-$pageDescription = 'Pakebareng adalah platform akun sharing dan patungan Netflix, Spotify, YouTube Premium, Disney+ murah. Hemat hingga 70% dengan sistem patungan aman, terpercaya, dan legal. Langganan premium mulai dari Rp 10.000/bulan.';
-$keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, akun sharing netflix, akun sharing spotify, patungan akun premium, langganan netflix murah, langganan spotify murah, share akun premium, beli akun premium, akun bersama, subscription sharing';
+$pageDescription = 'Pakebareng adalah platform akun sharing Netflix, Spotify, YouTube Premium, Disney+ murah. Hemat hingga 70% dengan sistem akun sharing aman, terpercaya, dan legal. Langganan premium mulai dari Rp 10.000/bulan.';
+$keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, akun sharing netflix, akun sharing spotify, akun sharing premium, langganan netflix murah, langganan spotify murah, share akun premium, beli akun premium, akun bersama, subscription sharing';
 @endphp
 
 @section('content')
@@ -33,9 +33,9 @@ $keywords = 'akun sharing, patungan netflix, akun premium murah, netflix murah, 
 
     {{-- SEO Hidden Content for Better Keyword Coverage --}}
     <div class="sr-only" aria-hidden="true">
-        <h2>Akun Sharing Premium Murah - Patungan Netflix, Spotify, YouTube</h2>
-        <p>Cari akun sharing murah? Pakebareng menyediakan layanan patungan dan sharing akun premium seperti Netflix, Spotify Premium, YouTube Premium, Disney+, Viu, Apple Music, dan banyak lagi dengan harga terjangkau. Sistem patungan aman, terpercaya, dan legal dengan garansi 100%.</p>
-        <p>Keyword: akun sharing netflix, akun sharing spotify, patungan netflix murah, patungan spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia, akun bersama premium</p>
+        <h2>Akun Sharing Premium Murah - Akun Sharing Netflix, Spotify, YouTube</h2>
+        <p>Cari akun sharing murah? Pakebareng menyediakan layanan sharing akun premium seperti Netflix, Spotify Premium, YouTube Premium, Disney+, Viu, Apple Music, dan banyak lagi dengan harga terjangkau. Sistem akun sharing aman, terpercaya, dan legal dengan garansi 100%.</p>
+        <p>Keyword: akun sharing netflix, akun sharing spotify, akun sharing netflix murah, akun sharing spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia, akun bersama premium</p>
     </div>
 
     <div

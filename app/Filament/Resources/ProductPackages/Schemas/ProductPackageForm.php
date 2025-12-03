@@ -40,14 +40,14 @@ class ProductPackageForm
                         //     ->label('Jumlah Kursi')
                         //     ->numeric()
                         //     ->minValue(1)
-                        //     ->visible(fn($get) => $get('type') === 'patungan'),
+                        //     ->visible(fn($get) => $get('type') === 'sharing'),
 
                         // TextInput::make('price_per_seat')
                         //     ->label('Harga per Kursi')
                         //     ->numeric()
                         //     ->minValue(0)
                         //     ->prefix('Rp')
-                        //     ->visible(fn($get) => $get('type') === 'patungan'),
+                        //     ->visible(fn($get) => $get('type') === 'sharing'),
 
                         // TextInput::make('price_total')
                         //     ->label('Harga Total')
@@ -85,7 +85,7 @@ class ProductPackageForm
                         Toggle::make('is_private')
                             ->helperText('Tandai sebagai paket Private. (Default false)'),
                         TextInput::make('seats')->numeric()->minValue(1)
-                            ->helperText('Opsional. Patungan pakai PRODUCT.capacity, Private default 1.'),
+                            ->helperText('Opsional. Sharing pakai PRODUCT.capacity, Private default 1.'),
                         TextInput::make('sort_order')->numeric()->default(0)
                     ]),
             ]);

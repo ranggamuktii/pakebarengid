@@ -162,7 +162,7 @@ Tambahkan di `<head>` atau sebelum `</body>`:
                 "name": "Apa itu Pakebareng?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Pakebareng adalah platform akun sharing dan patungan premium..."
+                    "text": "Pakebareng adalah platform akun sharing premium..."
                 }
             },
             {
@@ -170,7 +170,7 @@ Tambahkan di `<head>` atau sebelum `</body>`:
                 "name": "Apakah akun sharing legal?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Ya, sistem patungan kami legal dan aman..."
+                    "text": "Ya, sistem akun sharing kami legal dan aman..."
                 }
             },
             {

@@ -3,7 +3,7 @@
 @php
 // SEO Meta Tags untuk detail produk
 $pageTitle = $product->name . ' Murah - Akun Premium Sharing Legal | Pakebareng';
-$pageDescription = 'Beli ' . $product->name . ' murah dengan sistem patungan aman dan terpercaya. Harga mulai dari Rp ' . number_format($packages->min(fn($p) => $p->details->min('price')), 0, ',', '.') . '/bulan. Garansi 100%, anti hold, support 24/7.';
+$pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing aman dan terpercaya. Harga mulai dari Rp ' . number_format($packages->min(fn($p) => $p->details->min('price')), 0, ',', '.') . '/bulan. Garansi 100%, anti hold, support 24/7.';
 @endphp
 
 @section('content')
@@ -495,7 +495,7 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem patungan ama
         "@type": "Product",
         "name": "{{ $product->name }}",
         "image": "{{ Storage::url($product->thumbnail) }}",
-        "description": "Langganan {{ $product->name }} murah dengan sistem patungan aman dan legal. Hemat hingga 70% dari harga normal.",
+        "description": "Langganan {{ $product->name }} murah dengan sistem akun sharing aman dan legal. Hemat hingga 70% dari harga normal.",
         "brand": {
             "@type": "Brand",
             "name": "{{ $product->name }}"

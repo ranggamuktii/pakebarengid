@@ -42,7 +42,7 @@ class PackagesRelationManager extends RelationManager
                     }),
 
                 Toggle::make('is_enabled')->label('Aktif')->default(true),
-                // Toggle untuk fitur patungan dimatikan; kolom ini disembunyikan.
+                // Toggle untuk fitur sharing dimatikan; kolom ini disembunyikan.
                 Toggle::make('enable_patungan')->label('Aktifkan Paket')->default(false)->live()->hidden(),
 
                 TextInput::make('price_total')->label('Price')->numeric()->minValue(0)

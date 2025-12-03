@@ -16,7 +16,7 @@ return new class extends Migration {
             $t->unsignedInteger('max_uses_per_user')->nullable(); // batas per email pengguna
             $t->unsignedBigInteger('product_id')->nullable();     // null = global; isi = hanya produk tertentu
             $t->unsignedInteger('min_amount')->default(0);        // minimal subtotal agar valid
-            $t->boolean('only_sharing')->default(false);          // batasi ke paket patungan
+            $t->boolean('only_sharing')->default(false);          // batasi ke paket sharing
             $t->boolean('only_private')->default(false);          // batasi ke paket private
             $t->timestamp('starts_at')->nullable();
             $t->timestamp('ends_at')->nullable();

@@ -23,7 +23,7 @@ class EditProduct extends EditRecord
 
     protected function afterSave(): void
     {
-        // Logika otomatis paket patungan/sharing dihapus.
+        // Logika otomatis paket sharing dihapus.
         // Admin mengelola paket langsung dari form tanpa auto-sync tambahan.
     }
 }

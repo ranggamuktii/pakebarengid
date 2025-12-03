@@ -58,7 +58,6 @@ return [
         'sharing' => ['netflix', 'spotify', 'youtube', 'disney', 'viu', 'canva'],
         'share' => ['netflix', 'spotify', 'youtube', 'disney', 'viu', 'canva'],
         'akun bersama' => ['netflix', 'spotify', 'youtube', 'disney'],
-        'patungan' => ['netflix', 'spotify', 'youtube', 'disney', 'viu', 'canva'],
         'pake bareng' => ['netflix', 'spotify', 'youtube', 'disney'],
         'bareng' => ['netflix', 'spotify', 'youtube', 'disney'],
 
@@ -179,7 +178,7 @@ return [
         'jual akun netflix sharing',
         'netflix anti hold',
         'akun sharing netflix',
-        'patungan netflix',
+        'akun sharing netflix murah',
         'langganan netflix murah',
         'cara beli netflix tanpa kartu kredit',
 
@@ -225,7 +224,6 @@ return [
         'anti hold',
 
         // Generic
-        'patungan akun premium',
         'share akun premium',
         'akun bersama',
         'subscription sharing',
