@@ -185,6 +185,18 @@ $showPromoBanner = true;
                 @endguest
 
                 @auth
+                {{-- Profile Button Mobile - Tampil di mobile, hidden di desktop --}}
+                <div class="flex items-center lg:hidden">
+                    @if($user->avatar)
+                    <img src="{{ $user->avatar }}" alt="{{ $user->name }}" class="w-9 h-9 rounded-full object-cover border-2 border-patungan-border">
+                    @else
+                    <div class="flex items-center justify-center w-9 h-9 rounded-full border-2 border-patungan-border" style="background-color: {{ $color }};">
+                        <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
+                    </div>
+                    @endif
+                </div>
+
+                {{-- Profile Button Desktop - Hidden di mobile, tampil di desktop --}}
                 <div class="relative hidden lg:block">
                     <button id="profile-button" type="button"
                         class="flex items-center gap-3 px-3 py-2 transition-all duration-300 ease-in-out border-2 rounded-full border-patungan-border hover:border-patungan-green/40 hover:bg-gray-50/50 hover:scale-[1.02] hover:shadow-md hover:shadow-patungan-green/10 cursor-pointer"
