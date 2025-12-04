@@ -43,7 +43,7 @@ class LatestOrders extends TableWidget
                     ->modalHeading('Detail Pesanan')
                     ->modalWidth('4xl')
                     ->modalContent(fn(ProductSubscription $record) => view(
-                        'filament.modals.subscription-detail-v2',
+                        'filament.modals.subscription-detail-v3',
                         ['record' => $record]
                     )),
             ]);

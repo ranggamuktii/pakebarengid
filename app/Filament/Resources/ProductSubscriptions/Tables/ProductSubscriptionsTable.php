@@ -151,7 +151,7 @@ class ProductSubscriptionsTable
                     ->color('info')
                     ->modalHeading(fn($record) => 'Detail Subscription - ' . $record->booking_trx_id)
                     ->modalWidth('4xl')
-                    ->modalContent(fn($record) => view('filament.modals.subscription-detail-v2', ['record' => $record])),
+                    ->modalContent(fn($record) => view('filament.modals.subscription-detail-v3', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
