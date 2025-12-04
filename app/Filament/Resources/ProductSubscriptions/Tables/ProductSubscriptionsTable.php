@@ -28,7 +28,7 @@ class ProductSubscriptionsTable
                 ImageColumn::make('product.photo')
                     ->disk('public')
                     ->label('Photo')
-                    ->size(60),
+                    ->size(40),
 
                 TextColumn::make('user.email')
                     ->label('Email')
@@ -97,7 +97,7 @@ class ProductSubscriptionsTable
             ])
             ->recordActions([
                 Action::make('whatsapp')
-                    ->label('Kirim via WhatsApp')
+                    ->label('Kirim WhatsApp')
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->color('success')
                     ->url(function (ProductSubscription $record) {
@@ -106,7 +106,7 @@ class ProductSubscriptionsTable
                     ->visible(fn(ProductSubscription $record) => $record->is_paid && $record->sent_status !== 'sent'),
 
                 Action::make('mark_as_sent')
-                    ->label('Tandai Sudah Dikirim')
+                    ->label('Sudah Dikirim')
                     ->icon('heroicon-o-check-badge')
                     ->color('primary')
                     ->requiresConfirmation()
@@ -149,12 +149,9 @@ class ProductSubscriptionsTable
                     ->label('Lihat Detail')
                     ->icon('heroicon-o-eye')
                     ->color('info')
-                    ->modalHeading('Detail Product Subscription')
-                    ->modalWidth('3xl')
-                    ->modalContent(fn(ProductSubscription $record) => view(
-                        'filament.modals.subscription-detail',
-                        ['record' => $record]
-                    )),
+                    ->modalHeading(fn($record) => 'Detail Subscription - ' . $record->booking_trx_id)
+                    ->modalWidth('4xl')
+                    ->modalContent(fn($record) => view('filament.modals.subscription-detail-v2', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

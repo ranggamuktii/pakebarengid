@@ -41,9 +41,9 @@ class LatestOrders extends TableWidget
                     ->label('View')
                     ->icon('heroicon-o-eye')
                     ->modalHeading('Detail Pesanan')
-                    ->modalWidth('3xl')
+                    ->modalWidth('4xl')
                     ->modalContent(fn(ProductSubscription $record) => view(
-                        'filament.modals.subscription-detail',
+                        'filament.modals.subscription-detail-v2',
                         ['record' => $record]
                     )),
             ]);
