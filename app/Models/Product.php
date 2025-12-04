@@ -27,6 +27,10 @@ class Product extends Model
         'enable_patungan',
         'enable_private',
         'popular_detail_id',
+        'account_email',
+        'account_password',
+        'max_devices',
+        'additional_notes',
     ];
 
     protected $casts = [

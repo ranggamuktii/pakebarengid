@@ -35,6 +35,8 @@ class ProductSubscription extends Model
         // Status & identitas booking
         'is_paid',
         'is_sent_to_customer',
+        'sent_status',
+        'sent_at',
         'paid_at',
         'booking_trx_id',
         // Midtrans / payment gateway
@@ -69,6 +71,7 @@ class ProductSubscription extends Model
         'is_paid'                    => 'boolean',
         'is_sent_to_customer'        => 'boolean',
         'paid_at'                    => 'datetime',
+        'sent_at'                    => 'datetime',
         'gateway_gross_amount'       => 'integer',
         'gateway_raw'                => 'array',
         'qris_actions'               => 'array',

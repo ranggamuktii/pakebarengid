@@ -3,12 +3,12 @@
 namespace App\Filament\Widgets;
 
 use App\Models\ProductSubscription;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\EditAction;
+use Filament\Actions\Action;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Forms\Components\DatePicker;
 
@@ -16,10 +16,9 @@ use Filament\Forms\Components\DatePicker;
  * Display a paginated table of the latest product subscription orders.
  *
  * This table shows key fields from each subscription, including the ID,
- * customer name, associated product, total amount, payment status and
+ * customer email, associated product, total amount, payment status and
  * created date. A date range filter is included so that administrators can
- * narrow the results to a specific period. The table only includes a
- * handful of records and is primarily intended for high-level monitoring.
+ * narrow the results to a specific period.
  */
 class LatestOrders extends TableWidget
 {
@@ -37,13 +36,16 @@ class LatestOrders extends TableWidget
             ->filters($this->getFilters())
             ->defaultSort('created_at', 'desc')
             ->paginated([10])
-            // Provide an edit action that automatically routes to the resource edit page
             ->recordActions([
-                EditAction::make(),
-            ])
-            ->headerActions([])
-            ->toolbarActions([
-                BulkActionGroup::make([ /* Bulk actions could be added here */]),
+                Action::make('view')
+                    ->label('View')
+                    ->icon('heroicon-o-eye')
+                    ->modalHeading('Detail Pesanan')
+                    ->modalWidth('3xl')
+                    ->modalContent(fn(ProductSubscription $record) => view(
+                        'filament.modals.subscription-detail',
+                        ['record' => $record]
+                    )),
             ]);
     }
 
@@ -54,6 +56,7 @@ class LatestOrders extends TableWidget
     {
         return ProductSubscription::query()
             ->with([
+                'user:id,name,email',
                 'product:id,name',
             ]);
     }
@@ -66,46 +69,71 @@ class LatestOrders extends TableWidget
     protected function getColumns(): array
     {
         return [
-            // Show the subscription ID as a reference number for the row
-            TextColumn::make('id')
-                ->label('Number')
-                ->sortable(),
+            // Index number column
+            TextColumn::make('index')
+                ->label('Nomor')
+                ->rowIndex(),
 
-            // Display the booking transaction identifier, if present on the model
+            // Booking ID
             TextColumn::make('booking_trx_id')
-                ->label('Booking Trx ID')
+                ->label('ID Pesanan')
                 ->searchable()
                 ->sortable()
-                ->toggleable(),
+                ->copyable(),
 
-            // Show the subscriber or customer name
-            TextColumn::make('name')
-                ->label('Name')
+            // Customer email
+            TextColumn::make('user.email')
+                ->label('Email')
                 ->searchable()
                 ->sortable(),
 
-            // Show the associated product name via relationship
+            // Product name
             TextColumn::make('product.name')
-                ->label('Product Name')
-                ->sortable()
-                ->toggleable(),
+                ->label('Produk')
+                ->searchable()
+                ->sortable(),
 
-            // Display the total order amount formatted as currency
+            // Total price
             TextColumn::make('total_amount')
-                ->label('Price')
+                ->label('Harga')
                 ->money('IDR', true)
                 ->sortable(),
 
-            // Display a human‑readable status (Paid or Pending) instead of a raw boolean
-            TextColumn::make('is_paid')
+            // Payment status with badge
+            BadgeColumn::make('payment_status')
                 ->label('Status')
-                ->formatStateUsing(fn($state) => $state ? 'Paid' : 'Pending')
+                ->getStateUsing(function (ProductSubscription $record) {
+                    if ($record->is_paid) {
+                        return 'paid';
+                    }
+                    // Check if expired (payment deadline passed and still pending)
+                    if ($record->qris_expires_at && $record->qris_expires_at->isPast() && !$record->is_paid) {
+                        return 'expired';
+                    }
+                    return 'pending';
+                })
+                ->colors([
+                    'success' => 'paid',
+                    'warning' => 'pending',
+                    'danger' => 'expired',
+                ])
+                ->icons([
+                    'heroicon-o-check-circle' => 'paid',
+                    'heroicon-o-clock' => 'pending',
+                    'heroicon-o-x-circle' => 'expired',
+                ])
+                ->formatStateUsing(fn(string $state): string => match ($state) {
+                    'paid' => 'Paid',
+                    'pending' => 'Pending',
+                    'expired' => 'Expired',
+                    default => $state,
+                })
                 ->sortable(),
 
-            // Show the creation date of the order in a human‑friendly format
+            // Created date
             TextColumn::make('created_at')
-                ->label('Date')
-                ->dateTime('Y-m-d H:i')
+                ->label('Tanggal')
+                ->dateTime('d M Y H:i')
                 ->sortable(),
         ];
     }
