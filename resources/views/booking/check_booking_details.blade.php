@@ -612,7 +612,7 @@ if ($cap < 1) $cap=1;
     @else
     {{-- UNPAID STATE (PENDING/EXPIRED) - COMPACT DESIGN --}}
     <x-navbar />
-    <main class="flex flex-col w-full max-w-4xl mx-auto px-4 md:px-6 lg:px-8 py-8 gap-6">
+    <main class="flex flex-col w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 gap-6">
         {{-- Breadcrumb --}}
         <div class="flex items-center gap-2 text-sm">
             <p class="font-medium text-slate-600">Beranda</p>
@@ -622,45 +622,65 @@ if ($cap < 1) $cap=1;
 
         {{-- Status Banner --}}
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div class="relative px-6 py-6 {{ $qrisExpired ? 'bg-gradient-to-br from-red-500 to-red-600' : 'bg-gradient-to-br from-amber-500 to-amber-600' }} text-white">
-                <img src="{{ asset('assets/images/backgrounds/header-lines-bg-small.svg') }}" class="absolute inset-0 w-full h-full object-cover opacity-20" alt="background">
-                <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div class="flex items-center gap-3">
+            <div class="relative px-4 sm:px-6 py-6 {{ $qrisExpired ? 'bg-gradient-to-br from-red-500 to-red-600' : 'bg-gradient-to-br from-amber-500 to-amber-600' }} text-white">
+                <img src="{{ asset('assets/images/backgrounds/header-lines-bg-small.svg') }}"
+                    class="absolute inset-0 w-full h-full object-cover opacity-20"
+                    alt="background">
+
+                <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+
+                    {{-- Status Info --}}
+                    <div class="flex items-center gap-3 flex-1">
                         @if($qrisExpired)
-                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm shrink-0">
                             <x-heroicon-s-x-circle class="w-7 h-7" />
                         </div>
                         @else
-                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm shrink-0">
                             <x-heroicon-s-clock class="w-7 h-7 animate-pulse" />
                         </div>
                         @endif
-                        <div>
+                        <div class="flex-1">
                             <p class="text-white/90 text-sm font-medium">Status Pembayaran</p>
                             <p class="font-bold text-xl">{{ $statusText }}</p>
                         </div>
                     </div>
-                    <div class="flex flex-col items-start sm:items-end gap-1">
-                        <p class="text-white/80 text-xs font-medium">ID Pemesanan</p>
-                        <p class="font-bold text-lg font-mono">{{ $bookingDetails->booking_trx_id }}</p>
+
+                    {{-- Booking ID --}}
+                    <div class="w-full sm:w-auto flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white/15 backdrop-blur-md border border-white/30">
+                        <div class="flex flex-col items-start min-w-0 flex-1">
+                            <p class="text-white/80 text-xs font-medium uppercase tracking-wide">ID Pemesanan</p>
+                            <p id="booking-code-unpaid"
+                                class="font-bold text-sm sm:text-base font-mono tracking-wider select-all truncate w-full">
+                                {{ $bookingDetails->booking_trx_id }}
+                            </p>
+                        </div>
+                        <button type="button"
+                            onclick="copyBookingCode(event, 'booking-code-unpaid')"
+                            class="grid place-items-center w-9 h-9 shrink-0 rounded-lg bg-white/20 hover:bg-white/30 active:scale-95 transition text-white"
+                            aria-label="Copy booking code">
+                            <x-heroicon-s-document-duplicate class="w-4 h-4" />
+                        </button>
                     </div>
+
                 </div>
             </div>
 
+
             {{-- Status Message --}}
-            <div class="p-6 {{ $qrisExpired ? 'bg-red-50 border-t-2 border-red-200' : 'bg-amber-50 border-t-2 border-amber-200' }}">
+            <div class="p-4 sm:p-6 {{ $qrisExpired ? 'bg-red-50 border-t-2 border-red-200' : 'bg-amber-50 border-t-2 border-amber-200' }}">
                 @if($qrisExpired)
-                <div class="flex items-start gap-3">
-                    <x-heroicon-s-exclamation-triangle class="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                    <div class="space-y-1">
+                <div class="flex flex-col sm:flex-row items-start gap-3">
+                    <x-heroicon-s-exclamation-triangle class="w-5 h-5 text-red-600 shrink-0 mt-0.5 mx-auto sm:mx-0" />
+                    <div class="space-y-1 text-center sm:text-left">
                         <p class="font-bold text-base text-red-900">QR Code Pembayaran Telah Expired</p>
                         <p class="text-sm text-red-700">Waktu pembayaran telah habis. Silakan buat pesanan baru untuk melanjutkan langganan.</p>
                     </div>
                 </div>
                 @else
-                <div class="flex items-start gap-3">
-                    <x-heroicon-s-information-circle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                    <div class="space-y-1">
+                <div class="flex flex-col sm:flex-row items-start gap-3">
+                    <x-heroicon-s-information-circle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5 mx-auto sm:mx-0" />
+                    <div class="space-y-1 text-center sm:text-left">
                         <p class="font-bold text-base text-amber-900">Menunggu Pembayaran</p>
                         <p class="text-sm text-amber-700">Selesaikan pembayaran sebelum {{ optional($bookingDetails->qris_expires_at)->locale('id')->isoFormat('D MMM Y, HH:mm') ?? 'waktu habis' }} untuk mengaktifkan langganan.</p>
                     </div>
@@ -722,74 +742,169 @@ if ($cap < 1) $cap=1;
 
             {{-- Order Summary Sidebar --}}
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 sticky top-6">
-                    <h2 class="font-bold text-lg text-slate-900">Ringkasan Pesanan</h2>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 sticky top-6">
 
-                    {{-- Product Info Compact --}}
-                    <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-white ring-2 ring-emerald-100 shrink-0">
+                    {{-- Header --}}
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-bold text-lg text-slate-900">Ringkasan Pesanan</h2>
+                        <div class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100">
+                            <span class="text-[11px] font-semibold text-emerald-700 tracking-wide">
+                                CEK KEMBALI PESANAN
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Product & Total Price Highlight --}}
+                    <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-5 space-y-4 shadow-lg shadow-emerald-600/30">
+                        {{-- Product Header --}}
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-xl overflow-hidden bg-white/10 ring-2 ring-white/20 backdrop-blur-sm flex-shrink-0">
                                 @if($prod && $prod->photo)
-                                <img src="{{ Storage::url($prod->photo) }}" class="w-full h-full object-contain" alt="logo">
+                                <img src="{{ Storage::url($prod->photo) }}" class="w-full h-full object-contain p-1" alt="Ikon produk">
                                 @else
-                                <img src="{{ asset('assets/images/icons/receipt-grey.svg') }}" class="w-full h-full object-contain" alt="logo">
+                                <img src="{{ asset('assets/images/icons/receipt-grey.svg') }}" class="w-full h-full object-contain p-1 invert" alt="Ikon produk">
                                 @endif
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="font-bold text-base text-slate-900 truncate">{{ $prod->name ?? 'Produk' }}</p>
-                                <p class="text-sm text-emerald-700 font-semibold">Rp {{ number_format($perPerson, 0, ',', '.') }}</p>
+                                <p class="text-white/80 text-xs font-medium uppercase tracking-wide">Produk</p>
+                                <p class="font-bold text-lg text-white truncate">{{ $prod->name ?? 'Produk' }}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">
-                            <x-heroicon-s-clock class="w-4 h-4" />
-                            {{ $durValue }} {{ \App\Support\LocaleHelper::durationUnit($durUnit) }}
+
+                        {{-- Divider --}}
+                        <div class="border-t border-white/20"></div>
+
+                        {{-- Total & Payment Info --}}
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex-1">
+                                <p class="text-white/80 text-xs font-medium uppercase tracking-wide mb-1">Total Pembayaran</p>
+                                <p class="font-extrabold text-2xl text-white">
+                                    Rp {{ number_format((int)(optional($bookingDetails)->total_amount ?? 0), 0, ',', '.') }}
+                                </p>
+
+                                {{-- Garansi Akun Trust Badge --}}
+                                <div class="flex items-center gap-1.5 mt-2">
+                                    <svg class="w-3.5 h-3.5 text-emerald-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    <span class="text-[11px] font-semibold text-emerald-100 tracking-wide">GARANSI AKUN</span>
+                                </div>
+                            </div>
+
+                            {{-- Payment Method Badge --}}
+                            <div class="flex flex-col items-end gap-2">
+                                <div class="flex items-center gap-1.5 text-white/80">
+                                    <x-heroicon-s-credit-card class="w-3.5 h-3.5" />
+                                    <span class="text-[10px] font-medium uppercase tracking-wider">Metode</span>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-lg bg-white/15 backdrop-blur-sm border border-white/30 font-bold text-sm">
+                                    {{ $issuerLabel }}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Customer Data Compact --}}
-                    <div class="space-y-2">
-                        <h3 class="font-semibold text-sm text-slate-700">Data Pemesan</h3>
-                        <div class="space-y-2">
-                            <div class="flex items-center gap-2 text-sm">
-                                <x-heroicon-s-user class="w-4 h-4 text-slate-400" />
-                                <span class="text-slate-900 font-medium truncate">{{ $bookingDetails->name ?? '-' }}</span>
+                    {{-- Detail Pesanan --}}
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-4">
+                        <h3 class="font-semibold text-sm text-slate-800">Detail Pesanan</h3>
+
+                        {{-- Layanan / Produk (minimal branding, icon kecil inline) --}}
+                        <div class="space-y-2 text-sm">
+
+                            {{-- Paket --}}
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-600">Paket</span>
+                                <span class="font-semibold text-slate-900 text-right truncate">
+                                    {{ $packageLabel }}
+                                </span>
                             </div>
-                            <div class="flex items-center gap-2 text-sm">
-                                <x-heroicon-s-envelope class="w-4 h-4 text-slate-400" />
-                                <span class="text-slate-900 font-medium truncate">{{ $bookingDetails->email ?? '-' }}</span>
+
+                            {{-- Durasi --}}
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-600">Durasi</span>
+                                <span class="font-semibold text-slate-900 text-right">
+                                    {{ $durValue }} {{ \App\Support\LocaleHelper::durationUnit($durUnit) }}
+                                </span>
                             </div>
-                            <div class="flex items-center gap-2 text-sm">
-                                <x-heroicon-s-phone class="w-4 h-4 text-slate-400" />
-                                <span class="text-slate-900 font-medium">{{ $bookingDetails->phone ?? '-' }}</span>
+
+                            {{-- Harga Produk --}}
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-600">Harga Produk</span>
+                                <span class="font-semibold text-slate-900 text-right">
+                                    Rp {{ number_format($originalPrice, 0, ',', '.') }}
+                                </span>
+                            </div>
+
+                            {{-- Diskon (jika ada) --}}
+                            @if($originalPrice != $perPerson)
+                            <div class="flex items-center justify-between gap-2 py-2 px-3 -mx-3 rounded-lg bg-red-50 border border-red-100">
+                                <div class="flex items-center gap-1.5">
+                                    <x-heroicon-s-tag class="w-3.5 h-3.5 text-red-600" />
+                                    <span class="text-red-600 font-medium">Diskon</span>
+                                </div>
+                                <span class="font-bold text-red-600 text-right">
+                                    -Rp {{ number_format($originalPrice - $perPerson, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Customer Data --}}
+                    <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-sm text-slate-800">Data Pemesan</h3>
+                            <span class="text-[11px] text-slate-400">Pastikan data sudah benar</span>
+                        </div>
+
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+                                    <x-heroicon-s-user class="w-4 h-4 text-slate-500" />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="block text-[11px] text-slate-400">Nama</span>
+                                    <span class="text-slate-900 font-medium truncate">
+                                        {{ $bookingDetails->name ?? '-' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+                                    <x-heroicon-s-envelope class="w-4 h-4 text-slate-500" />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="block text-[11px] text-slate-400">Email</span>
+                                    <span class="text-slate-900 font-medium truncate">
+                                        {{ $bookingDetails->email ?? '-' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
+                                    <x-heroicon-s-phone class="w-4 h-4 text-slate-500" />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <span class="block text-[11px] text-slate-400">No. Telepon</span>
+                                    <span class="text-slate-900 font-medium">
+                                        {{ $bookingDetails->phone ?? '-' }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Price Summary --}}
-                    <div class="pt-4 border-t border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-slate-600">Harga Produk</span>
-                            <span class="font-semibold text-slate-900">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
-                        </div>
-                        @if($originalPrice != $perPerson)
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-red-600">Diskon</span>
-                            <span class="font-semibold text-red-600">-Rp {{ number_format($originalPrice - $perPerson, 0, ',', '.') }}</span>
-                        </div>
-                        @endif
-                        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
-                            <span class="font-bold text-base text-slate-900">Total</span>
-                            <span class="font-bold text-lg text-emerald-600">Rp {{ number_format((int)(optional($bookingDetails)->total_amount ?? 0), 0, ',', '.') }}</span>
-                        </div>
-                    </div>
-
-                    {{-- Payment Method --}}
-                    <div class="flex items-center justify-between p-3 rounded-lg bg-emerald-600 text-white">
-                        <span class="font-semibold text-sm">Metode</span>
-                        <span class="font-bold text-sm">{{ $issuerLabel }}</span>
-                    </div>
+                    {{-- (Opsional) CTA di luar snippet ini, biasanya di bawah sidebar utama --}}
+                    {{-- <button class="w-full mt-2 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm shadow-sm">
+            Bayar Sekarang
+        </button> --}}
                 </div>
             </div>
+
+
         </div>
     </main>
     @endif
@@ -834,7 +949,7 @@ if ($cap < 1) $cap=1;
             // Create toast element
             const toast = document.createElement('div');
             toast.id = 'copy-toast';
-            toast.className = `fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl shadow-lg backdrop-blur-sm flex items-center gap-2 transition-all duration-300 ${
+            toast.className = `fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl shadow-lg backdrop-blur-sm flex items-center gap-2 transition-all duration-300 cursor-pointer ${
                 type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'
             }`;
 
@@ -845,7 +960,12 @@ if ($cap < 1) $cap=1;
                         : '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>'
                     }
                 </svg>
-                <span class="font-semibold">${message}</span>
+                <span class="font-semibold flex-1">${message}</span>
+                <button type="button" onclick="this.closest('#copy-toast').remove()" class="opacity-80 hover:opacity-100 transition ml-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
             `;
 
             document.body.appendChild(toast);

@@ -60,25 +60,30 @@ class ProductSubscriptionObserver
             return $this->generateTrxRandom();
         }
 
-        $date = now()->format('ymd'); // 251202
-        $key = "order_seq:{$date}:{$productId}"; // Per hari per produk
+        $date = now()->format('ymd'); // 251204
 
-        // Atomic increment
-        $seq = Cache::increment($key);
-        if ($seq === 1) {
-            Cache::put($key, $seq, now()->addDays(2)); // Reset otomatis setelah 2 hari
+        // Retry mechanism: coba generate hingga 10x
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            // Hitung sequence berdasarkan database (lebih reliable daripada cache)
+            $count = ProductSubscription::whereDate('created_at', today())
+                ->where('product_id', $productId)
+                ->where('booking_trx_id', 'like', "PB{$date}{$productId}%")
+                ->count();
+
+            $seq = $count + $attempt; // Tambah attempt untuk avoid collision
+
+            // Format: PB + YYMMDD + PRODUCT_ID + SEQ (3 digit)
+            $seqStr = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+            $id = "PB{$date}{$productId}{$seqStr}";
+
+            // Safety check - jika belum ada, gunakan ID ini
+            if (!ProductSubscription::where('booking_trx_id', $id)->exists()) {
+                return $id;
+            }
         }
 
-        // Format: PB + YYMMDD + PRODUCT_ID + SEQ (3 digit)
-        $seqStr = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-        $id = "PB{$date}{$productId}{$seqStr}";
-
-        // Safety check
-        if (ProductSubscription::where('booking_trx_id', $id)->exists()) {
-            return $this->generateTrxRandom();
-        }
-
-        return $id;
+        // Jika masih collision setelah 10x retry, gunakan random fallback
+        return $this->generateTrxRandom();
     }
 
     private function generateTrxRandom(): string

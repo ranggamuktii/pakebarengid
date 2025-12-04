@@ -63,7 +63,7 @@
                     elseif (!$s->is_paid && $s->qris_expires_at && now()->isAfter($s->qris_expires_at)) {
                     $status = 'expired';
                     $statusText = 'Expired';
-                    $statusClasses = 'bg-gray-100 text-gray-800';
+                    $statusClasses = 'bg-red-100 text-red-800';
                     }
                     // Priority 4: Everything else is unpaid (default)
                     @endphp <form method="POST" action="{{ route('front.check_booking_details') }}"

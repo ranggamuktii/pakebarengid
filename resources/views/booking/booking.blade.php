@@ -691,7 +691,7 @@
         if (existingToast) existingToast.remove();
 
         const toastHTML = `
-            <div id="dynamic-toast-root" class="fixed top-4 right-4 z-[100] max-w-sm w-[92vw] sm:w-[380px] animate-slide-in">
+            <div id="dynamic-toast-root" class="fixed top-4 right-4 z-[100] max-w-sm w-[92vw] sm:w-[380px] animate-slide-in cursor-pointer">
                 <div class="${color.bg} ${color.border} ${color.text} border shadow-lg rounded-xl px-4 py-3 flex gap-3 items-start">
                     <div class="mt-0.5">${icons[type] || icons.info}</div>
                     <div class="flex-1 min-w-0">
