@@ -38,11 +38,20 @@
                   </svg>
                 </div>
 
-                <h1 class="font-Grifter text-2xl sm:text-3xl md:text-[32px] font-bold text-patungan-black">Pembayaran Berhasil 🎉</h1>
+                @php
+                $isPaid = isset($productSubscription) && $productSubscription->is_paid;
+                $title = $isPaid ? 'Pembayaran Berhasil 🎉' : 'Detail Pesanan';
+                $description = $isPaid
+                ? 'Pesanan Anda sedang diproses. Anda akan dialihkan otomatis ke halaman detail pesanan.'
+                : 'Informasi lengkap pesanan Anda. Silakan cek status pembayaran di bawah.';
+                @endphp
+
+                <h1 class="font-Grifter text-2xl sm:text-3xl md:text-[32px] font-bold text-patungan-black">{{ $title }}</h1>
                 <p class="mt-3 text-sm sm:text-base text-patungan-grey">
-                  Pesanan Anda sedang diproses. Anda akan dialihkan otomatis ke halaman detail pesanan.
+                  {{ $description }}
                 </p>
 
+                @if($isPaid)
                 <div class="mt-8">
                   <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
                     <div id="progress-bar" class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full"
@@ -51,6 +60,11 @@
                   <p id="timer-text" class="text-xs text-gray-500 mt-2">Mengarahkan dalam 5 detik...</p>
                   <p id="error-text" class="hidden text-xs mt-2"></p>
                 </div>
+                @else
+                <div class="mt-8">
+                  <p class="text-sm text-patungan-grey">Status pembayaran akan otomatis diperbarui saat Anda membayar.</p>
+                </div>
+                @endif
 
                 @if(!empty($bookingTrxId))
                 <p class="mt-4 text-xs text-slate-500">
@@ -66,7 +80,8 @@
                 {{-- Context untuk JS: hindari @json, pakai data-attribute --}}
                 <div id="redirect-context"
                   data-auto-url="{{ $autoUrl ?? '' }}"
-                  data-has-trx="{{ $bookingTrxId ? '1' : '0' }}"></div>
+                  data-has-trx="{{ $bookingTrxId ? '1' : '0' }}"
+                  data-is-paid="{{ $isPaid ? '1' : '0' }}"></div>
 
               </div>
             </div>
@@ -74,11 +89,11 @@
         </section>
       </div>
 
-            <footer class="mb-6 mt-auto text-center text-xs text-black/60">
-                &copy; {{ date('Y') }} Pakebareng. All rights reserved.
-            </footer>
-        </main>
-    </div>
+      <footer class="mb-6 mt-auto text-center text-xs text-black/60">
+        &copy; {{ date('Y') }} Pakebareng. All rights reserved.
+      </footer>
+    </main>
+  </div>
 
   {{-- Fallback FORM POST → /check-booking/details --}}
   @if(!empty($bookingTrxId))
@@ -100,6 +115,17 @@
         const errText = document.getElementById('error-text');
         const ctx = document.getElementById('redirect-context');
 
+        const isPaid = ctx?.dataset.isPaid === '1';
+        const autoUrl = ctx?.dataset.autoUrl || '';
+        const hasTrx = ctx?.dataset.hasTrx === '1';
+        const form = document.getElementById('auto-redirect-form');
+
+        // Hanya auto-redirect jika pembayaran sudah lunas
+        if (!isPaid) {
+          console.log('Payment not confirmed, skipping auto-redirect');
+          return;
+        }
+
         if (progressBar) setTimeout(() => {
           progressBar.style.width = '100%';
         }, 100);
@@ -110,10 +136,6 @@
           if (timerText) timerText.textContent = `Mengarahkan dalam ${s} detik...`;
           if (s <= 0) clearInterval(iv);
         }, 1000);
-
-        const autoUrl = ctx?.dataset.autoUrl || '';
-        const hasTrx = ctx?.dataset.hasTrx === '1';
-        const form = document.getElementById('auto-redirect-form');
 
         setTimeout(() => {
           if (autoUrl) {

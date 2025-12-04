@@ -42,6 +42,43 @@ class BookingController extends Controller
                 ->withErrors(['error' => 'Invalid link.']);
         }
 
+        // Ambil subscription dari database
+        $subscription = ProductSubscription::where('booking_trx_id', $bookingTrxId)->first();
+
+        if (!$subscription) {
+            return redirect()->route('front.check_booking')
+                ->withErrors(['error' => 'Transaction not found']);
+        }
+
+        // BUG-001 FIX: Jika status masih unpaid, verifikasi ke payment gateway
+        if (!$subscription->is_paid && $subscription->gateway_order_id) {
+            try {
+                $midtransService = app(MidtransService::class);
+                $status = $midtransService->getStatus($subscription->gateway_order_id);
+
+                // Sync status dari gateway
+                $midtransService->syncFromStatus($subscription, $status);
+
+                $txStatus = (string)($status->transaction_status ?? '');
+
+                // Jika ternyata sudah settlement/capture, finalisasi pembayaran
+                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                    $bookingService = app(BookingService::class);
+                    $bookingService->finalizePaidSubscription($subscription, [
+                        'gateway_payment_type' => $status->payment_type ?? $subscription->gateway_payment_type,
+                    ]);
+
+                    // Refresh data subscription setelah finalisasi
+                    $subscription->refresh();
+                }
+            } catch (\Exception $e) {
+                Log::warning('Failed to verify payment status in checkBookingAuto', [
+                    'booking_trx_id' => $bookingTrxId,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
         $data = $this->bookingService->getBookingDetailsWithGroupAndCapacity([
             'booking_trx_id' => $bookingTrxId,
         ]);
@@ -617,6 +654,34 @@ class BookingController extends Controller
         session()->forget(self::ACCESS_SESSION_KEY);
         session()->forget(self::RESUME_SESSION_KEY);
 
+        // BUG-001 & BUG-002 FIX: Verifikasi status pembayaran ke gateway jika masih unpaid
+        if (!$productSubscription->is_paid && $productSubscription->gateway_order_id) {
+            try {
+                $midtransService = app(MidtransService::class);
+                $status = $midtransService->getStatus($productSubscription->gateway_order_id);
+
+                // Sync status dari gateway
+                $midtransService->syncFromStatus($productSubscription, $status);
+
+                $txStatus = (string)($status->transaction_status ?? '');
+
+                // Jika ternyata sudah settlement/capture, finalisasi pembayaran
+                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                    $this->bookingService->finalizePaidSubscription($productSubscription, [
+                        'gateway_payment_type' => $status->payment_type ?? $productSubscription->gateway_payment_type,
+                    ]);
+
+                    // Refresh data subscription setelah finalisasi
+                    $productSubscription->refresh();
+                }
+            } catch (\Exception $e) {
+                Log::warning('Failed to verify payment status in bookingFinished', [
+                    'subscription_id' => $productSubscription->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
         $productSubscription->loadMissing([
             'product',
             'package',
@@ -638,6 +703,16 @@ class BookingController extends Controller
             ])
             : null;
 
+        // BUG-002 FIX: Flash message hanya muncul jika benar-benar sudah paid
+        // Dan hanya untuk fresh payment (bukan dari cek manual)
+        if ($productSubscription->is_paid && !session()->has('toast')) {
+            session()->flash('toast', [
+                'type' => 'success',
+                'title' => 'Pembayaran Berhasil',
+                'message' => 'Transaksi Anda telah dikonfirmasi. Terima kasih!'
+            ]);
+        }
+
         return view('booking.booking_finished', compact(
             'productSubscription',
             'bookingTrxId',
@@ -645,7 +720,6 @@ class BookingController extends Controller
             'autoUrl'
         ));
     }
-
     public function checkBooking()
     {
         return view('booking.check_booking');
@@ -664,7 +738,79 @@ class BookingController extends Controller
             return redirect()->route('front.check_booking')->withErrors(['error' => 'Transaction not found']);
         }
 
-        // Redirect ke halaman GET detail pesanan agar user bisa refresh tanpa error
-        return redirect()->route('front.booking_finished', $bookingDetails);
+        // BUG-001 FIX: Verifikasi status pembayaran ke gateway jika masih unpaid
+        if (!$bookingDetails->is_paid && $bookingDetails->gateway_order_id) {
+            // Cek apakah QRIS sudah expired
+            $qrisExpired = $bookingDetails->qris_expires_at && now()->isAfter($bookingDetails->qris_expires_at);
+
+            if (!$qrisExpired) {
+                try {
+                    $midtransService = app(MidtransService::class);
+                    $status = $midtransService->getStatus($bookingDetails->gateway_order_id);
+
+                    // Sync status dari gateway
+                    $midtransService->syncFromStatus($bookingDetails, $status);
+
+                    $txStatus = (string)($status->transaction_status ?? '');
+
+                    // Jika ternyata sudah settlement/capture, finalisasi pembayaran
+                    if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                        $this->bookingService->finalizePaidSubscription($bookingDetails, [
+                            'gateway_payment_type' => $status->payment_type ?? $bookingDetails->gateway_payment_type,
+                        ]);
+
+                        // Refresh data subscription setelah finalisasi
+                        $bookingDetails->refresh();
+
+                        // Flash message sukses HANYA jika benar-benar paid
+                        session()->flash('toast', [
+                            'type' => 'success',
+                            'title' => 'Pembayaran Berhasil',
+                            'message' => 'Transaksi Anda telah dikonfirmasi. Terima kasih!'
+                        ]);
+                    }
+                    // Jika expired/cancelled dari Midtrans, tandai sebagai expired
+                    elseif (in_array($txStatus, ['expire', 'cancel', 'deny'], true)) {
+                        $bookingDetails->update(['status' => 'cancelled']);
+                        $bookingDetails->refresh();
+
+                        session()->flash('toast', [
+                            'type' => 'warning',
+                            'title' => 'Transaksi Expired',
+                            'message' => 'Waktu pembayaran telah habis. Silakan buat pesanan baru.'
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    Log::warning('Failed to verify payment status in checkBookingDetails', [
+                        'booking_trx_id' => $validated['booking_trx_id'],
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            } else {
+                // QRIS expired, update status jika belum
+                if ($bookingDetails->status !== 'cancelled') {
+                    $bookingDetails->update(['status' => 'cancelled']);
+                    $bookingDetails->refresh();
+                }
+
+                session()->flash('toast', [
+                    'type' => 'warning',
+                    'title' => 'QRIS Expired',
+                    'message' => 'Waktu pembayaran telah habis. Silakan buat pesanan baru.'
+                ]);
+            }
+        }
+
+        // Load data yang diperlukan untuk view check_booking_details
+        $data = $this->bookingService->getBookingDetailsWithGroupAndCapacity([
+            'booking_trx_id' => $bookingDetails->booking_trx_id,
+        ]);
+
+        if (!$data) {
+            return redirect()->route('front.check_booking')->withErrors(['error' => 'Unable to load booking details']);
+        }
+
+        // Return view langsung, BUKAN redirect ke booking_finished
+        return view('booking.check_booking_details', $data);
     }
 }

@@ -610,69 +610,185 @@ if ($cap < 1) $cap=1;
     </main>
 
     @else
-    {{-- PENDING STATE --}}
+    {{-- UNPAID STATE (PENDING/EXPIRED) - COMPACT DESIGN --}}
     <x-navbar />
-    <main class="flex flex-col h-full items-center justify-center px-4 md:px-6 lg:px-8 py-16">
-        <div class="flex flex-col gap-6 text-center max-w-2xl">
-            <div class="flex items-center justify-center gap-2 text-sm">
-                <p class="font-medium text-slate-600">Beranda</p>
-                <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
-                </svg>
-                <p class="font-semibold text-emerald-600">Pesanan Saya</p>
-            </div>
-            <h1 class="font-bold text-3xl text-slate-900">
-                Detail Pesanan Kamu
-            </h1>
+    <main class="flex flex-col w-full max-w-4xl mx-auto px-4 md:px-6 lg:px-8 py-8 gap-6">
+        {{-- Breadcrumb --}}
+        <div class="flex items-center gap-2 text-sm">
+            <p class="font-medium text-slate-600">Beranda</p>
+            <x-heroicon-s-chevron-right class="w-4 h-4 text-slate-400" />
+            <p class="font-semibold text-emerald-600">Detail Pesanan</p>
         </div>
 
-        <div class="w-full max-w-2xl mt-8 bg-white rounded-3xl border border-slate-200 overflow-hidden">
-            {{-- Header --}}
-            <div class="relative px-6 py-10 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white overflow-hidden">
-                <img src="{{ asset('assets/images/backgrounds/header-lines-bg.svg') }}" class="absolute inset-0 w-full h-full object-cover opacity-20" alt="background">
-                <div class="relative text-center">
-                    <p class="text-sm font-medium text-emerald-100 mb-2">
-                        ID Pemesanan
-                    </p>
-                    <p class="text-3xl font-bold">
-                        {{ $bookingDetails->booking_trx_id }}
-                    </p>
+        {{-- Status Banner --}}
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="relative px-6 py-6 {{ $qrisExpired ? 'bg-gradient-to-br from-red-500 to-red-600' : 'bg-gradient-to-br from-amber-500 to-amber-600' }} text-white">
+                <img src="{{ asset('assets/images/backgrounds/header-lines-bg-small.svg') }}" class="absolute inset-0 w-full h-full object-cover opacity-20" alt="background">
+                <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        @if($qrisExpired)
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                            <x-heroicon-s-x-circle class="w-7 h-7" />
+                        </div>
+                        @else
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                            <x-heroicon-s-clock class="w-7 h-7 animate-pulse" />
+                        </div>
+                        @endif
+                        <div>
+                            <p class="text-white/90 text-sm font-medium">Status Pembayaran</p>
+                            <p class="font-bold text-xl">{{ $statusText }}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-start sm:items-end gap-1">
+                        <p class="text-white/80 text-xs font-medium">ID Pemesanan</p>
+                        <p class="font-bold text-lg font-mono">{{ $bookingDetails->booking_trx_id }}</p>
+                    </div>
                 </div>
             </div>
 
-            {{-- Content --}}
-            <div class="p-8 space-y-6 text-center">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 text-white">
-                    <x-heroicon-s-clock class="w-5 h-5" />
-                    <p class="font-semibold text-sm">
-                        Menunggu Pembayaran
-                    </p>
-                </div>
-
-                <div class="space-y-3">
-                    <p class="font-bold text-2xl text-slate-900">
-                        Akses langganan tertunda
-                    </p>
-                    <p class="text-base text-slate-600">
-                        Pesanan kamu sedang diproses. Selesaikan pembayaran untuk mengaktifkan langganan.
-                    </p>
-                </div>
-
-                @if(optional($bookingDetails)->qris_url)
-                <div class="space-y-4 pt-4">
-                    <div class="inline-block p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border-2 border-emerald-200">
-                        <img src="{{ $bookingDetails->qris_url }}" alt="QR Code" class="w-64 h-64 object-contain">
+            {{-- Status Message --}}
+            <div class="p-6 {{ $qrisExpired ? 'bg-red-50 border-t-2 border-red-200' : 'bg-amber-50 border-t-2 border-amber-200' }}">
+                @if($qrisExpired)
+                <div class="flex items-start gap-3">
+                    <x-heroicon-s-exclamation-triangle class="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                    <div class="space-y-1">
+                        <p class="font-bold text-base text-red-900">QR Code Pembayaran Telah Expired</p>
+                        <p class="text-sm text-red-700">Waktu pembayaran telah habis. Silakan buat pesanan baru untuk melanjutkan langganan.</p>
                     </div>
-                    <div class="space-y-2">
-                        <p class="font-bold text-lg text-slate-900">Scan QR untuk Pembayaran</p>
-                        <p class="text-sm text-slate-600">Gunakan aplikasi pembayaran digital kamu.</p>
+                </div>
+                @else
+                <div class="flex items-start gap-3">
+                    <x-heroicon-s-information-circle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div class="space-y-1">
+                        <p class="font-bold text-base text-amber-900">Menunggu Pembayaran</p>
+                        <p class="text-sm text-amber-700">Selesaikan pembayaran sebelum {{ optional($bookingDetails->qris_expires_at)->locale('id')->isoFormat('D MMM Y, HH:mm') ?? 'waktu habis' }} untuk mengaktifkan langganan.</p>
                     </div>
-                    <a href="{{ $bookingDetails->qris_url }}" download class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
-                        <x-heroicon-s-arrow-down-tray class="w-5 h-5" />
-                        Unduh QR Code
+                </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {{-- QR Code Section --}}
+            <div class="lg:col-span-2 space-y-6">
+                @if(!$qrisExpired && optional($bookingDetails)->qris_url)
+                <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                    <h2 class="font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                        <x-heroicon-s-qr-code class="w-5 h-5 text-emerald-600" />
+                        Scan untuk Bayar
+                    </h2>
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-white border-2 border-emerald-200">
+                            <img src="{{ $bookingDetails->qris_url }}" alt="QR Code" class="w-56 h-56 object-contain" id="qris-image">
+                        </div>
+                        <div class="text-center space-y-2">
+                            <p class="font-semibold text-base text-slate-900">{{ $issuerLabel }}</p>
+                            <p class="text-sm text-slate-600">Gunakan aplikasi pembayaran digitalmu</p>
+                        </div>
+                        <a href="{{ $bookingDetails->qris_url }}" download class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition active:scale-95">
+                            <x-heroicon-s-arrow-down-tray class="w-5 h-5" />
+                            Unduh QR Code
+                        </a>
+                    </div>
+
+                    {{-- Auto-refresh status --}}
+                    <div class="mt-6 pt-6 border-t border-slate-200">
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                                <p class="text-sm text-slate-700 font-medium">Status akan otomatis diperbarui setelah pembayaran</p>
+                            </div>
+                            <button onclick="window.location.reload()" class="px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+                                <x-heroicon-s-arrow-path class="w-4 h-4 inline-block" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                @elseif($qrisExpired)
+                <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-red-100 flex items-center justify-center mb-4">
+                        <x-heroicon-s-clock class="w-10 h-10 text-red-600" />
+                    </div>
+                    <h3 class="font-bold text-xl text-slate-900 mb-2">QR Code Tidak Tersedia</h3>
+                    <p class="text-slate-600 mb-6">Waktu pembayaran telah habis. Buat pesanan baru untuk mendapatkan QR code.</p>
+                    <a href="{{ route('front.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+                        <x-heroicon-s-shopping-cart class="w-5 h-5" />
+                        Buat Pesanan Baru
                     </a>
                 </div>
                 @endif
+            </div>
+
+            {{-- Order Summary Sidebar --}}
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 sticky top-6">
+                    <h2 class="font-bold text-lg text-slate-900">Ringkasan Pesanan</h2>
+
+                    {{-- Product Info Compact --}}
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-white ring-2 ring-emerald-100 shrink-0">
+                                @if($prod && $prod->photo)
+                                <img src="{{ Storage::url($prod->photo) }}" class="w-full h-full object-contain" alt="logo">
+                                @else
+                                <img src="{{ asset('assets/images/icons/receipt-grey.svg') }}" class="w-full h-full object-contain" alt="logo">
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-bold text-base text-slate-900 truncate">{{ $prod->name ?? 'Produk' }}</p>
+                                <p class="text-sm text-emerald-700 font-semibold">Rp {{ number_format($perPerson, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">
+                            <x-heroicon-s-clock class="w-4 h-4" />
+                            {{ $durValue }} {{ \App\Support\LocaleHelper::durationUnit($durUnit) }}
+                        </div>
+                    </div>
+
+                    {{-- Customer Data Compact --}}
+                    <div class="space-y-2">
+                        <h3 class="font-semibold text-sm text-slate-700">Data Pemesan</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-sm">
+                                <x-heroicon-s-user class="w-4 h-4 text-slate-400" />
+                                <span class="text-slate-900 font-medium truncate">{{ $bookingDetails->name ?? '-' }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <x-heroicon-s-envelope class="w-4 h-4 text-slate-400" />
+                                <span class="text-slate-900 font-medium truncate">{{ $bookingDetails->email ?? '-' }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <x-heroicon-s-phone class="w-4 h-4 text-slate-400" />
+                                <span class="text-slate-900 font-medium">{{ $bookingDetails->phone ?? '-' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Price Summary --}}
+                    <div class="pt-4 border-t border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-slate-600">Harga Produk</span>
+                            <span class="font-semibold text-slate-900">Rp {{ number_format($originalPrice, 0, ',', '.') }}</span>
+                        </div>
+                        @if($originalPrice != $perPerson)
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-red-600">Diskon</span>
+                            <span class="font-semibold text-red-600">-Rp {{ number_format($originalPrice - $perPerson, 0, ',', '.') }}</span>
+                        </div>
+                        @endif
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+                            <span class="font-bold text-base text-slate-900">Total</span>
+                            <span class="font-bold text-lg text-emerald-600">Rp {{ number_format((int)(optional($bookingDetails)->total_amount ?? 0), 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+
+                    {{-- Payment Method --}}
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-emerald-600 text-white">
+                        <span class="font-semibold text-sm">Metode</span>
+                        <span class="font-bold text-sm">{{ $issuerLabel }}</span>
+                    </div>
+                </div>
             </div>
         </div>
     </main>

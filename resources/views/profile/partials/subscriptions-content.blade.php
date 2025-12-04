@@ -33,6 +33,7 @@
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="all">Semua</button>
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="paid">Lunas</button>
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="unpaid">Belum Lunas</button>
+                    <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="expired">Expired</button>
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="cancelled">Dibatalkan</button>
                 </div>
                 <span class="text-sm text-patungan-grey font-medium">{{ $subscriptions->count() }} langganan ditemukan</span>
@@ -41,71 +42,79 @@
             <div class="space-y-4" id="subscription-list">
                 @foreach($subscriptions as $s)
                 @php
+                // TASK-001 FIX: Hierarchical status checking - Cancelled > Paid > Expired > Unpaid
                 $status = 'unpaid';
                 $statusText = 'Belum Lunas';
                 $statusClasses = 'bg-yellow-100 text-yellow-800';
 
-                if (!empty($s->status)) {
-                if ($s->status == 'paid') {
-                $status = 'paid';
-                $statusText = 'Lunas';
-                $statusClasses = 'bg-green-100 text-green-800';
-                } elseif ($s->status == 'cancelled') {
+                // Priority 1: Check if cancelled
+                if (!empty($s->status) && $s->status == 'cancelled') {
                 $status = 'cancelled';
                 $statusText = 'Dibatalkan';
                 $statusClasses = 'bg-red-100 text-red-800';
                 }
-                } elseif ($s->is_paid) {
+                // Priority 2: Check if paid (either is_paid flag or status field)
+                elseif ($s->is_paid || (!empty($s->status) && $s->status == 'paid')) {
                 $status = 'paid';
                 $statusText = 'Lunas';
                 $statusClasses = 'bg-green-100 text-green-800';
                 }
-                @endphp
+                // Priority 3: Check if QRIS expired (unpaid + qris_expires_at < now)
+                    elseif (!$s->is_paid && $s->qris_expires_at && now()->isAfter($s->qris_expires_at)) {
+                    $status = 'expired';
+                    $statusText = 'Expired';
+                    $statusClasses = 'bg-gray-100 text-gray-800';
+                    }
+                    // Priority 4: Everything else is unpaid (default)
+                    @endphp <form method="POST" action="{{ route('front.check_booking_details') }}"
+                        class="subscription-card group"
+                        data-status="{{ $status }}">
+                        @csrf
+                        <input type="hidden" name="booking_trx_id" value="{{ $s->booking_trx_id }}">
+                        <input type="hidden" name="phone" value="{{ $s->phone ?? auth()->user()->phone }}">
 
-                <form method="POST" action="{{ route('front.check_booking_details') }}"
-                    class="subscription-card group"
-                    data-status="{{ $status }}">
-                    @csrf
-                    <input type="hidden" name="booking_trx_id" value="{{ $s->booking_trx_id }}">
-                    <input type="hidden" name="phone" value="{{ $s->phone ?? auth()->user()->phone }}">
-
-                    <button type="submit" class="w-full text-left rounded-2xl border border-patungan-border bg-white hover:border-patungan-green hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-patungan-green/50 transition-all duration-300 group-hover:-translate-y-1 overflow-hidden p-0">
-                        {{-- Bagian Atas: No Pesanan & Status --}}
-                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 px-4 py-3 sm:px-5 bg-slate-50 border-b border-patungan-border">
-                            <div class="flex flex-col items-start gap-2">
-                                <span class="text-sm font-semibold text-patungan-grey">No Pesanan:</span>
-                                <span class="text-sm font-bold text-patungan-black">{{ $s->booking_trx_id }}</span>
-                            </div>
-                            <span class="text-xs font-bold px-3 py-1.5 rounded-full self-start sm:self-center {{ $statusClasses }}">{{ $statusText }}</span>
-                        </div>
-
-                        {{-- Bagian Bawah: Detail Produk dengan Ikon --}}
-                        <div class="flex items-center justify-between gap-4 p-4 sm:p-5">
-                            <div class="flex-grow min-w-0 space-y-[4px]">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                        <path fill="currentColor" d="M22 3H2v6h1v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9h1zM4 5h16v2H4zm15 15H5V9h14zM9 11h6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2" />
-                                    </svg>
-                                    <p class="font-bold text-base sm:text-lg text-patungan-black truncate" title="{{ $s->product->name ?? 'Produk' }}">{{ $s->product->name ?? 'Produk' }}</p>
+                        <button type="submit" class="w-full text-left rounded-2xl border border-patungan-border bg-white hover:border-patungan-green hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-patungan-green/50 transition-all duration-300 group-hover:-translate-y-1 overflow-hidden p-0">
+                            {{-- Bagian Atas: No Pesanan & Status --}}
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 px-4 py-3 sm:px-5 bg-slate-50 border-b border-patungan-border">
+                                <div class="flex flex-col items-start gap-2">
+                                    <span class="text-sm font-semibold text-patungan-grey">No Pesanan:</span>
+                                    <span class="text-sm font-bold text-patungan-black">{{ $s->booking_trx_id }}</span>
                                 </div>
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M403.29 32H280.36a14.46 14.46 0 0 0-10.2 4.2L24.4 281.9a28.85 28.85 0 0 0 0 40.7l117 117a28.86 28.86 0 0 0 40.71 0L427.8 194a14.46 14.46 0 0 0 4.2-10.2v-123A28.66 28.66 0 0 0 403.29 32" />
-                                        <path fill="currentColor" d="M352 144a32 32 0 1 1 32-32a32 32 0 0 1-32 32" />
-                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="m230 480l262-262a13.8 13.8 0 0 0 4-10V80" />
-                                    </svg>
-                                    <p class="text-sm sm:text-base text-patungan-grey font-medium">Rp {{ number_format($s->total_amount, 0, ',', '.') }} / {{ $s->duration }} Bulan</p>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="text-xs font-bold px-3 py-1.5 rounded-full {{ $statusClasses }}">{{ $statusText }}</span>
+                                    @if($status === 'unpaid')
+                                    <span class="text-xs text-patungan-grey italic">Klik untuk cek status</span>
+                                    @endif
                                 </div>
                             </div>
 
-                            <div class="">
-                                <img loading="lazy" class="max-h-[39px] lg:max-h-[35px]" src="{{ asset('assets/images/logos/' . Str::slug($s->product->name ?? '') . '.png') }}"
-                                    alt="{{ Str::lower($s->product->name ?? '') }}">
+                            {{-- Bagian Bawah: Detail Produk dengan Ikon --}}
+                            <div class="flex items-center justify-between gap-4 p-4 sm:p-5">
+                                <div class="flex-grow min-w-0 space-y-[4px]">
+                                    <div class="flex items-center gap-3">
+                                        <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                            <path fill="currentColor" d="M22 3H2v6h1v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9h1zM4 5h16v2H4zm15 15H5V9h14zM9 11h6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2" />
+                                        </svg>
+                                        <p class="font-bold text-base sm:text-lg text-patungan-black truncate" title="{{ $s->product->name ?? 'Produk' }}">{{ $s->product->name ?? 'Produk' }}</p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <svg class="w-5 h-5 text-patungan-grey flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M403.29 32H280.36a14.46 14.46 0 0 0-10.2 4.2L24.4 281.9a28.85 28.85 0 0 0 0 40.7l117 117a28.86 28.86 0 0 0 40.71 0L427.8 194a14.46 14.46 0 0 0 4.2-10.2v-123A28.66 28.66 0 0 0 403.29 32" />
+                                            <path fill="currentColor" d="M352 144a32 32 0 1 1 32-32a32 32 0 0 1-32 32" />
+                                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="m230 480l262-262a13.8 13.8 0 0 0 4-10V80" />
+                                        </svg>
+                                        <p class="text-sm sm:text-base text-patungan-grey font-medium">Rp {{ number_format($s->total_amount, 0, ',', '.') }} / {{ $s->duration }} Bulan</p>
+                                    </div>
+                                </div>
+
+                                <div class="">
+                                    <img loading="lazy" class="max-h-[39px] lg:max-h-[35px]" src="{{ asset('assets/images/logos/' . Str::slug($s->product->name ?? '') . '.png') }}"
+                                        alt="{{ Str::lower($s->product->name ?? '') }}">
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                </form>
-                @endforeach
+                        </button>
+                    </form>
+                    @endforeach
             </div>
 
             {{-- Pagination --}}

@@ -488,20 +488,18 @@
                         <ul class="text-sm text-slate-600 space-y-2">
                             <li class="flex items-start gap-2">
                                 <span class="text-emerald-500 mt-0.5">•</span>
-                                <span>Email konfirmasi otomatis dikirim ke
-                                    {{ $prefill['email'] ?? 'email Anda' }}.</span>
+                                <span>Email konfirmasi otomatis dikirim ke {{ $prefill['email'] ?? 'email Anda' }}.</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-emerald-500 mt-0.5">•</span>
-                                <span>Admin juga menerima notifikasi di panel Filament.</span>
+                                <span>Kami akan kirim detail akun ke WhatsApp {{ $subscription->phone ?? ($prefill['phone'] ?? 'kamu') }}.</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-emerald-500 mt-0.5">•</span>
-                                <span>Kamu dapat melihat detail langganan di menu profil.</span>
+                                <span>Kamu bisa melihat detail langganan di menu Profil.</span>
                             </li>
                         </ul>
                     </div>
-
                 </div>
             </aside>
 
