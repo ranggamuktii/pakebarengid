@@ -176,25 +176,27 @@ $showPromoBanner = true;
             <div class="flex items-center gap-3 md:gap-6">
                 @guest
                 <div class="items-center hidden gap-6 lg:flex">
-                    @if (Route::has('login'))
-                    <a href="{{ route('login') }}"
-                        class="text-lg font-semibold transition-colors text-patungan-grey hover:text-patungan-black">Masuk</a>
-                    @endif
-                    @if (Route::has('register'))
-                    <a href="{{ route('register') }}"
-                        class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-9 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
-                        <span class="font-bold text-[#161616]">Daftar</span>
+                    <a href="{{ route('oauth.google.redirect') }}"
+                        class="flex items-center justify-center rounded-full border border-patungan-border bg-white h-[60px] px-6 hover:border-patungan-orange hover:bg-patungan-orange/5 transition-all duration-300">
+                        <img src="{{ asset('assets/images/icons/google.svg') }}" alt="Google" class="w-5 h-5 mr-2.5" aria-hidden="true">
+                        <span class="font-bold text-[#161616]">Masuk dengan Google</span>
                     </a>
-                    @endif
                 </div>
                 @endguest
 
                 @auth
                 <div class="relative hidden lg:block">
                     <button id="profile-button" type="button"
-                        class="flex items-center justify-center w-12 h-12 transition-colors duration-200 border-2 rounded-full border-patungan-border hover:border-patungan-orange"
-                        style="background-color: {{ $color }};" aria-haspopup="menu" aria-expanded="false">
-                        <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
+                        class="flex items-center gap-3 px-3 py-2 transition-all duration-300 ease-in-out border-2 rounded-full border-patungan-border hover:border-patungan-green/40 hover:bg-gray-50/50 hover:scale-[1.02] hover:shadow-md hover:shadow-patungan-green/10 cursor-pointer"
+                        aria-haspopup="menu" aria-expanded="false">
+                        @if($user->avatar)
+                        <img src="{{ $user->avatar }}" alt="{{ $user->name }}" class="w-8 h-8 rounded-full object-cover">
+                        @else
+                        <div class="flex items-center justify-center w-8 h-8 rounded-full" style="background-color: {{ $color }};">
+                            <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
+                        </div>
+                        @endif
+                        <span class="font-semibold text-patungan-black pr-1">{{ $displayName }}</span>
                     </button>
 
                     <div id="profile-menu"
@@ -221,7 +223,7 @@ $showPromoBanner = true;
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit"
-                                    class="flex items-center w-full gap-3 px-3 py-2 transition-colors rounded-lg text-patungan-grey hover:bg-red-50 hover:text-red-600">
+                                    class="flex items-center w-full gap-3 px-3 py-2 cursor-pointer transition-colors rounded-lg text-patungan-grey hover:bg-red-50 hover:text-red-600">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -276,21 +278,27 @@ $showPromoBanner = true;
 
         @guest
         <div class="flex flex-col space-y-3">
-            @if (Route::has('login'))
-            <a href="{{ route('login') }}"
-                class="flex items-center justify-center rounded-full h-14 font-bold text-lg text-[#161616] hover:bg-gray-100 transition-colors">Login</a>
-            @endif
-            @if (Route::has('register'))
-            <a href="{{ route('register') }}"
-                class="flex items-center justify-center font-bold text-white transition-all duration-300 rounded-full bg-patungan-orange h-14 hover:bg-opacity-90">Register</a>
-            @endif
+            <a href="{{ route('oauth.google.redirect') }}"
+                class="flex items-center justify-center rounded-full h-14 font-bold text-lg text-white transition-all duration-300 bg-patungan-orange hover:bg-opacity-90">
+                <img src="{{ asset('assets/images/icons/google.svg') }}" alt="Google" class="w-5 h-5 mr-2.5" aria-hidden="true">
+                Masuk dengan Google
+            </a>
         </div>
         @endguest
 
         @auth
         <div class="flex flex-col space-y-1">
             <a href="{{ route('profile.edit') }}"
-                class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">{{ $displayName }}</a>
+                class="flex items-center gap-3 px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">
+                @if($user->avatar)
+                <img src="{{ $user->avatar }}" alt="{{ $user->name }}" class="w-6 h-6 rounded-full object-cover">
+                @else
+                <div class="flex items-center justify-center w-6 h-6 rounded-full" style="background-color: {{ $color }};">
+                    <span class="text-sm font-bold text-white select-none">{{ $initials }}</span>
+                </div>
+                @endif
+                <span>{{ $displayName }}</span>
+            </a>
             <a href="{{ route('subscriptions.index') }}"
                 class="block px-4 py-3 font-semibold transition-colors rounded-lg text-patungan-grey hover:text-patungan-black hover:bg-patungan-orange/5">Pesanan
                 Saya</a>
@@ -299,7 +307,7 @@ $showPromoBanner = true;
             <form method="POST" action="{{ route('logout') }}" class="block">
                 @csrf
                 <button type="submit"
-                    class="w-full px-4 py-3 font-semibold text-left transition-colors rounded-lg text-patungan-grey hover:text-red-600 hover:bg-red-50">Logout</button>
+                    class="w-full px-4 py-3 cursor-pointer font-semibold text-left transition-colors rounded-lg text-patungan-grey hover:text-red-600 hover:bg-red-50">Logout</button>
             </form>
         </div>
         @endauth

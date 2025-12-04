@@ -12,7 +12,7 @@ class EmailVerificationNotificationController extends Controller
         $user = $request->user();
 
         if (!$user) {
-            return to_route('login');
+            return to_route('front.index')->with('alert', 'Silakan login dengan Google.');
         }
 
         if ($user->hasVerifiedEmail()) {

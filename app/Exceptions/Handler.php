@@ -27,6 +27,6 @@ class Handler extends ExceptionHandler
             return response()->json(['message' => 'Silakan login untuk melanjutkan.'], 401);
         }
 
-        return redirect()->guest(route('login'))->with('alert', 'Silakan login untuk melanjutkan.');
+        return redirect()->guest(route('front.index'))->with('alert', 'Silakan login dengan Google untuk melanjutkan.');
     }
 }

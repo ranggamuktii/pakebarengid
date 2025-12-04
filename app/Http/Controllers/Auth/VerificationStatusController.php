@@ -27,7 +27,7 @@ class VerificationStatusController extends Controller
                 }
             } else {
                 // Tidak login & tidak ada status → ke login
-                return to_route('login');
+                return to_route('front.index');
             }
         }
 

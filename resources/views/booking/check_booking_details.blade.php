@@ -716,14 +716,22 @@ if ($cap < 1) $cap=1;
                     <div class="mt-6 pt-6 border-t border-slate-200">
                         <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50">
                             <div class="flex items-center gap-3">
-                                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                                <p class="text-sm text-slate-700 font-medium">Status akan otomatis diperbarui setelah pembayaran</p>
+                                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="polling-indicator"></div>
+                                <p class="text-sm text-slate-700 font-medium" id="polling-status">Memeriksa status pembayaran...</p>
                             </div>
-                            <button onclick="window.location.reload()" class="px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
-                                <x-heroicon-s-arrow-path class="w-4 h-4 inline-block" />
+                            <button onclick="checkPaymentStatusNow()" id="manual-refresh-btn" class="px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition active:scale-95">
+                                <x-heroicon-s-arrow-path class="w-4 h-4 inline-block" id="refresh-icon" />
                             </button>
                         </div>
                     </div>
+
+                    {{-- Hidden data for polling --}}
+                    <div id="payment-polling-data"
+                        data-booking-trx="{{ $bookingDetails->booking_trx_id }}"
+                        data-phone="{{ $bookingDetails->phone }}"
+                        data-is-paid="{{ $bookingDetails->is_paid ? '1' : '0' }}"
+                        data-qris-expired="{{ $qrisExpired ? '1' : '0' }}"
+                        class="hidden"></div>
                 </div>
                 @elseif($qrisExpired)
                 <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
@@ -979,5 +987,161 @@ if ($cap < 1) $cap=1;
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
+
+        // ===== AUTO PAYMENT POLLING SYSTEM =====
+        const API_CHECK_URL = '{{ route("api.check_payment_status") }}';
+        let pollingInterval = null;
+        let pollingTimer = 3000; // Start at 3 seconds for fast response
+        const MAX_POLLING_INTERVAL = 10000; // Max 10 seconds
+        let consecutiveFailures = 0;
+
+        function checkPaymentStatusNow() {
+            const data = document.getElementById('payment-polling-data');
+            if (!data) return;
+
+            const bookingTrx = data.dataset.bookingTrx;
+            const phone = data.dataset.phone;
+            const isPaid = data.dataset.isPaid === '1';
+            const isExpired = data.dataset.qrisExpired === '1';
+
+            // Stop if already paid or expired
+            if (isPaid || isExpired) {
+                stopPolling('Pembayaran selesai');
+                return;
+            }
+
+            // Show loading state
+            updatePollingStatus('Memeriksa pembayaran...', true);
+
+            // Rotate refresh icon
+            const icon = document.getElementById('refresh-icon');
+            if (icon) {
+                icon.classList.add('animate-spin');
+            }
+
+            // Call backend to check payment status via Midtrans
+            fetch(API_CHECK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        booking_trx_id: bookingTrx,
+                        phone: phone
+                    })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success && result.is_paid) {
+                        // Payment successful! Reload to show success page
+                        showToast('success', 'Pembayaran berhasil! Memuat ulang halaman...');
+                        stopPolling('Pembayaran berhasil');
+                        setTimeout(() => window.location.reload(), 800);
+                    } else {
+                        // Still pending - continue polling
+                        consecutiveFailures = 0;
+                        updatePollingStatus('Menunggu pembayaran...', false);
+                        // Gradually increase polling interval
+                        pollingTimer = Math.min(MAX_POLLING_INTERVAL, pollingTimer + 500);
+                    }
+
+                    if (icon) {
+                        icon.classList.remove('animate-spin');
+                    }
+                })
+                .catch(error => {
+                    console.error('Polling error:', error);
+                    consecutiveFailures++;
+                    updatePollingStatus('Gagal memeriksa status', false);
+
+                    if (icon) {
+                        icon.classList.remove('animate-spin');
+                    }
+
+                    // Slow down polling on errors
+                    if (consecutiveFailures >= 3) {
+                        pollingTimer = MAX_POLLING_INTERVAL;
+                    }
+                });
+        }
+
+        function updatePollingStatus(message, isChecking) {
+            const statusEl = document.getElementById('polling-status');
+            const indicator = document.getElementById('polling-indicator');
+
+            if (statusEl) {
+                statusEl.textContent = message;
+            }
+
+            if (indicator) {
+                if (isChecking) {
+                    indicator.classList.add('animate-pulse', 'bg-blue-500');
+                    indicator.classList.remove('bg-emerald-500');
+                } else {
+                    indicator.classList.add('animate-pulse', 'bg-emerald-500');
+                    indicator.classList.remove('bg-blue-500');
+                }
+            }
+        }
+
+        function stopPolling(reason) {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+            }
+
+            const indicator = document.getElementById('polling-indicator');
+            if (indicator) {
+                indicator.classList.remove('animate-pulse');
+            }
+
+            updatePollingStatus(reason || 'Polling dihentikan', false);
+        }
+
+        function startPolling() {
+            const data = document.getElementById('payment-polling-data');
+            if (!data) return;
+
+            const isPaid = data.dataset.isPaid === '1';
+            const isExpired = data.dataset.qrisExpired === '1';
+
+            // Don't start polling if already paid or expired
+            if (isPaid || isExpired) {
+                stopPolling(isPaid ? 'Pembayaran selesai' : 'QRIS kadaluarsa');
+                return;
+            }
+
+            // Initial check
+            checkPaymentStatusNow();
+
+            // Set up interval polling
+            pollingInterval = setInterval(() => {
+                checkPaymentStatusNow();
+            }, pollingTimer);
+        }
+
+        // Start polling when page loads (only for unpaid pending orders)
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = document.getElementById('payment-polling-data');
+            if (data) {
+                const isPaid = data.dataset.isPaid === '1';
+                const isExpired = data.dataset.qrisExpired === '1';
+
+                if (!isPaid && !isExpired) {
+                    // Small delay before starting to let page fully load
+                    setTimeout(startPolling, 1000);
+                } else {
+                    stopPolling(isPaid ? 'Pembayaran selesai' : 'QRIS kadaluarsa');
+                }
+            }
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            stopPolling('Halaman ditutup');
+        });
     </script>
     @endpush

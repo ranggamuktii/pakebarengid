@@ -26,7 +26,7 @@ class EmailVerificationCodeController extends Controller
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
-            return redirect()->route('login');
+            return redirect()->route('front.index')->with('alert', 'Silakan login dengan Google.');
         }
 
         // Jika sudah verified, arahkan ke status (ini normal)
@@ -118,7 +118,7 @@ class EmailVerificationCodeController extends Controller
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);
             }
-            return redirect()->route('login');
+            return redirect()->route('front.index')->with('alert', 'Silakan login dengan Google.');
         }
 
         // Sudah verified

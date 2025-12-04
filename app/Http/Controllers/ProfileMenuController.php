@@ -20,7 +20,7 @@ class ProfileMenuController extends Controller
         if (!$user) {
             // Ini seharusnya tidak akan pernah terjadi karena ada middleware,
             // tapi ini adalah praktik yang baik.
-            return redirect()->route('login');
+            return redirect()->route('front.index')->with('alert', 'Silakan login dengan Google untuk mengakses profil.');
         }
 
         // NORMALISASI TAB + FALLBACK

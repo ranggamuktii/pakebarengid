@@ -680,9 +680,9 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                     }),
                 });
 
-                // Jika unauthenticated (401), redirect ke login
+                // Jika unauthenticated (401), redirect ke home dengan alert
                 if (response.status === 401) {
-                    window.location.href = '/login?alert=' + encodeURIComponent('Silakan login untuk melanjutkan.');
+                    window.location.href = '/?alert=' + encodeURIComponent('Silakan login dengan Google untuk melanjutkan.');
                     return;
                 }
 

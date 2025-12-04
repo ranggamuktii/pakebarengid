@@ -307,11 +307,11 @@ class BookingController extends Controller
     public function bookingStore(Product $product, Request $request, MidtransService $mid)
     {
         if (! Auth::check()) {
-            return redirect()->route('login')
+            return redirect()->route('front.index')
                 ->with('toast', [
                     'type' => 'warning',
                     'title' => 'Silakan login',
-                    'message' => 'Anda harus login sebelum memesan.',
+                    'message' => 'Silakan login dengan Google untuk melanjutkan.',
                 ]);
         }
 
@@ -812,5 +812,64 @@ class BookingController extends Controller
 
         // Return view langsung, BUKAN redirect ke booking_finished
         return view('booking.check_booking_details', $data);
+    }
+
+    /**
+     * API endpoint untuk polling payment status (real-time check)
+     * Digunakan di check_booking_details untuk auto-refresh status
+     */
+    public function checkPaymentStatusApi(Request $request)
+    {
+        $validated = $request->validate([
+            'booking_trx_id' => 'required|string',
+            'phone' => 'required|string',
+        ]);
+
+        // Get booking details
+        $bookingDetails = \App\Models\ProductSubscription::where('booking_trx_id', $validated['booking_trx_id'])
+            ->where('phone', $validated['phone'])
+            ->first();
+
+        if (!$bookingDetails) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Booking tidak ditemukan'
+            ], 404);
+        }
+
+        // Check payment status via Midtrans if not paid yet
+        if (!$bookingDetails->is_paid && $bookingDetails->gateway_order_id) {
+            try {
+                $midtransService = app(\App\Services\MidtransService::class);
+                $status = $midtransService->getStatus($bookingDetails->gateway_order_id);
+                $midtransService->syncFromStatus($bookingDetails, $status);
+
+                $txStatus = (string)($status->transaction_status ?? '');
+
+                // Finalize if payment settled
+                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                    $bookingService = app(\App\Services\BookingService::class);
+                    $bookingService->finalizePaidSubscription($bookingDetails, [
+                        'gateway_payment_type' => $status->payment_type ?? $bookingDetails->gateway_payment_type,
+                    ]);
+
+                    // Refresh to get updated data
+                    $bookingDetails->refresh();
+                }
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning('Failed to check payment in API polling', [
+                    'booking_trx_id' => $validated['booking_trx_id'],
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        // Return JSON response with updated status
+        return response()->json([
+            'success' => true,
+            'is_paid' => $bookingDetails->is_paid,
+            'qris_expired' => $bookingDetails->qris_expires_at && $bookingDetails->qris_expires_at->isPast(),
+            'status_message' => $bookingDetails->is_paid ? 'Pembayaran berhasil' : 'Menunggu pembayaran',
+        ]);
     }
 }

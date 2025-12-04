@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div id="verification-status" data-seconds="5" class="text-center flex flex-col items-center">
-        <meta http-equiv="refresh" content="5;url={{ route('login') }}">
+        <meta http-equiv="refresh" content="5;url={{ route('front.index') }}">
 
         <img src="{{ asset('assets/images/logos/square-logo.webp') }}" alt="logo pakebareng.id" class="w-12">
 
@@ -40,7 +40,7 @@
             </div>
         </div>
 
-        <a id="loginLink" href="{{ route('login') }}"
+        <a id="loginLink" href="{{ route('front.index') }}"
             class="mt-5 text-sm font-medium text-white bg-patungan-green/80 px-4 py-2 rounded-lg pointer-events-none opacity-60"
             aria-disabled="true">
             Pergi ke Login sekarang

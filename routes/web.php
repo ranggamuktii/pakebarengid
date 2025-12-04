@@ -82,6 +82,7 @@ Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.pro
 */
 
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
+    ->middleware('guest')
     ->name('oauth.google.redirect');
 
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
@@ -143,6 +144,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/check-booking/details', [BookingController::class, 'checkBookingDetails'])
         ->name('front.check_booking_details');
+
+    // API endpoint untuk polling payment status
+    Route::post('/api/check-payment-status', [BookingController::class, 'checkPaymentStatusApi'])
+        ->name('api.check_payment_status');
 
     Route::get('/booking/finished/{productSubscription}', [BookingController::class, 'bookingFinished'])
         ->name('front.booking_finished')

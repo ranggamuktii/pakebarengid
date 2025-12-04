@@ -18,43 +18,46 @@ use App\Http\Controllers\Auth\EmailVerificationCodeController;
 Route::get('verification/status', [VerificationStatusController::class, 'show'])
     ->name('verification.status');
 
-Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('register', [RegisteredUserController::class, 'store']);
-
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
-
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
-});
+// DISABLED: Routes login/register tradisional - Semua user login via Google OAuth
+// Route::middleware('guest')->group(function () {
+//     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+//     Route::post('register', [RegisteredUserController::class, 'store']);
+//
+//     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
+//     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+//
+//     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+//     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+//
+//     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+//     Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+// });
 
 Route::middleware('auth')->group(function () {
-    Route::get('verify-email', EmailVerificationPromptController::class)->name('verification.notice');
+    // OPTIONAL: Email verification routes (berjaga-jaga, tapi semua user Google otomatis verified)
+    // Route::get('verify-email', EmailVerificationPromptController::class)->name('verification.notice');
+    //
+    // Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+    //     ->middleware(['signed', 'throttle:6,1'])
+    //     ->name('verification.verify');
+    //
+    // Route::post('verify-email/code/send', [EmailVerificationCodeController::class, 'send'])
+    //     ->middleware('throttle:3,1')
+    //     ->name('verification.code.send');
+    //
+    // Route::get('verify-email/poll', function (Request $request) {
+    //     return response()->json(['verified' => $request->user()->hasVerifiedEmail()]);
+    // })->name('verification.poll');
+    //
+    // Route::post('verify-email/code/verify', [EmailVerificationCodeController::class, 'verify'])
+    //     ->middleware('throttle:10,1')
+    //     ->name('verification.code.verify');
+    //
+    // Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+    //     ->middleware('throttle:6,1')
+    //     ->name('verification.send');
 
-    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
-    Route::post('verify-email/code/send', [EmailVerificationCodeController::class, 'send'])
-        ->middleware('throttle:3,1') // 3x per menit
-        ->name('verification.code.send');
-
-    Route::get('verify-email/poll', function (Request $request) {
-        return response()->json(['verified' => $request->user()->hasVerifiedEmail()]);
-    })->name('verification.poll');
-
-    Route::post('verify-email/code/verify', [EmailVerificationCodeController::class, 'verify'])
-        ->middleware('throttle:10,1') // brute force guard tambahan
-        ->name('verification.code.verify');
-
-    Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware('throttle:6,1')
-        ->name('verification.send');
-
+    // Password & Confirm Password - Tetap aktif untuk keamanan
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])->name('password.confirm');
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
 

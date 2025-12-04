@@ -33,10 +33,10 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex items-center justify-between">
-            <a href="{{ route('login') }}"
-                class="text-sm font-medium text-patungan-green hover:underline">
-                Kembali ke Masuk
+        <div class=\"flex items-center justify-between\">
+            <a href=\"{{ route('front.index') }}\"
+                class=\"text-sm font-medium text-patungan-green hover:underline\">
+                Kembali ke Beranda
             </a>
 
             <x-primary-button>
