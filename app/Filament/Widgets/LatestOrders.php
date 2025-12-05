@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\ProductSubscription;
 use App\Models\Product;
+use App\Exports\OrdersExport;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Actions\ExportAction;
@@ -71,25 +72,19 @@ class LatestOrders extends TableWidget
             ])
             ->headerActions([
                 Action::make('export')
-                    ->label('Export Excel')
+                    ->label('Export to Excel')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
                     ->action(function () {
-                        return response()->streamDownload(function () {
-                            $query = $this->getQuery()->get();
-                            echo "ID Pesanan,Email,Produk,Harga,Status,Tanggal\n";
-                            foreach ($query as $record) {
-                                echo sprintf(
-                                    "%s,%s,%s,%s,%s,%s\n",
-                                    $record->booking_trx_id,
-                                    $record->user->email ?? '-',
-                                    $record->product->name ?? '-',
-                                    $record->total_amount,
-                                    $record->is_paid ? 'Paid' : 'Pending',
-                                    $record->created_at->format('Y-m-d H:i:s')
-                                );
-                            }
-                        }, 'orders-' . now()->format('Y-m-d') . '.csv');
+                        $data = OrdersExport::export($this->getQuery());
+                        $csv = OrdersExport::generateCSV($data);
+
+                        return response()->streamDownload(function () use ($csv) {
+                            echo $csv;
+                        }, 'orders-' . now()->format('Y-m-d-His') . '.csv', [
+                            'Content-Type' => 'text/csv',
+                            'Content-Disposition' => 'attachment; filename="orders-' . now()->format('Y-m-d-His') . '.csv"',
+                        ]);
                     }),
             ]);
     }
@@ -124,7 +119,9 @@ class LatestOrders extends TableWidget
                 ->label('Photo')
                 ->disk('public')
                 ->size(50)
-                ->circular(),
+                ->circular()
+                ->getStateUsing(fn(?ProductSubscription $record): ?string => $record?->product?->photo)
+                ->defaultImageUrl(url('/images/no-image.png')),
 
             // Booking ID
             TextColumn::make('booking_trx_id')

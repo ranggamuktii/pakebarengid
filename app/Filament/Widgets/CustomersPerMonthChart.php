@@ -17,20 +17,24 @@ use Filament\Widgets\ChartWidget;
  */
 class CustomersPerMonthChart extends ChartWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
+    protected static ?string $maxHeight = '300px';
+
     /**
      * Provide a heading for the widget shown above the chart.
-     *
-     * Overridden from ChartWidget which declares this method as public.
      */
     public function getHeading(): string
     {
-        return 'Customers per Month';
+        return '👥 Customer Growth';
+    }
+
+    public function getDescription(): ?string
+    {
+        return 'New customer registrations over the last 12 months';
     }
 
     /**
-     * Specify the chart type. A line chart is used to illustrate trends over
-     * time. The parent method is public, so we match the visibility here.
+     * Specify the chart type.
      */
     public function getType(): string
     {

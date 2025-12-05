@@ -5,54 +5,123 @@ namespace App\Filament\Widgets;
 use App\Models\ProductSubscription;
 use App\Models\User;
 use Carbon\Carbon;
-use Filament\Notifications\Notification;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Dashboard statistics widget.
- *
- * This widget aggregates key business metrics for the admin dashboard.
- * It displays the total revenue from paid subscriptions, the number of new
- * customers and orders created today, and the total number of customers in
- * the system. When new orders are detected, a notification is emitted via
- * Filament's notification system so that administrators are promptly
- * informed. This widget can be registered globally in the panel provider
- * to appear on the default dashboard page.
+ * Dashboard statistics widget with date range filtering.
  */
 class DashboardStats extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    public ?string $filter = 'today';
+
+    /**
+     * Define the filters for the stats widget.
+     */
+    protected function getFilters(): ?array
+    {
+        return [
+            'today' => 'Today',
+            'yesterday' => 'Yesterday',
+            'last_7_days' => 'Last 7 Days',
+            'last_30_days' => 'Last 30 Days',
+            'this_month' => 'This Month',
+            'last_month' => 'Last Month',
+        ];
+    }
+
+    /**
+     * Get the date range based on the selected filter.
+     * Returns current period and previous period for comparison.
+     */
+    protected function getDateRange(): array
+    {
+        $today = Carbon::today();
+
+        return match ($this->filter) {
+            'yesterday' => [
+                'start' => $today->copy()->subDay(),
+                'end' => $today->copy()->subDay()->endOfDay(),
+                'prev_start' => $today->copy()->subDays(2),
+                'prev_end' => $today->copy()->subDays(2)->endOfDay(),
+            ],
+            'last_7_days' => [
+                'start' => $today->copy()->subDays(6),
+                'end' => $today->copy()->endOfDay(),
+                'prev_start' => $today->copy()->subDays(13),
+                'prev_end' => $today->copy()->subDays(7)->endOfDay(),
+            ],
+            'last_30_days' => [
+                'start' => $today->copy()->subDays(29),
+                'end' => $today->copy()->endOfDay(),
+                'prev_start' => $today->copy()->subDays(59),
+                'prev_end' => $today->copy()->subDays(30)->endOfDay(),
+            ],
+            'this_month' => [
+                'start' => $today->copy()->startOfMonth(),
+                'end' => $today->copy()->endOfDay(),
+                'prev_start' => $today->copy()->subMonth()->startOfMonth(),
+                'prev_end' => $today->copy()->subMonth()->endOfMonth(),
+            ],
+            'last_month' => [
+                'start' => $today->copy()->subMonth()->startOfMonth(),
+                'end' => $today->copy()->subMonth()->endOfMonth(),
+                'prev_start' => $today->copy()->subMonths(2)->startOfMonth(),
+                'prev_end' => $today->copy()->subMonths(2)->endOfMonth(),
+            ],
+            default => [ // 'today'
+                'start' => $today,
+                'end' => $today->copy()->endOfDay(),
+                'prev_start' => $today->copy()->subDay(),
+                'prev_end' => $today->copy()->subDay()->endOfDay(),
+            ],
+        };
+    }
+
     /**
      * Calculate and return the statistical cards to display.
-     *
-     * @return array<int, Stat>
      */
     protected function getStats(): array
     {
-        $stats = Cache::remember('dashboard_stats', 60, function () {
-            $today = Carbon::today();
-            $startDate = $today->copy()->subDays(6);
-            $yesterday = $today->copy()->subDay();
+        $dateRange = $this->getDateRange();
+        $cacheKey = 'dashboard_stats_' . $this->filter;
 
-            // Aggregate values
-            $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
-            $revenueToday = ProductSubscription::where('is_paid', true)
-                ->whereDate('created_at', $today)
+        $stats = Cache::remember($cacheKey, 60, function () use ($dateRange) {
+            $startDate = $dateRange['start'];
+            $endDate = $dateRange['end'];
+            $prevStartDate = $dateRange['prev_start'];
+            $prevEndDate = $dateRange['prev_end'];
+
+            // Calculate revenue for current period
+            $revenue = ProductSubscription::where('is_paid', true)
+                ->whereBetween('created_at', [$startDate, $endDate])
                 ->sum('total_amount');
-            $revenueYesterday = ProductSubscription::where('is_paid', true)
-                ->whereDate('created_at', $yesterday)
+
+            // Calculate revenue for previous period
+            $prevRevenue = ProductSubscription::where('is_paid', true)
+                ->whereBetween('created_at', [$prevStartDate, $prevEndDate])
                 ->sum('total_amount');
 
-            $newOrders = ProductSubscription::whereDate('created_at', $today)->count();
-            $newOrdersYesterday = ProductSubscription::whereDate('created_at', $yesterday)->count();
+            // Calculate orders for current period
+            $orders = ProductSubscription::whereBetween('created_at', [$startDate, $endDate])
+                ->count();
 
-            $newCustomers = User::whereDate('created_at', $today)->count();
-            $newCustomersYesterday = User::whereDate('created_at', $yesterday)->count();
+            // Calculate orders for previous period
+            $prevOrders = ProductSubscription::whereBetween('created_at', [$prevStartDate, $prevEndDate])
+                ->count();
 
-            $totalCustomers = User::count();
+            // Calculate customers for current period
+            $customers = User::whereBetween('created_at', [$startDate, $endDate])
+                ->count();
+
+            // Calculate customers for previous period
+            $prevCustomers = User::whereBetween('created_at', [$prevStartDate, $prevEndDate])
+                ->count();
+
+            // Active subscriptions (global, not time-based)
             $activeSubscriptions = ProductSubscription::where('is_paid', true)
                 ->where(function ($q) {
                     $q->whereNull('qris_expires_at')
@@ -60,25 +129,25 @@ class DashboardStats extends StatsOverviewWidget
                 })
                 ->count();
 
-            // 7-day trends using grouped queries
+            // Calculate 7-day trends for chart
+            $chartStartDate = Carbon::today()->subDays(6);
+            $chartEndDate = Carbon::today()->endOfDay();
+
             $subscriptionsByDate = ProductSubscription::query()
-                ->selectRaw('DATE(created_at) as d, SUM(CASE WHEN is_paid = 1 THEN total_amount ELSE 0 END) as revenue, COUNT(*) as orders')
-                ->whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $today)
+                ->selectRaw('DATE(created_at) as d, SUM(CASE WHEN is_paid = 1 THEN total_amount ELSE 0 END) as revenue')
+                ->whereBetween('created_at', [$chartStartDate, $chartEndDate])
                 ->groupBy('d')
-                ->pluck('revenue', 'd',);
+                ->pluck('revenue', 'd');
 
             $ordersByDate = ProductSubscription::query()
                 ->selectRaw('DATE(created_at) as d, COUNT(*) as orders')
-                ->whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $today)
+                ->whereBetween('created_at', [$chartStartDate, $chartEndDate])
                 ->groupBy('d')
                 ->pluck('orders', 'd');
 
             $customersByDate = User::query()
                 ->selectRaw('DATE(created_at) as d, COUNT(*) as customers')
-                ->whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $today)
+                ->whereBetween('created_at', [$chartStartDate, $chartEndDate])
                 ->groupBy('d')
                 ->pluck('customers', 'd');
 
@@ -87,7 +156,7 @@ class DashboardStats extends StatsOverviewWidget
             $customersTrend = [];
 
             for ($i = 0; $i < 7; $i++) {
-                $date = $startDate->copy()->addDays($i)->toDateString();
+                $date = $chartStartDate->copy()->addDays($i)->toDateString();
                 $revenueTrend[] = (float) ($subscriptionsByDate[$date] ?? 0);
                 $ordersTrend[] = (int) ($ordersByDate[$date] ?? 0);
                 $customersTrend[] = (int) ($customersByDate[$date] ?? 0);
@@ -95,13 +164,11 @@ class DashboardStats extends StatsOverviewWidget
 
             return [
                 'revenue' => $revenue,
-                'revenueToday' => $revenueToday,
-                'revenueYesterday' => $revenueYesterday,
-                'newOrders' => $newOrders,
-                'newOrdersYesterday' => $newOrdersYesterday,
-                'newCustomers' => $newCustomers,
-                'newCustomersYesterday' => $newCustomersYesterday,
-                'totalCustomers' => $totalCustomers,
+                'prevRevenue' => $prevRevenue,
+                'orders' => $orders,
+                'prevOrders' => $prevOrders,
+                'customers' => $customers,
+                'prevCustomers' => $prevCustomers,
                 'activeSubscriptions' => $activeSubscriptions,
                 'revenueTrend' => $revenueTrend,
                 'ordersTrend' => $ordersTrend,
@@ -110,72 +177,85 @@ class DashboardStats extends StatsOverviewWidget
         });
 
         $revenue = $stats['revenue'];
-        $revenueToday = $stats['revenueToday'];
-        $revenueYesterday = $stats['revenueYesterday'];
-        $newOrders = $stats['newOrders'];
-        $newOrdersYesterday = $stats['newOrdersYesterday'];
-        $newCustomers = $stats['newCustomers'];
-        $newCustomersYesterday = $stats['newCustomersYesterday'];
-        $totalCustomers = $stats['totalCustomers'];
+        $prevRevenue = $stats['prevRevenue'];
+        $orders = $stats['orders'];
+        $prevOrders = $stats['prevOrders'];
+        $customers = $stats['customers'];
+        $prevCustomers = $stats['prevCustomers'];
         $activeSubscriptions = $stats['activeSubscriptions'];
         $revenueTrend = $stats['revenueTrend'];
         $ordersTrend = $stats['ordersTrend'];
         $customersTrend = $stats['customersTrend'];
 
         // Calculate percentage changes
-        $revenueChange = $revenueYesterday > 0
-            ? round((($revenueToday - $revenueYesterday) / $revenueYesterday) * 100, 1)
-            : 0;
-        $ordersChange = $newOrdersYesterday > 0
-            ? round((($newOrders - $newOrdersYesterday) / $newOrdersYesterday) * 100, 1)
-            : 0;
-        $customersChange = $newCustomersYesterday > 0
-            ? round((($newCustomers - $newCustomersYesterday) / $newCustomersYesterday) * 100, 1)
-            : 0;
+        $revenueChange = $prevRevenue > 0
+            ? round((($revenue - $prevRevenue) / $prevRevenue) * 100, 1)
+            : ($revenue > 0 ? 100 : 0);
 
-        // Format descriptions
-        $revDescription = abs($revenueChange) . '% ' . ($revenueChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
-        $revIcon = $revenueChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
-        $revColour = $revenueChange >= 0 ? 'success' : 'danger';
+        $ordersChange = $prevOrders > 0
+            ? round((($orders - $prevOrders) / $prevOrders) * 100, 1)
+            : ($orders > 0 ? 100 : 0);
 
-        $ordersDescription = abs($ordersChange) . '% ' . ($ordersChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
+        $customersChange = $prevCustomers > 0
+            ? round((($customers - $prevCustomers) / $prevCustomers) * 100, 1)
+            : ($customers > 0 ? 100 : 0);
+
+        // Format period label
+        $periodLabel = match ($this->filter) {
+            'today' => 'vs Yesterday',
+            'yesterday' => 'vs 2 Days Ago',
+            'last_7_days' => 'vs Previous 7 Days',
+            'last_30_days' => 'vs Previous 30 Days',
+            'this_month' => 'vs Last Month',
+            'last_month' => 'vs 2 Months Ago',
+            default => 'vs Yesterday',
+        };
+
+        // Format descriptions with percentage change
+        $revenueDesc = ($revenueChange >= 0 ? '+' : '') . $revenueChange . '% ' . $periodLabel;
+        $ordersDesc = ($ordersChange >= 0 ? '+' : '') . $ordersChange . '% ' . $periodLabel;
+        $customersDesc = ($customersChange >= 0 ? '+' : '') . $customersChange . '% ' . $periodLabel;
+
+        // Determine icons and colors
+        $revenueIcon = $revenueChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $revenueColor = $revenueChange >= 0 ? 'success' : 'danger';
+
         $ordersIcon = $ordersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
-        $ordersColour = $ordersChange >= 0 ? 'success' : 'danger';
+        $ordersColor = $ordersChange >= 0 ? 'success' : 'danger';
 
-        $customersDescription = abs($customersChange) . '% ' . ($customersChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
         $customersIcon = $customersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
-        $customersColour = $customersChange >= 0 ? 'success' : 'danger';
+        $customersColor = $customersChange >= 0 ? 'success' : 'danger';
 
         return [
             Stat::make('💰 Total Revenue', 'IDR ' . number_format($revenue, 0, ',', '.'))
-                ->description($revDescription)
-                ->descriptionIcon($revIcon)
+                ->description($revenueDesc)
+                ->descriptionIcon($revenueIcon)
                 ->chart($revenueTrend)
-                ->color($revColour)
+                ->color($revenueColor)
                 ->extraAttributes([
                     'class' => 'hover:scale-105 transition-transform',
                 ]),
 
-            Stat::make('📦 New Orders Today', $newOrders)
-                ->description($ordersDescription)
+            Stat::make('📦 Orders', $orders)
+                ->description($ordersDesc)
                 ->descriptionIcon($ordersIcon)
                 ->chart($ordersTrend)
-                ->color($ordersColour)
+                ->color($ordersColor)
                 ->extraAttributes([
                     'class' => 'hover:scale-105 transition-transform',
                 ]),
 
-            Stat::make('👥 New Customers Today', $newCustomers)
-                ->description($customersDescription)
+            Stat::make('👥 New Customers', $customers)
+                ->description($customersDesc)
                 ->descriptionIcon($customersIcon)
                 ->chart($customersTrend)
-                ->color($customersColour)
+                ->color($customersColor)
                 ->extraAttributes([
                     'class' => 'hover:scale-105 transition-transform',
                 ]),
 
             Stat::make('✅ Active Subscriptions', $activeSubscriptions)
-                ->description('Total paid & active')
+                ->description('Paid & active')
                 ->descriptionIcon('heroicon-o-check-badge')
                 ->color('info')
                 ->extraAttributes([
