@@ -141,7 +141,7 @@ class LatestOrders extends TableWidget
                 ->label('Customer')
                 ->searchable()
                 ->sortable()
-                ->description(fn(ProductSubscription $record): string => $record->user->email ?? '')
+                ->description(fn(?ProductSubscription $record): string => $record?->user?->email ?? '')
                 ->icon('heroicon-o-user-circle'),
 
             // Product name
@@ -150,7 +150,7 @@ class LatestOrders extends TableWidget
                 ->searchable()
                 ->sortable()
                 ->icon('heroicon-o-cube')
-                ->description(fn(ProductSubscription $record): string => $record->duration . ' days'),
+                ->description(fn(?ProductSubscription $record): string => ($record?->duration ?? 0) . ' days'),
 
             // Total price
             TextColumn::make('total_amount')
@@ -206,14 +206,14 @@ class LatestOrders extends TableWidget
                     'pending' => 'Pending',
                     default => $state,
                 })
-                ->visible(fn(ProductSubscription $record): bool => $record->is_paid),
+                ->visible(fn(?ProductSubscription $record): bool => $record?->is_paid ?? false),
 
             // Created date
             TextColumn::make('created_at')
                 ->label('Date')
                 ->dateTime('d M Y, H:i')
                 ->sortable()
-                ->description(fn(ProductSubscription $record): string => $record->created_at->diffForHumans())
+                ->description(fn(?ProductSubscription $record): string => $record?->created_at?->diffForHumans() ?? '')
                 ->icon('heroicon-o-clock'),
         ];
     }
