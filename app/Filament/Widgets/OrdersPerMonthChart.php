@@ -7,73 +7,128 @@ use Carbon\Carbon;
 use Filament\Widgets\ChartWidget;
 
 /**
- * Line chart widget that shows how many orders were created each month.
- *
- * The chart groups product subscriptions by the year and month of their
- * creation date and counts the number of records in each group. The data
- * returned conforms to the structure expected by Filament's ChartWidget
- * component. It displays a line chart labelled “Orders per Month”.
+ * Enhanced line chart widget showing orders and revenue per month.
  */
 class OrdersPerMonthChart extends ChartWidget
 {
+    protected static ?int $sort = 3;
+    protected static ?string $maxHeight = '300px';
+    protected static ?string $pollingInterval = '60s';
 
-    protected static ?int $sort = 2;
-    /**
-     * Provide a heading for the widget shown above the chart.
-     *
-     * This method overrides the parent ChartWidget::getHeading() method which
-     * is declared as public. In PHP, the visibility of an overridden method
-     * cannot be reduced. Declaring this method as public aligns the
-     * visibility with the parent class and avoids a fatal error.
-     */
     public function getHeading(): string
     {
-        return 'Orders per Month';
+        return '📊 Monthly Performance';
     }
 
-    /**
-     * Specify the chart type. The line chart highlights trends over time.
-     *
-     * Like getHeading(), this method needs to match the visibility of the
-     * parent method on ChartWidget. Declaring it public ensures that the
-     * signature remains compatible with the base class.
-     */
+    public function getDescription(): ?string
+    {
+        return 'Orders and revenue trends over the last 12 months';
+    }
+
     public function getType(): string
     {
         return 'line';
     }
 
-    /**
-     * Build the data array for the chart.
-     *
-     * @return array<string, mixed>
-     */
     protected function getData(): array
     {
-        // Group subscriptions by year-month and count them
-        $data = ProductSubscription::query()
+        $endDate = Carbon::now();
+        $startDate = $endDate->copy()->subMonths(11)->startOfMonth();
+
+        // Get orders and revenue by month
+        $monthlyData = ProductSubscription::query()
             ->whereNotNull('created_at')
-            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, 
+                        COUNT(*) as total_orders,
+                        SUM(CASE WHEN is_paid = 1 THEN total_amount ELSE 0 END) as total_revenue,
+                        SUM(CASE WHEN is_paid = 1 THEN 1 ELSE 0 END) as paid_orders")
             ->groupBy('month')
             ->orderBy('month')
-            ->pluck('total', 'month')
-            ->toArray();
+            ->get()
+            ->keyBy('month');
 
-        $labels = array_keys($data);
-        $values = array_values($data);
+        $labels = [];
+        $ordersData = [];
+        $revenueData = [];
+        $paidOrdersData = [];
+
+        for ($i = 0; $i < 12; $i++) {
+            $month = $startDate->copy()->addMonths($i)->format('Y-m');
+            $monthLabel = $startDate->copy()->addMonths($i)->format('M Y');
+
+            $labels[] = $monthLabel;
+            $ordersData[] = $monthlyData->get($month)->total_orders ?? 0;
+            $revenueData[] = ($monthlyData->get($month)->total_revenue ?? 0) / 1000000;
+            $paidOrdersData[] = $monthlyData->get($month)->paid_orders ?? 0;
+        }
 
         return [
             'datasets' => [
                 [
-                    'label' => 'Orders',
-                    'data' => $values,
-                    // Use a consistent primary colour for the line
-                    'borderColor' => '#298c47',
-                    'backgroundColor' => 'rgba(41, 140, 71, 0.3)',
+                    'label' => 'Total Orders',
+                    'data' => $ordersData,
+                    'borderColor' => 'rgb(59, 130, 246)',
+                    'backgroundColor' => 'rgba(59, 130, 246, 0.1)',
                     'fill' => true,
+                    'tension' => 0.4,
+                    'yAxisID' => 'y',
+                ],
+                [
+                    'label' => 'Paid Orders',
+                    'data' => $paidOrdersData,
+                    'borderColor' => 'rgb(34, 197, 94)',
+                    'backgroundColor' => 'rgba(34, 197, 94, 0.1)',
+                    'fill' => true,
+                    'tension' => 0.4,
+                    'yAxisID' => 'y',
+                ],
+                [
+                    'label' => 'Revenue (Million IDR)',
+                    'data' => $revenueData,
+                    'borderColor' => 'rgb(251, 146, 60)',
+                    'backgroundColor' => 'rgba(251, 146, 60, 0.1)',
+                    'fill' => true,
+                    'tension' => 0.4,
+                    'yAxisID' => 'y1',
                 ],
             ],
             'labels' => $labels,
+        ];
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'plugins' => [
+                'legend' => [
+                    'display' => true,
+                    'position' => 'bottom',
+                ],
+            ],
+            'scales' => [
+                'y' => [
+                    'type' => 'linear',
+                    'display' => true,
+                    'position' => 'left',
+                    'title' => [
+                        'display' => true,
+                        'text' => 'Orders Count',
+                    ],
+                ],
+                'y1' => [
+                    'type' => 'linear',
+                    'display' => true,
+                    'position' => 'right',
+                    'title' => [
+                        'display' => true,
+                        'text' => 'Revenue (Million IDR)',
+                    ],
+                    'grid' => [
+                        'drawOnChartArea' => false,
+                    ],
+                ],
+            ],
         ];
     }
 }

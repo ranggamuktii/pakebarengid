@@ -23,9 +23,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class DashboardStats extends StatsOverviewWidget
 {
+    protected static ?int $sort = 1;
 
-
-    protected static ?int $sort = 2;
     /**
      * Calculate and return the statistical cards to display.
      *
@@ -36,11 +35,30 @@ class DashboardStats extends StatsOverviewWidget
         $stats = Cache::remember('dashboard_stats', 60, function () {
             $today = Carbon::today();
             $startDate = $today->copy()->subDays(6);
+            $yesterday = $today->copy()->subDay();
 
             // Aggregate values
             $revenue = ProductSubscription::where('is_paid', true)->sum('total_amount');
+            $revenueToday = ProductSubscription::where('is_paid', true)
+                ->whereDate('created_at', $today)
+                ->sum('total_amount');
+            $revenueYesterday = ProductSubscription::where('is_paid', true)
+                ->whereDate('created_at', $yesterday)
+                ->sum('total_amount');
+
             $newOrders = ProductSubscription::whereDate('created_at', $today)->count();
+            $newOrdersYesterday = ProductSubscription::whereDate('created_at', $yesterday)->count();
+
             $newCustomers = User::whereDate('created_at', $today)->count();
+            $newCustomersYesterday = User::whereDate('created_at', $yesterday)->count();
+
+            $totalCustomers = User::count();
+            $activeSubscriptions = ProductSubscription::where('is_paid', true)
+                ->where(function ($q) {
+                    $q->whereNull('qris_expires_at')
+                        ->orWhere('qris_expires_at', '>', now());
+                })
+                ->count();
 
             // 7-day trends using grouped queries
             $subscriptionsByDate = ProductSubscription::query()
@@ -77,8 +95,14 @@ class DashboardStats extends StatsOverviewWidget
 
             return [
                 'revenue' => $revenue,
+                'revenueToday' => $revenueToday,
+                'revenueYesterday' => $revenueYesterday,
                 'newOrders' => $newOrders,
+                'newOrdersYesterday' => $newOrdersYesterday,
                 'newCustomers' => $newCustomers,
+                'newCustomersYesterday' => $newCustomersYesterday,
+                'totalCustomers' => $totalCustomers,
+                'activeSubscriptions' => $activeSubscriptions,
                 'revenueTrend' => $revenueTrend,
                 'ordersTrend' => $ordersTrend,
                 'customersTrend' => $customersTrend,
@@ -86,53 +110,77 @@ class DashboardStats extends StatsOverviewWidget
         });
 
         $revenue = $stats['revenue'];
+        $revenueToday = $stats['revenueToday'];
+        $revenueYesterday = $stats['revenueYesterday'];
         $newOrders = $stats['newOrders'];
+        $newOrdersYesterday = $stats['newOrdersYesterday'];
         $newCustomers = $stats['newCustomers'];
+        $newCustomersYesterday = $stats['newCustomersYesterday'];
+        $totalCustomers = $stats['totalCustomers'];
+        $activeSubscriptions = $stats['activeSubscriptions'];
         $revenueTrend = $stats['revenueTrend'];
         $ordersTrend = $stats['ordersTrend'];
         $customersTrend = $stats['customersTrend'];
 
-        // Calculate changes between the first and last points in the trend
-        $revChange = $revenueTrend[6] - $revenueTrend[0];
-        $ordersChange = $ordersTrend[6] - $ordersTrend[0];
-        $customersChange = $customersTrend[6] - $customersTrend[0];
+        // Calculate percentage changes
+        $revenueChange = $revenueYesterday > 0
+            ? round((($revenueToday - $revenueYesterday) / $revenueYesterday) * 100, 1)
+            : 0;
+        $ordersChange = $newOrdersYesterday > 0
+            ? round((($newOrders - $newOrdersYesterday) / $newOrdersYesterday) * 100, 1)
+            : 0;
+        $customersChange = $newCustomersYesterday > 0
+            ? round((($newCustomers - $newCustomersYesterday) / $newCustomersYesterday) * 100, 1)
+            : 0;
 
-        // Format descriptions and determine icons/colours based on change direction
-        $revDescription = number_format(abs($revChange)) . ' ' . ($revChange >= 0 ? 'increase' : 'decrease');
-        $revIcon      = $revChange      >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
-        $revColour = $revChange >= 0 ? 'success' : 'danger';
+        // Format descriptions
+        $revDescription = abs($revenueChange) . '% ' . ($revenueChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
+        $revIcon = $revenueChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $revColour = $revenueChange >= 0 ? 'success' : 'danger';
 
-        $ordersDescription = number_format(abs($ordersChange)) . ' ' . ($ordersChange >= 0 ? 'increase' : 'decrease');
-        $ordersIcon   = $ordersChange   >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+        $ordersDescription = abs($ordersChange) . '% ' . ($ordersChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
+        $ordersIcon = $ordersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
         $ordersColour = $ordersChange >= 0 ? 'success' : 'danger';
 
-        $customersDescription = number_format(abs($customersChange)) . ' ' . ($customersChange >= 0 ? 'increase' : 'decrease');
+        $customersDescription = abs($customersChange) . '% ' . ($customersChange >= 0 ? 'increase' : 'decrease') . ' from yesterday';
         $customersIcon = $customersChange >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
         $customersColour = $customersChange >= 0 ? 'success' : 'danger';
 
         return [
-            Stat::make('Revenue', 'IDR ' . number_format($revenue, 0, ',', '.'))
+            Stat::make('💰 Total Revenue', 'IDR ' . number_format($revenue, 0, ',', '.'))
                 ->description($revDescription)
                 ->descriptionIcon($revIcon)
                 ->chart($revenueTrend)
-                ->color($revColour),
+                ->color($revColour)
+                ->extraAttributes([
+                    'class' => 'hover:scale-105 transition-transform',
+                ]),
 
-            Stat::make('New Customers', $newCustomers)
-                ->description($customersDescription)
-                ->descriptionIcon($customersIcon)
-                ->chart($customersTrend)
-                ->color($customersColour),
-
-            Stat::make('New Orders', $newOrders)
+            Stat::make('📦 New Orders Today', $newOrders)
                 ->description($ordersDescription)
                 ->descriptionIcon($ordersIcon)
                 ->chart($ordersTrend)
-                ->color($ordersColour),
+                ->color($ordersColour)
+                ->extraAttributes([
+                    'class' => 'hover:scale-105 transition-transform',
+                ]),
 
-            // Stat::make('Total Customers', $totalCustomers)
-            //     ->description('All registered customers')
-            //     ->descriptionIcon('heroicon-o-users')
-            //     ->color('primary'),
+            Stat::make('👥 New Customers Today', $newCustomers)
+                ->description($customersDescription)
+                ->descriptionIcon($customersIcon)
+                ->chart($customersTrend)
+                ->color($customersColour)
+                ->extraAttributes([
+                    'class' => 'hover:scale-105 transition-transform',
+                ]),
+
+            Stat::make('✅ Active Subscriptions', $activeSubscriptions)
+                ->description('Total paid & active')
+                ->descriptionIcon('heroicon-o-check-badge')
+                ->color('info')
+                ->extraAttributes([
+                    'class' => 'hover:scale-105 transition-transform',
+                ]),
         ];
     }
 }

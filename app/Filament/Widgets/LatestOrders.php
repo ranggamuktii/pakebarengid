@@ -3,14 +3,19 @@
 namespace App\Filament\Widgets;
 
 use App\Models\ProductSubscription;
+use App\Models\Product;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Actions\ExportAction;
 use Filament\Tables\Table;
+use Filament\Tables\Actions\ExportBulkAction;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Forms\Components\DatePicker;
 
 /**
@@ -26,6 +31,9 @@ class LatestOrders extends TableWidget
     protected int | string | array $columnSpan = 'full';
     protected static ?int $sort = 4;
 
+    protected static ?string $heading = '📦 Latest Orders';
+    protected static ?string $description = 'Recent product subscriptions and transactions';
+
     /**
      * Configure the query used to fetch the table records.
      */
@@ -36,17 +44,53 @@ class LatestOrders extends TableWidget
             ->columns($this->getColumns())
             ->filters($this->getFilters())
             ->defaultSort('created_at', 'desc')
-            ->paginated([10])
+            ->paginated([10, 25, 50])
+            ->poll('30s')
+            ->striped()
             ->recordActions([
                 Action::make('view')
-                    ->label('View')
+                    ->label('View Details')
                     ->icon('heroicon-o-eye')
-                    ->modalHeading('Detail Pesanan')
-                    ->modalWidth('4xl')
+                    ->color('info')
+                    ->modalHeading(fn(ProductSubscription $record) => '📋 Order #' . $record->booking_trx_id)
+                    ->modalWidth('5xl')
                     ->modalContent(fn(ProductSubscription $record) => view(
                         'filament.modals.subscription-detail-v3',
                         ['record' => $record]
                     )),
+
+                Action::make('whatsapp')
+                    ->label('WhatsApp')
+                    ->icon('heroicon-o-chat-bubble-left-right')
+                    ->color('success')
+                    ->url(function (ProductSubscription $record) {
+                        $phone = '62' . ltrim($record->user->phone ?? '', '0');
+                        return 'https://wa.me/' . $phone;
+                    }, shouldOpenInNewTab: true)
+                    ->visible(fn(ProductSubscription $record) => $record->is_paid),
+            ])
+            ->headerActions([
+                Action::make('export')
+                    ->label('Export Excel')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->color('success')
+                    ->action(function () {
+                        return response()->streamDownload(function () {
+                            $query = $this->getQuery()->get();
+                            echo "ID Pesanan,Email,Produk,Harga,Status,Tanggal\n";
+                            foreach ($query as $record) {
+                                echo sprintf(
+                                    "%s,%s,%s,%s,%s,%s\n",
+                                    $record->booking_trx_id,
+                                    $record->user->email ?? '-',
+                                    $record->product->name ?? '-',
+                                    $record->total_amount,
+                                    $record->is_paid ? 'Paid' : 'Pending',
+                                    $record->created_at->format('Y-m-d H:i:s')
+                                );
+                            }
+                        }, 'orders-' . now()->format('Y-m-d') . '.csv');
+                    }),
             ]);
     }
 
@@ -72,42 +116,58 @@ class LatestOrders extends TableWidget
         return [
             // Index number column
             TextColumn::make('index')
-                ->label('Nomor')
+                ->label('#')
                 ->rowIndex(),
+
+            // Product photo
+            ImageColumn::make('product.photo')
+                ->label('Photo')
+                ->disk('public')
+                ->size(50)
+                ->circular(),
 
             // Booking ID
             TextColumn::make('booking_trx_id')
-                ->label('ID Pesanan')
+                ->label('Order ID')
                 ->searchable()
                 ->sortable()
-                ->copyable(),
+                ->copyable()
+                ->weight('bold')
+                ->icon('heroicon-o-clipboard-document-list')
+                ->color('primary'),
 
-            // Customer email
-            TextColumn::make('user.email')
-                ->label('Email')
+            // Customer info
+            TextColumn::make('user.name')
+                ->label('Customer')
                 ->searchable()
-                ->sortable(),
+                ->sortable()
+                ->description(fn(ProductSubscription $record): string => $record->user->email ?? '')
+                ->icon('heroicon-o-user-circle'),
 
             // Product name
             TextColumn::make('product.name')
-                ->label('Produk')
+                ->label('Product')
                 ->searchable()
-                ->sortable(),
+                ->sortable()
+                ->icon('heroicon-o-cube')
+                ->description(fn(ProductSubscription $record): string => $record->duration . ' days'),
 
             // Total price
             TextColumn::make('total_amount')
-                ->label('Harga')
+                ->label('Amount')
                 ->money('IDR', true)
-                ->sortable(),
+                ->sortable()
+                ->weight('semibold')
+                ->color('success')
+                ->icon('heroicon-o-banknotes'),
 
-            // Payment status with badge
+            // Payment status with attractive badges
             BadgeColumn::make('payment_status')
-                ->label('Status')
+                ->label('Payment')
                 ->getStateUsing(function (ProductSubscription $record) {
                     if ($record->is_paid) {
                         return 'paid';
                     }
-                    // Check if expired (payment deadline passed and still pending)
                     if ($record->qris_expires_at && $record->qris_expires_at->isPast() && !$record->is_paid) {
                         return 'expired';
                     }
@@ -124,18 +184,37 @@ class LatestOrders extends TableWidget
                     'heroicon-o-x-circle' => 'expired',
                 ])
                 ->formatStateUsing(fn(string $state): string => match ($state) {
-                    'paid' => 'Paid',
+                    'paid' => '✓ Paid',
+                    'pending' => '⏳ Pending',
+                    'expired' => '✗ Expired',
+                    default => $state,
+                }),
+
+            // Delivery status
+            BadgeColumn::make('sent_status')
+                ->label('Delivery')
+                ->colors([
+                    'success' => 'sent',
+                    'gray' => 'pending',
+                ])
+                ->icons([
+                    'heroicon-o-paper-airplane' => 'sent',
+                    'heroicon-o-inbox' => 'pending',
+                ])
+                ->formatStateUsing(fn(string $state): string => match ($state) {
+                    'sent' => '✓ Sent',
                     'pending' => 'Pending',
-                    'expired' => 'Expired',
                     default => $state,
                 })
-                ->sortable(),
+                ->visible(fn(ProductSubscription $record): bool => $record->is_paid),
 
             // Created date
             TextColumn::make('created_at')
-                ->label('Tanggal')
-                ->dateTime('d M Y H:i')
-                ->sortable(),
+                ->label('Date')
+                ->dateTime('d M Y, H:i')
+                ->sortable()
+                ->description(fn(ProductSubscription $record): string => $record->created_at->diffForHumans())
+                ->icon('heroicon-o-clock'),
         ];
     }
 
@@ -149,12 +228,63 @@ class LatestOrders extends TableWidget
     protected function getFilters(): array
     {
         return [
+            // Payment Status Filter
+            SelectFilter::make('payment_status')
+                ->label('Payment Status')
+                ->options([
+                    'paid' => '✓ Paid',
+                    'pending' => '⏳ Pending',
+                    'expired' => '✗ Expired',
+                ])
+                ->query(function (Builder $query, array $data) {
+                    if (!isset($data['value'])) {
+                        return $query;
+                    }
+
+                    return match ($data['value']) {
+                        'paid' => $query->where('is_paid', true),
+                        'pending' => $query->where('is_paid', false)
+                            ->where(function ($q) {
+                                $q->whereNull('qris_expires_at')
+                                    ->orWhere('qris_expires_at', '>', now());
+                            }),
+                        'expired' => $query->where('is_paid', false)
+                            ->where('qris_expires_at', '<', now()),
+                        default => $query,
+                    };
+                })
+                ->indicator('Payment'),
+
+            // Product Filter
+            SelectFilter::make('product')
+                ->label('Product')
+                ->relationship('product', 'name')
+                ->searchable()
+                ->preload()
+                ->indicator('Product'),
+
+            // Delivery Status Filter
+            SelectFilter::make('sent_status')
+                ->label('Delivery Status')
+                ->options([
+                    'sent' => '✓ Sent',
+                    'pending' => 'Pending',
+                ])
+                ->indicator('Delivery'),
+
+            // Date Range Filter
             Filter::make('created_at')
                 ->form([
                     DatePicker::make('from')
-                        ->label('From'),
+                        ->label('From Date')
+                        ->placeholder('Start date')
+                        ->native(false)
+                        ->displayFormat('d M Y'),
                     DatePicker::make('until')
-                        ->label('Until'),
+                        ->label('Until Date')
+                        ->placeholder('End date')
+                        ->native(false)
+                        ->displayFormat('d M Y'),
                 ])
                 ->query(function (Builder $query, array $data): Builder {
                     return $query
@@ -168,10 +298,10 @@ class LatestOrders extends TableWidget
                 ->indicateUsing(function (array $data): array {
                     $indicators = [];
                     if ($data['from'] ?? null) {
-                        $indicators[] = 'From ' . $data['from'];
+                        $indicators['from'] = 'From: ' . $data['from'];
                     }
                     if ($data['until'] ?? null) {
-                        $indicators[] = 'Until ' . $data['until'];
+                        $indicators['until'] = 'Until: ' . $data['until'];
                     }
                     return $indicators;
                 }),
