@@ -4,7 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\ProductSubscription;
 use Filament\Actions\Action;
-use Filament\Tables\Actions\ViewAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
