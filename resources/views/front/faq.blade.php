@@ -22,9 +22,9 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
     {{-- FAQ Sections --}}
     <div class="space-y-6">
         {{-- Tentang Pakebareng --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-patungan-primary to-green-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white">Tentang Pakebareng</h2>
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Tentang Pakebareng</h2>
             </div>
             <div class="p-6 space-y-4">
                 <details class="group">
@@ -72,9 +72,9 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
         </div>
 
         {{-- Pembelian & Pembayaran --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white">Pembelian & Pembayaran</h2>
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Pembelian & Pembayaran</h2>
             </div>
             <div class="p-6 space-y-4">
                 <details class="group">
@@ -122,9 +122,9 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
         </div>
 
         {{-- Produk & Layanan --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white">Produk & Layanan</h2>
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Produk & Layanan</h2>
             </div>
             <div class="p-6 space-y-4">
                 <details class="group">
@@ -172,9 +172,9 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
         </div>
 
         {{-- Teknis & Support --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white">Teknis & Support</h2>
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">Teknis & Support</h2>
             </div>
             <div class="p-6 space-y-4">
                 <details class="group">

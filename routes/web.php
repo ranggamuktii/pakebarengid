@@ -31,6 +31,12 @@ Route::get('/details/{product:slug}', [FrontController::class, 'details'])->name
 Route::get('/faq', function () {
     return view('front.faq');
 })->name('front.faq');
+Route::get('/terms', function () {
+    return view('front.terms');
+})->name('front.terms');
+Route::get('/privacy', function () {
+    return view('front.privacy');
+})->name('front.privacy');
 
 Route::get('/site.webmanifest', function () {
     return response()
