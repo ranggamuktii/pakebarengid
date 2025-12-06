@@ -46,6 +46,7 @@ class ProductSubscriptionResource extends Resource
     {
         return parent::getEloquentQuery()
             ->with([
+                'user:id,name,email',
                 'product:id,name,photo',
             ]);
     }

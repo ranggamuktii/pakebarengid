@@ -10,6 +10,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\ProductPackageDetail;
@@ -22,7 +23,10 @@ class ProductForm
             ->columns(1)
             ->components([
 
-                Fieldset::make('Informasi Produk')
+                Section::make('Product Information')
+                    ->description('Basic product details and media')
+                    ->icon('heroicon-o-cube')
+                    ->collapsible()
                     ->columns(2)
                     ->schema([
                         // === KOLOM KIRI: DETAILS ===
@@ -30,41 +34,53 @@ class ProductForm
                             ->columns(1)
                             ->schema([
                                 TextInput::make('name')
-                                    ->label('Nama Produk')
+                                    ->label('Product Name')
                                     ->required()
                                     ->maxLength(255)
-                                    ->placeholder('Contoh: Netflix Premium')
-                                    ->helperText('Nama lengkap dari produk yang ditawarkan'),
+                                    ->placeholder('e.g., Netflix Premium')
+                                    ->prefixIcon('heroicon-o-cube')
+                                    ->helperText('Full name of the product'),
+
+                                TextInput::make('slug')
+                                    ->label('Slug (URL)')
+                                    ->maxLength(255)
+                                    ->placeholder('auto-generated from name')
+                                    ->prefixIcon('heroicon-o-link')
+                                    ->helperText('Leave blank for auto-generation')
+                                    ->disabled(),
 
                                 TextInput::make('tagline')
                                     ->label('Tagline')
                                     ->required()
                                     ->maxLength(255)
-                                    ->placeholder('Contoh: Tonton sepuasnya tanpa batas!')
-                                    ->helperText('Deskripsi singkat yang menarik perhatian'),
+                                    ->placeholder('e.g., Watch unlimited content!')
+                                    ->prefixIcon('heroicon-o-sparkles')
+                                    ->helperText('Short catchy description'),
 
                                 FileUpload::make('thumbnail')
-                                    ->label('Thumbnail Produk')
+                                    ->label('Thumbnail')
                                     ->image()
+                                    ->imageEditor()
                                     ->imagePreviewHeight('150')
                                     ->disk('public')
                                     ->directory('products')
                                     ->required()
-                                    ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                                    ->maxSize(2048)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
-                                    ->helperText('Ukuran ideal 600x400px. Hanya file JPG, PNG, WebP, atau GIF.')
+                                    ->helperText('Recommended: 600x400px. Max 2MB.')
                                     ->columnSpanFull(),
 
                                 FileUpload::make('photo')
-                                    ->label('Foto Produk Utama')
+                                    ->label('Main Photo')
                                     ->image()
+                                    ->imageEditor()
                                     ->imagePreviewHeight('150')
                                     ->disk('public')
                                     ->directory('products')
                                     ->required()
-                                    ->rules(['image', 'mimes:jpg,jpeg,png,webp,gif'])
+                                    ->maxSize(2048)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
-                                    ->helperText('Gambar utama produk yang ditampilkan ke pengunjung.')
+                                    ->helperText('Main product image displayed to visitors.')
                                     ->columnSpanFull(),
                             ])
                             ->columnSpan(1),
@@ -74,32 +90,42 @@ class ProductForm
                             ->columns(1)
                             ->schema([
                                 Textarea::make('about')
-                                    ->label('Deskripsi Produk')
+                                    ->label('Description')
                                     ->required()
                                     ->rows(5)
-                                    ->placeholder('Ceritakan tentang produk ini...')
-                                    ->helperText('Berikan deskripsi yang informatif dan menarik'),
+                                    ->placeholder('Tell about this product...')
+                                    ->helperText('Provide informative and attractive description'),
 
                                 Repeater::make('keypoints')
                                     ->relationship('keypoints')
-                                    ->label('Fitur Unggulan')
+                                    ->label('Key Features')
                                     ->schema([
-                                        TextInput::make('name')->required()->label('Poin')->placeholder('Contoh: Tanpa Iklan'),
+                                        TextInput::make('name')
+                                            ->required()
+                                            ->label('Feature')
+                                            ->placeholder('e.g., No Ads')
+                                            ->prefixIcon('heroicon-o-check-circle'),
                                     ])
-                                    ->addActionLabel('Tambah Poin')
-                                    ->collapsed(),
+                                    ->addActionLabel('Add Feature')
+                                    ->collapsed()
+                                    ->defaultItems(0),
 
                                 Toggle::make('is_popular')
-                                    ->label('Tandai sebagai Produk Populer')
+                                    ->label('Mark as Popular Product')
                                     ->default(false)
                                     ->inline(false)
-                                    ->helperText('Tampilkan di bagian populer halaman utama'),
+                                    ->onIcon('heroicon-o-star')
+                                    ->offIcon('heroicon-o-star')
+                                    ->helperText('Display in popular section on homepage'),
                             ])
                             ->columnSpan(1),
                     ]),
 
 
-                Fieldset::make('Paket Produk')
+                Section::make('Product Packages')
+                    ->description('Configure pricing packages and durations')
+                    ->icon('heroicon-o-rectangle-stack')
+                    ->collapsible()
                     ->columnSpanFull()
                     ->columns(1)
                     ->schema([
@@ -107,11 +133,12 @@ class ProductForm
                         Hidden::make('id')->dehydrated(false)->default(fn(?Model $record) => $record?->id),
 
                         Select::make('popular_detail_id')
-                            ->label('Detail Populer (unik)')
+                            ->label('Popular Package Detail')
                             ->columnSpanFull()
                             ->searchable()
                             ->preload()
-                            ->helperText('Pilih tepat satu detail; akan mematikan popular pada detail lain.')
+                            ->prefixIcon('heroicon-o-star')
+                            ->helperText('Select one detail as popular; will disable others.')
                             ->options(function ($get) {
                                 $productId = (int) ($get('id') ?? 0);
                                 if (!$productId) return [];
@@ -129,13 +156,10 @@ class ProductForm
                                         )
                                     ])->toArray();
                             })
-                            // biarkan Filament binding langsung dari model:
-                            ->default(fn(?Model $record) => $record?->popular_detail_id) // <- prefill saat edit
-                            // opsional: auto-sync state ke DB begitu dipilih (jika mau tanpa klik Save)
+                            ->default(fn(?Model $record) => $record?->popular_detail_id)
                             ->live()
                             ->afterStateUpdated(function ($state, ?Model $record) {
                                 if ($record && $state) {
-                                    // simpan pilihan & jaga keunikan popular
                                     $record->update(['popular_detail_id' => (int) $state]);
                                     $record->packages()->each(fn($p) => $p->details()->update(['is_popular' => false]));
                                     \App\Models\ProductPackageDetail::whereKey((int)$state)->update(['is_popular' => true]);
@@ -143,26 +167,31 @@ class ProductForm
                             }),
 
 
-                        Fieldset::make('Daftar Paket')
+                        Fieldset::make('Package List')
                             ->columns(1)
                             ->schema([
                                 Repeater::make('packages')
                                     ->relationship('packages')
-                                    ->label('Paket Produk')
-                                    ->addActionLabel('Tambah Paket')
+                                    ->label('Product Packages')
+                                    ->addActionLabel('Add Package')
                                     ->collapsed()
                                     ->minItems(1)
                                     ->columns(2)
                                     ->columnSpanFull()
+                                    ->itemLabel(fn($state) => $state['name'] ?? 'New Package')
                                     ->schema([
                                         TextInput::make('name')
-                                            ->label('Nama Paket')
+                                            ->label('Package Name')
                                             ->required()
-                                            ->placeholder('Contoh: Paket Bulanan'),
+                                            ->placeholder('e.g., Monthly Package')
+                                            ->prefixIcon('heroicon-o-tag')
+                                            ->live(onBlur: true),
 
                                         Toggle::make('is_enabled')
-                                            ->label('Aktifkan Paket')
-                                            ->default(true),
+                                            ->label('Enable Package')
+                                            ->default(true)
+                                            ->onIcon('heroicon-o-check-circle')
+                                            ->offIcon('heroicon-o-x-circle'),
 
                                         Hidden::make('type')
                                             ->dehydrated()
@@ -174,51 +203,73 @@ class ProductForm
 
                                         Repeater::make('details')
                                             ->relationship('details')
-                                            ->label('Detail Durasi & Harga')
-                                            ->addActionLabel('Tambah Detail Durasi')
+                                            ->label('Duration & Price Details')
+                                            ->addActionLabel('Add Duration Detail')
                                             ->collapsed()
                                             ->minItems(1)
                                             ->columns(4)
                                             ->columnSpanFull()
+                                            ->itemLabel(
+                                                fn($state) =>
+                                                isset($state['duration_value'], $state['price'])
+                                                    ? $state['duration_value'] . ' ' . ($state['duration_unit'] ?? '') . ' - Rp ' . number_format($state['price'], 0, ',', '.')
+                                                    : 'New Detail'
+                                            )
                                             ->schema([
-                                                TextInput::make('duration_value')->label('Durasi')->numeric()->minValue(1)->required(),
+                                                TextInput::make('duration_value')
+                                                    ->label('Duration')
+                                                    ->numeric()
+                                                    ->minValue(1)
+                                                    ->required()
+                                                    ->placeholder('e.g., 30')
+                                                    ->prefixIcon('heroicon-o-clock')
+                                                    ->live(onBlur: true),
 
                                                 Select::make('duration_unit')
-                                                    ->label('Satuan')
+                                                    ->label('Unit')
                                                     ->required()
+                                                    ->native(false)
                                                     ->options([
-                                                        'hour' => 'Jam',
-                                                        'day' => 'Hari',
-                                                        'week' => 'Minggu',
-                                                        'month' => 'Bulan',
-                                                        'cycle' => 'Siklus',
-                                                        'lifetime' => 'Seumur Hidup',
-                                                    ]),
+                                                        'hour' => 'Hours',
+                                                        'day' => 'Days',
+                                                        'week' => 'Weeks',
+                                                        'month' => 'Months',
+                                                        'cycle' => 'Cycles',
+                                                        'lifetime' => 'Lifetime',
+                                                    ])
+                                                    ->default('month')
+                                                    ->live(onBlur: true),
 
-                                                TextInput::make('price')->label('Harga')->numeric()->minValue(0)->required(),
-
-                                                // Toggle::make('is_popular')->label('Populer')->default(false),
+                                                TextInput::make('price')
+                                                    ->label('Price (IDR)')
+                                                    ->numeric()
+                                                    ->minValue(0)
+                                                    ->required()
+                                                    ->placeholder('e.g., 50000')
+                                                    ->prefixIcon('heroicon-o-banknotes')
+                                                    ->live(onBlur: true),
 
                                                 Toggle::make('is_active')
-                                                    ->label('Aktif')
+                                                    ->label('Active')
                                                     ->default(true)
-                                                    ->columnSpanFull(),
+                                                    ->columnSpanFull()
+                                                    ->onIcon('heroicon-o-check-badge')
+                                                    ->offIcon('heroicon-o-x-circle'),
                                             ])
 
                                     ])
                                     ->columnSpanFull()
                                     ->rules([
-                                        // pastikan tiap package punya minimal 1 detail valid
                                         fn() => function (string $attribute, $value, \Closure $fail) {
-                                            if (!is_array($value) || !count($value)) return $fail('Minimal satu paket diperlukan.');
+                                            if (!is_array($value) || !count($value)) return $fail('At least one package is required.');
                                             foreach ($value as $i => $pkg) {
-                                                if (empty($pkg['name'])) return $fail("Nama paket #" . ($i + 1) . " wajib diisi.");
+                                                if (empty($pkg['name'])) return $fail("Package name #" . ($i + 1) . " is required.");
                                                 $details = $pkg['details'] ?? [];
-                                                if (!is_array($details) || !count($details)) return $fail("Paket #" . ($i + 1) . " wajib memiliki minimal 1 detail.");
+                                                if (!is_array($details) || !count($details)) return $fail("Package #" . ($i + 1) . " must have at least 1 detail.");
                                                 foreach ($details as $j => $det) {
-                                                    if (!(int)($det['duration_value'] ?? 0)) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh durasi.");
-                                                    if (empty($det['duration_unit'])) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh satuan durasi.");
-                                                    if (!is_numeric($det['price'] ?? null)) return $fail("Detail #" . ($j + 1) . " pada paket #" . ($i + 1) . " butuh harga.");
+                                                    if (!(int)($det['duration_value'] ?? 0)) return $fail("Detail #" . ($j + 1) . " in package #" . ($i + 1) . " needs duration.");
+                                                    if (empty($det['duration_unit'])) return $fail("Detail #" . ($j + 1) . " in package #" . ($i + 1) . " needs duration unit.");
+                                                    if (!is_numeric($det['price'] ?? null)) return $fail("Detail #" . ($j + 1) . " in package #" . ($i + 1) . " needs price.");
                                                 }
                                             }
                                         },

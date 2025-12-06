@@ -65,10 +65,10 @@ class LatestOrders extends TableWidget
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->color('success')
                     ->url(function (ProductSubscription $record) {
-                        $phone = '62' . ltrim($record->user->phone ?? '', '0');
+                        $phone = '62' . ltrim($record->phone ?? '', '0');
                         return 'https://wa.me/' . $phone;
                     }, shouldOpenInNewTab: true)
-                    ->visible(fn(ProductSubscription $record) => $record->is_paid),
+                    ->visible(fn(ProductSubscription $record) => filled($record->phone)),
             ])
             ->headerActions([
                 Action::make('export')
@@ -97,7 +97,7 @@ class LatestOrders extends TableWidget
         return ProductSubscription::query()
             ->with([
                 'user:id,name,email',
-                'product:id,name',
+                'product:id,name,photo',
             ]);
     }
 
@@ -140,6 +140,12 @@ class LatestOrders extends TableWidget
                 ->sortable()
                 ->description(fn(?ProductSubscription $record): string => $record?->user?->email ?? '')
                 ->icon('heroicon-o-user-circle'),
+
+            TextColumn::make('phone')
+                ->label('Phone')
+                ->searchable()
+                ->copyable()
+                ->icon('heroicon-o-phone'),
 
             // Product name
             TextColumn::make('product.name')

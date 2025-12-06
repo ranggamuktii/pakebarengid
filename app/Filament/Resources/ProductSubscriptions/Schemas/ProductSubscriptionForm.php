@@ -7,11 +7,12 @@ use App\Models\ProductPackageDetail;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\ToggleButtons;
-use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Placeholder;
 
 class ProductSubscriptionForm
 {
@@ -19,153 +20,204 @@ class ProductSubscriptionForm
     {
         return $schema
             ->components([
-                Wizard::make([
-                    Step::make('Product and Price')
-                        ->schema([
-                            Grid::make(2)
-                                ->schema([
-                                    Select::make('product_id')
-                                        ->relationship('product', 'name')
-                                        ->searchable()
-                                        ->preload()
-                                        ->required()
-                                        ->live()
-                                        ->afterStateUpdated(function ($state, callable $set) {
+                Section::make('📦 Product Information')
+                    ->description('Select product and configure subscription details')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                Select::make('product_id')
+                                    ->label('Product')
+                                    ->relationship('product', 'name')
+                                    ->searchable()
+                                    ->preload()
+                                    ->required()
+                                    ->live()
+                                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                        $product = Product::find($state);
 
-                                            $product = Product::find($state);
-                                            $price = $product ? $product->price_per_person : 0;
-                                            $set('price', $price);
+                                        if (!$product) return;
 
-                                            // Jika ada detail paket terkait subscription ini, gunakan durasi dari sana,
-                                            // kalau tidak fallback ke durasi produk lama.
-                                            $duration = null;
+                                        // Set price
+                                        $price = $product->price_per_person ?? $product->price ?? 0;
+                                        $set('price', $price);
 
-                                            // Ambil durasi dari detail paket populer produk jika ada
-                                            if ($product && $product->popularDetail) {
-                                                $detail = $product->popularDetail;
-                                                if ($detail && $detail->duration_value) {
-                                                    $duration = $detail->duration_value;
-                                                }
-                                            }
+                                        // Set duration
+                                        $duration = null;
+                                        $durationUnit = 'day';
 
-                                            if ($duration === null && $product) {
-                                                $duration = $product->duration;
-                                            }
+                                        if ($product->popularDetail) {
+                                            $duration = $product->popularDetail->duration_value;
+                                            $durationUnit = $product->popularDetail->duration_unit ?? 'day';
+                                        } elseif ($product->duration) {
+                                            $duration = $product->duration;
+                                        }
 
-                                            if ($duration !== null) {
-                                                $set('duration', $duration);
-                                            }
+                                        if ($duration !== null) {
+                                            $set('duration', $duration);
+                                            $set('duration_unit', $durationUnit);
+                                        }
 
-                                            $totalAmount = $price;
-                                            $set('total_amount', number_format($totalAmount, 0, '', ''));
-                                        })
-                                        ->afterStateHydrated(function (callable $get, callable $set, $state) {
-                                            $productId = $state;
-                                            if ($productId) {
-                                                $product = Product::find($productId);
-                                                $price = $product ? $product->price : 0;
-                                                $set('price', $price);
-                                            }
-                                        }),
+                                        // Calculate total
+                                        $totalAmount = $price * ($duration ?? 1);
+                                        $set('total_amount', $totalAmount);
+                                    })
+                                    ->columnSpan(2),
 
-                                    TextInput::make('total_amount')
-                                        ->required()
-                                        ->readOnly()
-                                        ->numeric()
-                                        ->prefix('IDR'),
+                                TextInput::make('duration')
+                                    ->label(function (callable $get) {
+                                        $unit = $get('duration_unit') ?? 'day';
 
-                                    TextInput::make('duration')
-                                        ->required()
-                                        ->label(function (callable $get) {
-                                            $productId = $get('product_id');
-                                            if (! $productId) {
-                                                return 'Durasi';
-                                            }
+                                        return match ($unit) {
+                                            'day' => 'Duration (days)',
+                                            'week' => 'Duration (weeks)',
+                                            'month' => 'Duration (months)',
+                                            'year' => 'Duration (years)',
+                                            default => 'Duration (days)'
+                                        };
+                                    })
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->live()
+                                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                        $price = $get('price') ?? 0;
+                                        $duration = $state ?? 1;
+                                        $set('total_amount', $price * $duration);
+                                    })
+                                    ->columnSpan(1),
 
-                                            // Ambil satuan dari product_package_details jika ada,
-                                            // fallback ke unit package produk.
-                                            $unit = null;
+                                TextInput::make('total_amount')
+                                    ->label('Total Amount')
+                                    ->required()
+                                    ->numeric()
+                                    ->prefix('IDR')
+                                    ->disabled()
+                                    ->dehydrated()
+                                    ->columnSpan(1),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->columnSpan('full'),
 
-                                            // Utamakan unit dari detail paket populer jika ada
-                                            $product = \App\Models\Product::with(['packages', 'popularDetail'])->find($productId);
+                Section::make('👤 Customer Information')
+                    ->description('Customer contact details')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Full Name')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Enter customer name')
+                                    ->columnSpan(1),
 
-                                            if ($product && $product->popularDetail) {
-                                                $unit = $product->popularDetail->duration_unit;
-                                            }
+                                TextInput::make('phone')
+                                    ->label('Phone Number')
+                                    ->required()
+                                    ->tel()
+                                    ->maxLength(255)
+                                    ->placeholder('08123456789')
+                                    ->columnSpan(1),
 
-                                            // Fallback ke unit di package jika belum ada
-                                            if (! $unit && $product && $product->packages->isNotEmpty()) {
-                                                $package = $product->packages->firstWhere('is_default', true) ?? $product->packages->first();
-                                                $unit = $package?->duration_unit;
-                                            }
+                                TextInput::make('email')
+                                    ->label('Email Address')
+                                    ->required()
+                                    ->email()
+                                    ->maxLength(255)
+                                    ->placeholder('customer@example.com')
+                                    ->columnSpan(2),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->columnSpan('full'),
 
-                                            return match ($unit) {
-                                                'day', 'days' => 'Durasi (hari)',
-                                                'week', 'weeks' => 'Durasi (minggu)',
-                                                'month', 'months' => 'Durasi (bulan)',
-                                                default => 'Durasi',
-                                            };
-                                        })
-                                        ->numeric()
-                                        ->minValue(1),
-                                ])
-                        ]),
-                    Step::make('Customer Information')
-                        ->schema([
-                            Grid::make(2)
-                                ->schema([
-                                    TextInput::make('name')
-                                        ->required()
-                                        ->maxLength(255),
+                Section::make('💳 Payment & Transaction')
+                    ->description('Payment details and transaction status')
+                    ->schema([
+                        Grid::make(3)
+                            ->schema([
+                                TextInput::make('booking_trx_id')
+                                    ->label('Transaction ID')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Auto-generated')
+                                    ->columnSpan(3),
 
-                                    TextInput::make('phone')
-                                        ->required()
-                                        ->tel()
-                                        ->maxLength(255),
+                                TextInput::make('payment_method')
+                                    ->label('Payment Method')
+                                    ->placeholder('QRIS, Transfer, etc.')
+                                    ->columnSpan(1),
 
-                                    TextInput::make('email')
-                                        ->required()
-                                        ->maxLength(255),
-                                ]),
-                        ]),
+                                TextInput::make('issuer')
+                                    ->label('Payment Issuer')
+                                    ->placeholder('GoPay, Dana, OVO, etc.')
+                                    ->columnSpan(1),
 
-                    Step::make('Payment & Status')
-                        ->schema([
-                            TextInput::make('booking_trx_id')
-                                ->label('Kode Transaksi')
-                                ->required()
-                                ->maxLength(255),
+                                ToggleButtons::make('is_paid')
+                                    ->label('Payment Status')
+                                    ->boolean()
+                                    ->grouped()
+                                    ->icons([
+                                        true => 'heroicon-o-check-circle',
+                                        false => 'heroicon-o-clock',
+                                    ])
+                                    ->colors([
+                                        true => 'success',
+                                        false => 'warning',
+                                    ])
+                                    ->required()
+                                    ->columnSpan(1),
 
-                            TextInput::make('payment_method')
-                                ->label('Metode Pembayaran')
-                                ->disabled(),
+                                DateTimePicker::make('paid_at')
+                                    ->label('Paid At')
+                                    ->seconds(false)
+                                    ->native(false)
+                                    ->placeholder('Payment date & time')
+                                    ->columnSpan(1),
 
-                            TextInput::make('issuer')
-                                ->label('Issuer (Dana/Gopay/OVO, dll)')
-                                ->disabled(),
+                                DateTimePicker::make('qris_expires_at')
+                                    ->label('QRIS Expires At')
+                                    ->seconds(false)
+                                    ->native(false)
+                                    ->placeholder('QRIS expiration time')
+                                    ->columnSpan(1),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->columnSpan('full'),
 
-                            ToggleButtons::make('is_paid')
-                                ->label('Status Pembayaran')
-                                ->boolean()
-                                ->grouped()
-                                ->icons([
-                                    true => 'heroicon-o-check-circle',
-                                    false => 'heroicon-o-clock',
-                                ])
-                                ->required(),
+                Section::make('🚚 Delivery Status')
+                    ->description('Account delivery information')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                Select::make('sent_status')
+                                    ->label('Delivery Status')
+                                    ->options([
+                                        'pending' => 'Pending',
+                                        'sent' => 'Sent',
+                                    ])
+                                    ->default('pending')
+                                    ->required()
+                                    ->columnSpan(1),
 
-                            \Filament\Forms\Components\DateTimePicker::make('paid_at')
-                                ->label('Dibayar Tanggal')
-                                ->seconds(false)
-                                ->native(false)
-                                ->withoutSeconds(),
+                                DateTimePicker::make('sent_at')
+                                    ->label('Sent At')
+                                    ->seconds(false)
+                                    ->native(false)
+                                    ->placeholder('Delivery date & time')
+                                    ->columnSpan(1),
 
-                        ]),
-                ])
-                    ->columnSpan('full')
-                    ->columns(1)
-                    ->skippable()
-
+                                Textarea::make('proof_of_payment')
+                                    ->label('Proof of Payment URL')
+                                    ->placeholder('Image URL or path')
+                                    ->rows(2)
+                                    ->columnSpan(2),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed()
+                    ->columnSpan('full'),
             ]);
     }
 }
