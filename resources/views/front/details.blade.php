@@ -227,24 +227,11 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                     {{-- ================================================================= --}}
 
 
-                    {{-- Benefit --}}
+                    {{-- Deskripsi Produk --}}
                     <div class="space-y-4">
-                        <h3 class="text-xl font-bold text-gray-900">Keunggulan {{ $product->name }}</h3>
-                        <div class="grid gap-3">
-                            @foreach ($product->keypoints as $k)
-                            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                <div
-                                    class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20"
-                                        aria-hidden="true">
-                                        <path fill-rule="evenodd"
-                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                            clip-rule="evenodd"></path>
-                                    </svg>
-                                </div>
-                                <p class="text-gray-700 font-medium">{{ $k->name }}</p>
-                            </div>
-                            @endforeach
+                        <h3 class="text-xl font-bold text-gray-900">Deskripsi {{ $product->name }}</h3>
+                        <div class="prose prose-gray max-w-none">
+                            <p class="text-gray-700 leading-relaxed">{!! nl2br(e($product->about)) !!}</p>
                         </div>
                     </div>
                 </div>
@@ -256,29 +243,27 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">1</span>
-                        <span class="pt-1">Tim kami membeli paket premium resmi dari penyedia layanan.</span>
+                        <span class="pt-1">Pilih layanan dan paket berlangganan yang sesuai dengan kebutuhan Anda.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">2</span>
-                        <span class="pt-1">Akun dikonfigurasi dengan profil terpisah agar penggunaan tetap
-                            aman.</span>
+                        <span class="pt-1">Lakukan pembayaran melalui QRIS.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">3</span>
-                        <span class="pt-1">Setiap pelanggan mendapatkan akses pribadi sesuai data yang
-                            dikirim.</span>
+                        <span class="pt-1">Akun Anda akan diproses dan dikirimkan melalui WhatsApp.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">4</span>
-                        <span class="pt-1">PIN dan kredensial dikirim melalui email resmi Pakebareng.</span>
+                        <span class="pt-1">Screenshot akun yang telah diberikan sebagai syarat garansi dan kirim kepada admin Pakebareng.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">5</span>
-                        <span class="pt-1">Tim support siap membantu jika ada kendala akses.</span>
+                        <span class="pt-1">Akun siap digunakan! Tim support kami siap membantu jika ada kendala.</span>
                     </li>
                 </ol>
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
@@ -291,10 +276,14 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                                     clip-rule="evenodd"></path>
                             </svg>
                         </div>
-                        <p class="text-amber-800 font-medium">
-                            Garansi refund 100% jika akses tidak sesuai janji atau tim gagal mengaktifkan layanan dalam
-                            waktu yang dijanjikan.
-                        </p>
+                        <div class="text-amber-800">
+                            <p class="font-medium mb-2">
+                                Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                            </p>
+                            <p class="text-sm">
+                                <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
