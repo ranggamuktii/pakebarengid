@@ -304,7 +304,7 @@ class BookingService
                 'customer_bank_account'     => (string)($validated['customer_bank_account'] ?? ($booking['name'] ?? '')),
                 'customer_bank_number'      => (string)($validated['customer_bank_number']  ?? ''),
                 'payment_method'            => $normalizedMethod,
-                'is_paid'                   => true,
+                'is_paid'                   => false, // Default false, akan di-update via webhook/callback
             ]);
 
             // Catat CouponUsage kalau ada metadata kupon & discount

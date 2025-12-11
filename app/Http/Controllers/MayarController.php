@@ -259,17 +259,21 @@ class MayarController extends Controller
                     $amount = $tx['credit'] ?? 0; // 'credit' adalah amount yang diterima
                     $status = strtolower($tx['status'] ?? '');
 
-                    // Match by transaction ID OR (amount + recent time)
+                    // Match by transaction ID only
                     $isMatch = false;
                     if ($txId && $txId === $productSubscription->gateway_transaction_id) {
                         $isMatch = true;
-                    } elseif (
+                    }
+                    /* 
+                    // DANGEROUS FALLBACK: Matching by amount causes false positives for same-price items (e.g. Rp 1 tests)
+                    elseif (
                         $amount == $productSubscription->total_amount &&
                         !$productSubscription->is_paid &&
                         $productSubscription->created_at->diffInHours(now()) < 24
                     ) {
                         $isMatch = true;
                     }
+                    */
 
                     if ($isMatch) {
                         // Found matching transaction!
