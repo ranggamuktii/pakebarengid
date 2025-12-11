@@ -267,6 +267,17 @@ class MayarService
     }
 
     /**
+     * Cek apakah status pembayaran dianggap lunas
+     * 
+     * @param string $status
+     * @return bool
+     */
+    public function isPaid(string $status): bool
+    {
+        return in_array(strtolower($status), ['paid', 'settled', 'success']);
+    }
+
+    /**
      * Cek status pembayaran dari Mayar
      * GET /hl/v1/payment/{id}
      * 

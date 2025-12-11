@@ -98,15 +98,19 @@ class MayarController extends Controller
         // Try to find subscription by gateway_transaction_id (primary match)
         $sub = ProductSubscription::where('gateway_transaction_id', $transactionId)->first();
 
-        // Fallback: cari berdasarkan amount + email + recent
+        // Fallback: cari berdasarkan amount + email (jika ada) + recent
         if (!$sub) {
-            $sub = ProductSubscription::where('total_amount', $amount)
-                ->where('email', $customerEmail)
+            $query = ProductSubscription::where('total_amount', $amount)
                 ->where('is_paid', false)
                 ->where('payment_gateway', 'mayar')
                 ->where('created_at', '>=', now()->subDays(3))
-                ->orderBy('created_at', 'desc')
-                ->first();
+                ->orderBy('created_at', 'desc');
+
+            if ($customerEmail) {
+                $query->where('email', $customerEmail);
+            }
+
+            $sub = $query->first();
         }
 
         if (!$sub) {
@@ -124,7 +128,9 @@ class MayarController extends Controller
         }
 
         // Update status dari Mayar sesuai schema webhook
-        $isPaid = ($status === 'SUCCESS' && in_array($transactionStatus, ['paid', 'settled']));
+        // Gunakan helper isPaid untuk cek status (support 'SUCCESS', 'paid', 'settled')
+        $isPaid = $this->mayar->isPaid($status) || ($status === 'SUCCESS' && in_array($transactionStatus, ['paid', 'settled']));
+
         $sub->forceFill([
             'gateway_status' => $isPaid ? 'paid' : 'pending',
             'gateway_raw' => array_merge($sub->gateway_raw ?? [], $data),
