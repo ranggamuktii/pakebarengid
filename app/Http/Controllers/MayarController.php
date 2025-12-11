@@ -131,6 +131,13 @@ class MayarController extends Controller
         // Gunakan helper isPaid untuk cek status (support 'SUCCESS', 'paid', 'settled')
         $isPaid = $this->mayar->isPaid($status) || ($status === 'SUCCESS' && in_array($transactionStatus, ['paid', 'settled']));
 
+        Log::info('Mayar webhook debug', [
+            'sub_id' => $sub->id,
+            'is_paid_calc' => $isPaid,
+            'sub_is_paid_db' => $sub->is_paid,
+            'condition' => ($isPaid && !$sub->is_paid)
+        ]);
+
         $sub->forceFill([
             'gateway_status' => $isPaid ? 'paid' : 'pending',
             'gateway_raw' => array_merge($sub->gateway_raw ?? [], $data),
@@ -177,7 +184,7 @@ class MayarController extends Controller
                 $this->mayar->syncFromStatus($sub, $status);
 
                 // Finalisasi jika sudah paid
-                if (($status->status ?? '') === 'paid' && !$sub->is_paid) {
+                if ($this->mayar->isPaid($status->status ?? '') && !$sub->is_paid) {
                     $this->bookingService->finalizePaidSubscription($sub, [
                         'gateway_payment_type' => 'qris',
                     ]);

@@ -377,11 +377,11 @@ class MayarService
         $raw = json_decode(json_encode($status), true) ?? [];
 
         // Mayar status: settled, pending, expired, cancelled
-        $mayarStatus = $raw['status'] ?? 'pending';
+        $mayarStatus = strtolower($raw['status'] ?? 'pending');
 
         // Map Mayar status to our status
         $ourStatus = match ($mayarStatus) {
-            'settled' => 'paid',
+            'settled', 'paid', 'success' => 'paid',
             'pending' => 'pending',
             'expired' => 'expired',
             'cancelled' => 'cancelled',
@@ -396,8 +396,8 @@ class MayarService
             'gateway_raw' => $raw,
         ]);
 
-        // Jika status = settled, update is_paid
-        if ($mayarStatus === 'settled') {
+        // Jika status = settled/paid/success, update is_paid
+        if (in_array($mayarStatus, ['settled', 'paid', 'success'])) {
             $subscription->is_paid = true;
         }
 
