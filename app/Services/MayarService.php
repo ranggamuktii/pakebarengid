@@ -45,7 +45,7 @@ class MayarService
     }
 
     /**
-     * Membuat invoice dengan data customer lengkap
+     * Membuat payment request dengan data customer lengkap (BUKAN invoice/create, tapi payment/create)
      * Customer data (name, email, mobile) WAJIB ada di payload menurut dokumentasi Mayar
      * Webhook akan men-trigger event payment.received saat customer membayar
      * 
@@ -56,28 +56,22 @@ class MayarService
     {
         try {
             $product = $subscription->product;
-            $expiresAt = now()->addHours(24); // Invoice expired 24 jam
+            $expiresAt = now()->addHours(24); // Payment expired 24 jam
 
-            // MAYAR API: POST /hl/v1/invoice/create
+            // MAYAR API: POST /hl/v1/payment/create (BUKAN /invoice/create)
             // Customer data WAJIB ada untuk dapat menerima webhook notification
             $payload = [
-                'name' => $subscription->name,
+                'name' => "Order #{$subscription->id} - {$product->name}",
                 'email' => $subscription->email,
                 'mobile' => $this->formatPhoneNumber($subscription->phone),
-                'redirectUrl' => route('mayar.finish'),
-                'description' => "Pembayaran {$product->name} - {$subscription->booking_trx_id}",
+                'amount' => (int) $subscription->total_amount,
+                'redirectUrl' => route('mayar.finish') . '?order_id=' . $subscription->id,
+                'description' => "order_id={$subscription->id};booking_trx_id={$subscription->booking_trx_id};product_slug={$product->slug}",
                 'expiredAt' => $expiresAt->toIso8601String(),
-                'items' => [
-                    [
-                        'quantity' => 1,
-                        'rate' => (int) $subscription->total_amount,
-                        'description' => $product->name,
-                    ]
-                ],
             ];
 
-            Log::info('Mayar Invoice API request', [
-                'url' => $this->baseUrl . '/hl/v1/invoice/create',
+            Log::info('Mayar Payment API request', [
+                'url' => $this->baseUrl . '/hl/v1/payment/create',
                 'payload' => $payload,
                 'booking_trx_id' => $subscription->booking_trx_id,
             ]);
@@ -86,51 +80,51 @@ class MayarService
                 'Authorization' => 'Bearer ' . $this->apiKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->post($this->baseUrl . '/hl/v1/invoice/create', $payload);
+            ])->post($this->baseUrl . '/hl/v1/payment/create', $payload);
 
             if (!$response->successful()) {
-                Log::error('Mayar Invoice API error', [
+                Log::error('Mayar Payment API error', [
                     'status' => $response->status(),
                     'body' => $response->body(),
                     'booking_trx_id' => $subscription->booking_trx_id,
                 ]);
-                throw new \Exception('Gagal membuat invoice: ' . $response->body());
+                throw new \Exception('Gagal membuat payment: ' . $response->body());
             }
 
             $result = $response->json();
             $data = $result['data'] ?? [];
 
-            // Response structure:
+            // Response structure sesuai schema:
             // {
             //   "statusCode": 200,
             //   "messages": "success",
             //   "data": {
-            //     "id": "uuid",
-            //     "transactionId": "uuid",
-            //     "link": "https://andiak.myr.id/invoices/xxx"
+            //     "id": "payment-uuid",
+            //     "transactionId": "transaction-uuid",
+            //     "link": "https://merchant.mayar.link/invoices/xxx"
             //   }
             // }
 
-            $invoiceId = $data['id'] ?? null;
+            $paymentId = $data['id'] ?? null;
             $transactionId = $data['transactionId'] ?? null;
             $paymentLink = $data['link'] ?? null;
 
-            if (!$invoiceId || !$paymentLink) {
-                throw new \Exception('Invoice ID atau link tidak ditemukan di response Mayar');
+            if (!$paymentId || !$transactionId || !$paymentLink) {
+                throw new \Exception('Payment ID/Transaction ID/Link tidak ditemukan di response Mayar');
             }
 
             // Update subscription dengan data dari Mayar
             $subscription->forceFill([
                 'payment_gateway' => 'mayar',
-                'gateway_payment_type' => 'invoice',
+                'gateway_payment_type' => 'payment',
                 'gateway_status' => 'pending',
-                'gateway_transaction_id' => $transactionId,
-                'gateway_order_id' => $subscription->gateway_order_id, // Keep our order ID
+                'gateway_transaction_id' => $transactionId, // Ini yang dipakai untuk matching webhook
+                'gateway_order_id' => $paymentId, // Simpan payment ID juga
                 'gateway_gross_amount' => (int) $subscription->total_amount,
                 'qris_url' => $paymentLink, // Payment link untuk redirect
                 'qris_actions' => [
                     [
-                        'name' => 'invoice-link',
+                        'name' => 'payment-link',
                         'url' => $paymentLink,
                         'method' => 'GET',
                     ]
@@ -139,8 +133,8 @@ class MayarService
                 'gateway_raw' => $data,
             ])->save();
 
-            Log::info('Mayar Invoice created', [
-                'invoice_id' => $invoiceId,
+            Log::info('Mayar Payment created', [
+                'payment_id' => $paymentId,
                 'transaction_id' => $transactionId,
                 'link' => $paymentLink,
                 'booking_trx_id' => $subscription->booking_trx_id,
@@ -148,14 +142,14 @@ class MayarService
 
             return [
                 'response' => (object) $data,
-                'invoice_id' => $invoiceId,
+                'payment_id' => $paymentId,
                 'transaction_id' => $transactionId,
                 'payment_link' => $paymentLink,
                 'qr_url' => $paymentLink, // Backward compatibility
                 'expires_at' => $expiresAt,
                 'actions' => [
                     [
-                        'name' => 'invoice-link',
+                        'name' => 'payment-link',
                         'url' => $paymentLink,
                         'method' => 'GET',
                     ]

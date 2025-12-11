@@ -70,35 +70,44 @@ class MayarController extends Controller
 
     /**
      * Handle payment.received webhook event
+     * Schema webhook: {event: "payment.received", data: {id, transactionId, status: "SUCCESS", transactionStatus: "paid", ...}}
      */
     private function handlePaymentReceived(array $data): \Illuminate\Http\JsonResponse
     {
-        $transactionId = $data['transactionId'] ?? $data['id'] ?? null;
-        $status = strtolower($data['status'] ?? '');
-        $transactionStatus = strtolower($data['transactionStatus'] ?? '');
+        // Sesuai schema: data.transactionId adalah yang utama
+        $transactionId = $data['transactionId'] ?? null;
+        $paymentId = $data['id'] ?? null;
+        $status = strtoupper($data['status'] ?? ''); // "SUCCESS"
+        $transactionStatus = strtolower($data['transactionStatus'] ?? ''); // "paid" atau "settled"
         $amount = $data['amount'] ?? 0;
         $customerEmail = $data['customerEmail'] ?? null;
-        $productId = $data['productId'] ?? null;
 
         if (!$transactionId) {
             Log::warning('Mayar webhook missing transaction ID', ['data' => $data]);
             return response()->json(['ok' => false, 'message' => 'Missing transaction ID'], 400);
         }
 
+        Log::info('Processing payment.received webhook', [
+            'transactionId' => $transactionId,
+            'status' => $status,
+            'transactionStatus' => $transactionStatus,
+            'amount' => $amount,
+        ]);
+
         /** @var ProductSubscription|null $sub */
-        // Try to find subscription by:
-        // 1. gateway_transaction_id
-        // 2. amount + email + recent + unpaid
-        $sub = ProductSubscription::where('gateway_transaction_id', $transactionId)
-            ->orWhere(function ($q) use ($amount, $customerEmail) {
-                $q->where('total_amount', $amount)
-                    ->where('email', $customerEmail)
-                    ->where('is_paid', false)
-                    ->where('payment_gateway', 'mayar')
-                    ->where('created_at', '>=', now()->subDays(3));
-            })
-            ->orderBy('created_at', 'desc')
-            ->first();
+        // Try to find subscription by gateway_transaction_id (primary match)
+        $sub = ProductSubscription::where('gateway_transaction_id', $transactionId)->first();
+
+        // Fallback: cari berdasarkan amount + email + recent
+        if (!$sub) {
+            $sub = ProductSubscription::where('total_amount', $amount)
+                ->where('email', $customerEmail)
+                ->where('is_paid', false)
+                ->where('payment_gateway', 'mayar')
+                ->where('created_at', '>=', now()->subDays(3))
+                ->orderBy('created_at', 'desc')
+                ->first();
+        }
 
         if (!$sub) {
             Log::warning('Mayar webhook: subscription not found', [
@@ -109,30 +118,30 @@ class MayarController extends Controller
             return response()->json(['ok' => false, 'message' => 'Subscription not found'], 404);
         }
 
-        // Update gateway transaction ID jika belum ada
+        // Update transaction ID jika belum ada
         if (!$sub->gateway_transaction_id) {
             $sub->gateway_transaction_id = $transactionId;
         }
 
-        // Update status dari Mayar
+        // Update status dari Mayar sesuai schema webhook
+        $isPaid = ($status === 'SUCCESS' && in_array($transactionStatus, ['paid', 'settled']));
         $sub->forceFill([
-            'gateway_status' => $transactionStatus === 'paid' || $status === 'success' ? 'paid' : 'pending',
-            'gateway_raw' => $data,
+            'gateway_status' => $isPaid ? 'paid' : 'pending',
+            'gateway_raw' => array_merge($sub->gateway_raw ?? [], $data),
         ])->save();
 
-        // Finalisasi jika pembayaran berhasil
-        if (in_array($transactionStatus, ['paid', 'settlement']) || $status === 'SUCCESS') {
-            if (!$sub->is_paid) {
-                $this->bookingService->finalizePaidSubscription($sub, [
-                    'gateway_payment_type' => $sub->gateway_payment_type ?? 'invoice',
-                ]);
+        // Finalisasi jika pembayaran berhasil (status: "SUCCESS" && transactionStatus: "paid")
+        if ($isPaid && !$sub->is_paid) {
+            $this->bookingService->finalizePaidSubscription($sub, [
+                'gateway_payment_type' => $sub->gateway_payment_type ?? 'payment',
+            ]);
 
-                Log::info('Mayar payment finalized from webhook', [
-                    'booking_trx_id' => $sub->booking_trx_id,
-                    'transaction_id' => $transactionId,
-                    'event' => 'payment.received',
-                ]);
-            }
+            Log::info('Mayar payment finalized from webhook', [
+                'booking_trx_id' => $sub->booking_trx_id,
+                'transaction_id' => $transactionId,
+                'status' => $status,
+                'transactionStatus' => $transactionStatus,
+            ]);
         }
 
         return response()->json(['ok' => true, 'message' => 'Payment processed']);
