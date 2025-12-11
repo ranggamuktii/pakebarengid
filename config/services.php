@@ -50,12 +50,11 @@ return [
         'scope'         => ['openid', 'profile', 'email'],
         'prompt'        => 'select_account',
     ],
-    'midtrans' => [
-        'merchant_id'   => env('MIDTRANS_MERCHANT_ID'),
-        'server_key'    => env('MIDTRANS_SERVER_KEY'),
-        'client_key'    => env('MIDTRANS_CLIENT_KEY'),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
-        'qris_acquirer' => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
+    'mayar' => [
+        'api_key'       => env('MAYAR_API_KEY'),
+        'secret_key'    => env('MAYAR_SECRET_KEY'),
+        'is_production' => env('MAYAR_IS_PRODUCTION', true),
+        'base_url'      => 'https://api.mayar.id', // Mayar hanya punya production API
     ],
 
 ];

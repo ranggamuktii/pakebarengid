@@ -1,8 +1,8 @@
-# Laravel 12 + Midtrans QRIS (Core API) + Manual Invoice PDF
+# Laravel 12 + Mayar QRIS + Manual Invoice PDF
 
 Project contoh Laravel untuk:
 
--   Payment **QRIS** via **Midtrans Core API** (tanpa Snap)
+-   Payment **QRIS** via **Mayar Payment Gateway**
 -   5 produk simple dengan harga di bawah Rp 10 (integer)
 -   Auto cek status pembayaran (polling)
 -   Menentukan payment method (DANA/GoPay/dll jika `issuer` tersedia)
@@ -16,7 +16,7 @@ Project contoh Laravel untuk:
 -   **PHP**: 8.2+
 -   **Database**: MySQL/MariaDB (atau apa pun yang didukung Laravel)
 -   **UI**: Blade + Tailwind CSS (CDN)
--   **Payment Gateway**: Midtrans Core API (QRIS)
+-   **Payment Gateway**: Mayar (QRIS)
 -   **PDF**: `barryvdh/laravel-dompdf`
 
 ---
@@ -26,16 +26,17 @@ Project contoh Laravel untuk:
 ### 2.1. Install Laravel
 
 ```bash
-laravel new laravel-midtrans-qris
-cd laravel-midtrans-qris
+laravel new laravel-mayar-qris
+cd laravel-mayar-qris
 ```
 
 ### 2.2. Install dependency
 
 ```bash
-composer require midtrans/midtrans-php
 composer require barryvdh/laravel-dompdf
 ```
+
+**Note:** Mayar tidak memiliki PHP SDK, kita menggunakan HTTP client bawaan Laravel (Guzzle).
 
 ---
 

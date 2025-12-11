@@ -5,6 +5,8 @@ namespace App\Observers;
 use App\Models\ProductSubscription;
 use App\Services\BookingService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 use App\Models\ProductPackageDetail;
@@ -40,10 +42,10 @@ class ProductSubscriptionObserver
 
     private function generateUniqueTrxId(): string
     {
-        // Format: PB + YYMMDD + PRODUCT_ID + SEQ (3 digit)
-        // Contoh: PB2512024001 = PB + 251202 (2 Des 2025) + 4 (Product ID) + 001 (urutan hari ini)
+        // Format: PB + YYMMDD + PRODUCT_ID + SEQ (4 digit)
+        // Contoh: PB25120240001 = PB + 251202 (2 Dec 2025) + 4 (Product ID) + 0001
 
-        // Fallback jika belum ada product_id (seharusnya sudah diisi sebelum creating)
+        // Fallback jika belum ada product_id
         $productId = null;
 
         // Coba ambil dari context creating model
@@ -60,45 +62,68 @@ class ProductSubscriptionObserver
             return $this->generateTrxRandom();
         }
 
-        $date = now()->format('ymd'); // 251204
+        $date = now()->format('ymd'); // 251211
+        $cacheKey = "booking_seq_{$date}_{$productId}";
 
-        // Retry mechanism: coba generate hingga 10x
-        for ($attempt = 1; $attempt <= 10; $attempt++) {
-            // Hitung sequence berdasarkan database (lebih reliable daripada cache)
-            $count = ProductSubscription::whereDate('created_at', today())
-                ->where('product_id', $productId)
-                ->where('booking_trx_id', 'like', "PB{$date}{$productId}%")
-                ->count();
+        // Use Laravel Cache with atomic lock for better performance
+        $lock = Cache::lock($cacheKey . '_lock', 10);
 
-            $seq = $count + $attempt; // Tambah attempt untuk avoid collision
+        try {
+            // Try to acquire lock (10 second timeout)
+            if (!$lock->block(10)) {
+                Log::warning("Failed to acquire booking ID lock", ['key' => $cacheKey]);
+                return $this->generateTrxRandom();
+            }
 
-            // Format: PB + YYMMDD + PRODUCT_ID + SEQ (3 digit)
-            $seqStr = str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+            // Get current max sequence from database
+            $pattern = "PB{$date}{$productId}%";
+            $maxSeq = DB::table('product_subscriptions')
+                ->where('booking_trx_id', 'like', $pattern)
+                ->lockForUpdate()
+                ->selectRaw('MAX(CAST(SUBSTRING(booking_trx_id, -4) AS UNSIGNED)) as max_seq')
+                ->value('max_seq');
+
+            $seq = ($maxSeq ?? 0) + 1;
+
+            // Format with 4 digits for better capacity (up to 9999 per day per product)
+            $seqStr = str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
             $id = "PB{$date}{$productId}{$seqStr}";
 
-            // Safety check - jika belum ada, gunakan ID ini
-            if (!ProductSubscription::where('booking_trx_id', $id)->exists()) {
-                return $id;
+            // Final existence check
+            if (DB::table('product_subscriptions')->where('booking_trx_id', $id)->exists()) {
+                // Edge case: increment and retry once
+                $seq++;
+                $seqStr = str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+                $id = "PB{$date}{$productId}{$seqStr}";
             }
-        }
 
-        // Jika masih collision setelah 10x retry, gunakan random fallback
-        return $this->generateTrxRandom();
+            return $id;
+        } catch (\Exception $e) {
+            Log::error("Error generating booking_trx_id", [
+                'error' => $e->getMessage(),
+                'product_id' => $productId
+            ]);
+            return $this->generateTrxRandom();
+        } finally {
+            optional($lock)->release();
+        }
     }
 
     private function generateTrxRandom(): string
     {
-        // Fallback: PB + timestamp (12 digit) + random (4 digit)
-        for ($i = 0; $i < 5; $i++) {
-            $timestamp = now()->format('ymdHis'); // 251202143059
-            $rand = str_pad((string)mt_rand(0, 9999), 4, '0', STR_PAD_LEFT);
+        // Fallback: PB + timestamp + random
+        for ($i = 0; $i < 10; $i++) {
+            $timestamp = now()->format('ymdHis'); // 251211153045
+            $rand = strtoupper(Str::random(4)); // A-Z0-9
             $id = "PB{$timestamp}{$rand}";
-            if (!ProductSubscription::where('booking_trx_id', $id)->exists()) {
+            if (!DB::table('product_subscriptions')->where('booking_trx_id', $id)->exists()) {
                 return $id;
             }
         }
-        // Ultimate fallback: PB + microtime
-        return 'PB' . str_replace('.', '', (string)microtime(true));
+        // Ultimate fallback: PB + microtime + random
+        $micro = str_replace('.', '', (string)microtime(true));
+        $rand = strtoupper(Str::random(4));
+        return "PB{$micro}{$rand}";
     }
 
     /**

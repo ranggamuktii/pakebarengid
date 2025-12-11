@@ -14,7 +14,7 @@ use App\Services\CouponService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Services\MidtransService;
+use App\Services\MayarService;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
@@ -51,21 +51,21 @@ class BookingController extends Controller
         }
 
         // BUG-001 FIX: Jika status masih unpaid, verifikasi ke payment gateway
-        if (!$subscription->is_paid && $subscription->gateway_order_id) {
+        if (!$subscription->is_paid && $subscription->gateway_transaction_id) {
             try {
-                $midtransService = app(MidtransService::class);
-                $status = $midtransService->getStatus($subscription->gateway_order_id);
+                $mayarService = app(MayarService::class);
+                $status = $mayarService->getStatus($subscription->gateway_transaction_id);
 
                 // Sync status dari gateway
-                $midtransService->syncFromStatus($subscription, $status);
+                $mayarService->syncFromStatus($subscription, $status);
 
-                $txStatus = (string)($status->transaction_status ?? '');
+                $mayarStatus = (string)($status->status ?? '');
 
-                // Jika ternyata sudah settlement/capture, finalisasi pembayaran
-                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                // Jika ternyata sudah paid, finalisasi pembayaran
+                if ($mayarService->isPaid($mayarStatus)) {
                     $bookingService = app(BookingService::class);
                     $bookingService->finalizePaidSubscription($subscription, [
-                        'gateway_payment_type' => $status->payment_type ?? $subscription->gateway_payment_type,
+                        'gateway_payment_type' => 'qris',
                     ]);
 
                     // Refresh data subscription setelah finalisasi
@@ -304,7 +304,7 @@ class BookingController extends Controller
         ]);
     }
 
-    public function bookingStore(Product $product, Request $request, MidtransService $mid)
+    public function bookingStore(Product $product, Request $request, MayarService $mayar)
     {
         if (! Auth::check()) {
             return redirect()->route('front.index')
@@ -470,7 +470,7 @@ class BookingController extends Controller
             'customer_bank_number'       => null,
             'customer_bank_account'      => null,
             'payment_method'             => 'qris',
-            'payment_gateway'            => 'midtrans-core',
+            'payment_gateway'            => 'mayar',
             // booking_trx_id akan di-generate otomatis oleh Observer
             'is_paid'                    => false,
             'gateway_order_id'           => $orderId,
@@ -481,7 +481,7 @@ class BookingController extends Controller
         ]);
 
         try {
-            $mid->createQrisCharge($sub);
+            $mayar->createQrisCharge($sub);
 
             session([self::RESUME_SESSION_KEY => $sub->id]);
 
@@ -543,7 +543,7 @@ class BookingController extends Controller
                         'id'              => $sub->id,
                         'qris_url'        => $sub->qris_url,
                         'booking_trx_id'  => $sub->booking_trx_id,
-                        'status_url'      => route('midtrans.status', $sub),
+                        'status_url'      => route('mayar.status', $sub),
                         'is_paid'         => (bool) $sub->is_paid,
                         'qris_expires_at' => optional($sub->qris_expires_at)->timezone('UTC')->timestamp,
                     ],
@@ -577,12 +577,12 @@ class BookingController extends Controller
                 'startNewBookingUrl'   => null,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Create Midtrans transaction failed', [
+            Log::error('Create Mayar transaction failed', [
                 'order_id' => $orderId,
                 'error'    => $e->getMessage(),
             ]);
 
-            // Opsional: hapus subscription yg pending jika Snap gagal
+            // Opsional: hapus subscription yg pending jika gagal
             try {
                 $sub->delete();
             } catch (\Throwable $ignored) {
@@ -655,20 +655,20 @@ class BookingController extends Controller
         session()->forget(self::RESUME_SESSION_KEY);
 
         // BUG-001 & BUG-002 FIX: Verifikasi status pembayaran ke gateway jika masih unpaid
-        if (!$productSubscription->is_paid && $productSubscription->gateway_order_id) {
+        if (!$productSubscription->is_paid && $productSubscription->gateway_transaction_id) {
             try {
-                $midtransService = app(MidtransService::class);
-                $status = $midtransService->getStatus($productSubscription->gateway_order_id);
+                $mayarService = app(MayarService::class);
+                $status = $mayarService->getStatus($productSubscription->gateway_transaction_id);
 
                 // Sync status dari gateway
-                $midtransService->syncFromStatus($productSubscription, $status);
+                $mayarService->syncFromStatus($productSubscription, $status);
 
-                $txStatus = (string)($status->transaction_status ?? '');
+                $mayarStatus = (string)($status->status ?? '');
 
-                // Jika ternyata sudah settlement/capture, finalisasi pembayaran
-                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                // Jika ternyata sudah paid, finalisasi pembayaran
+                if ($mayarService->isPaid($mayarStatus)) {
                     $this->bookingService->finalizePaidSubscription($productSubscription, [
-                        'gateway_payment_type' => $status->payment_type ?? $productSubscription->gateway_payment_type,
+                        'gateway_payment_type' => 'qris',
                     ]);
 
                     // Refresh data subscription setelah finalisasi
@@ -739,24 +739,24 @@ class BookingController extends Controller
         }
 
         // BUG-001 FIX: Verifikasi status pembayaran ke gateway jika masih unpaid
-        if (!$bookingDetails->is_paid && $bookingDetails->gateway_order_id) {
+        if (!$bookingDetails->is_paid && $bookingDetails->gateway_transaction_id) {
             // Cek apakah QRIS sudah expired
             $qrisExpired = $bookingDetails->qris_expires_at && now()->isAfter($bookingDetails->qris_expires_at);
 
             if (!$qrisExpired) {
                 try {
-                    $midtransService = app(MidtransService::class);
-                    $status = $midtransService->getStatus($bookingDetails->gateway_order_id);
+                    $mayarService = app(MayarService::class);
+                    $status = $mayarService->getStatus($bookingDetails->gateway_transaction_id);
 
                     // Sync status dari gateway
-                    $midtransService->syncFromStatus($bookingDetails, $status);
+                    $mayarService->syncFromStatus($bookingDetails, $status);
 
-                    $txStatus = (string)($status->transaction_status ?? '');
+                    $mayarStatus = (string)($status->status ?? '');
 
-                    // Jika ternyata sudah settlement/capture, finalisasi pembayaran
-                    if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                    // Jika ternyata sudah paid, finalisasi pembayaran
+                    if ($mayarService->isPaid($mayarStatus)) {
                         $this->bookingService->finalizePaidSubscription($bookingDetails, [
-                            'gateway_payment_type' => $status->payment_type ?? $bookingDetails->gateway_payment_type,
+                            'gateway_payment_type' => 'qris',
                         ]);
 
                         // Refresh data subscription setelah finalisasi
@@ -769,8 +769,8 @@ class BookingController extends Controller
                             'message' => 'Transaksi Anda telah dikonfirmasi. Terima kasih!'
                         ]);
                     }
-                    // Jika expired/cancelled dari Midtrans, tandai sebagai expired
-                    elseif (in_array($txStatus, ['expire', 'cancel', 'deny'], true)) {
+                    // Jika expired/cancelled dari Mayar, tandai sebagai expired
+                    elseif (in_array($mayarService->mapStatusToTransactionStatus($mayarStatus), ['expire', 'cancel'], true)) {
                         $bookingDetails->update(['status' => 'cancelled']);
                         $bookingDetails->refresh();
 
@@ -837,20 +837,20 @@ class BookingController extends Controller
             ], 404);
         }
 
-        // Check payment status via Midtrans if not paid yet
-        if (!$bookingDetails->is_paid && $bookingDetails->gateway_order_id) {
+        // Check payment status via Mayar if not paid yet
+        if (!$bookingDetails->is_paid && $bookingDetails->gateway_transaction_id) {
             try {
-                $midtransService = app(\App\Services\MidtransService::class);
-                $status = $midtransService->getStatus($bookingDetails->gateway_order_id);
-                $midtransService->syncFromStatus($bookingDetails, $status);
+                $mayarService = app(\App\Services\MayarService::class);
+                $status = $mayarService->getStatus($bookingDetails->gateway_transaction_id);
+                $mayarService->syncFromStatus($bookingDetails, $status);
 
-                $txStatus = (string)($status->transaction_status ?? '');
+                $mayarStatus = (string)($status->status ?? '');
 
                 // Finalize if payment settled
-                if (in_array($txStatus, ['settlement', 'capture'], true)) {
+                if ($mayarService->isPaid($mayarStatus)) {
                     $bookingService = app(\App\Services\BookingService::class);
                     $bookingService->finalizePaidSubscription($bookingDetails, [
-                        'gateway_payment_type' => $status->payment_type ?? $bookingDetails->gateway_payment_type,
+                        'gateway_payment_type' => 'qris',
                     ]);
 
                     // Refresh to get updated data

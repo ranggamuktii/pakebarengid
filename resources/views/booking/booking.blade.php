@@ -327,7 +327,7 @@
                                     </p>
 
                                     <div id="payment-data"
-                                        data-status-url="{{ isset($subscription) ? route('midtrans.status', $subscription) : '' }}"
+                                        data-status-url="{{ isset($subscription) ? route('mayar.status', $subscription) : '' }}"
                                         data-is-paid="{{ isset($subscription) && $subscription->is_paid ? '1' : '0' }}"
                                         data-exp="{{ $expiresTimestamp ?? '' }}"
                                         data-booking-trx-id="{{ isset($subscription) ? $subscription->booking_trx_id : '' }}">

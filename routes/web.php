@@ -13,7 +13,7 @@ use App\Http\Controllers\UserSubscriptionsController;
 use App\Http\Controllers\ProfileMenuController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\CouponController;
-use App\Http\Controllers\MidtransController;
+use App\Http\Controllers\MayarController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use App\Http\Controllers\AdminTwoFactorController;
 use App\Http\Controllers\AdminSecretController;
@@ -83,7 +83,7 @@ Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.pro
 
 /*
 |--------------------------------------------------------------------------
-| OAuth & Midtrans
+| OAuth & Payment Gateway (Mayar)
 |--------------------------------------------------------------------------
 */
 
@@ -94,11 +94,11 @@ Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
     ->name('oauth.google.callback');
 
-Route::post('/midtrans/notify', [MidtransController::class, 'notify'])
-    ->name('midtrans.notify')
+Route::post('/mayar/notify', [MayarController::class, 'notify'])
+    ->name('mayar.notify')
     ->withoutMiddleware([VerifyCsrfToken::class]); // penting untuk endpoint callback
 
-Route::get('/midtrans/finish', [MidtransController::class, 'finish'])->name('midtrans.finish');
+Route::get('/mayar/finish', [MayarController::class, 'finish'])->name('mayar.finish');
 
 /*
 |--------------------------------------------------------------------------
@@ -166,8 +166,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
         ->name('coupons.validate');
 
-    Route::get('/midtrans/status/{productSubscription}', [MidtransController::class, 'status'])
-        ->name('midtrans.status')
+    Route::get('/mayar/status/{productSubscription}', [MayarController::class, 'status'])
+        ->name('mayar.status')
         ->middleware('can:view,productSubscription');
 });
 
