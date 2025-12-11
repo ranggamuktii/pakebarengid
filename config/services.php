@@ -54,7 +54,7 @@ return [
         'api_key'       => env('MAYAR_API_KEY'),
         'secret_key'    => env('MAYAR_SECRET_KEY'),
         'is_production' => env('MAYAR_IS_PRODUCTION', true),
-        'base_url'      => 'https://api.mayar.id', // Mayar hanya punya production API
+        'base_url'      => env('MAYAR_BASE_URL', 'https://api.mayar.id'),
     ],
 
 ];

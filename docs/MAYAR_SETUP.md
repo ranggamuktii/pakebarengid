@@ -24,13 +24,13 @@ Tambahkan kredensial Mayar ke file `.env`:
 ```env
 MAYAR_API_KEY=your_api_key_here
 MAYAR_SECRET_KEY=your_secret_key_here
-MAYAR_IS_PRODUCTION=false
+MAYAR_IS_PRODUCTION=true
 ```
 
 **Penting:**
 
--   Untuk testing/sandbox: `MAYAR_IS_PRODUCTION=false`
--   Untuk production: `MAYAR_IS_PRODUCTION=true`
+-   Pastikan `MAYAR_IS_PRODUCTION=true` karena Mayar hanya memiliki environment production.
+-   Gunakan API Key yang valid dari dashboard Mayar.
 
 ## 3. Webhook URL
 

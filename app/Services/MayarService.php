@@ -209,6 +209,7 @@ class MayarService
             $data = $result['data'] ?? [];
 
             $qrUrl = $data['url'] ?? null;
+            $transactionId = $data['id'] ?? null; // Mayar QR ID
             $amount = $data['amount'] ?? $subscription->total_amount;
             $expiresAt = now()->addMinutes(15);
 
@@ -221,7 +222,8 @@ class MayarService
                 'payment_gateway' => 'mayar',
                 'gateway_payment_type' => 'qris',
                 'gateway_status' => 'pending',
-                'gateway_transaction_id' => $subscription->gateway_order_id, // Gunakan order_id sebagai reference
+                'gateway_transaction_id' => $transactionId ?? $subscription->gateway_order_id, // Simpan ID dari Mayar
+                'gateway_order_id' => $subscription->gateway_order_id,
                 'gateway_gross_amount' => (int) $amount,
                 'qris_url' => $qrUrl,
                 'qris_actions' => [
