@@ -13,7 +13,13 @@ $durationValue = $showDetail->duration_value ?? 1;
 @endphp
 
 <div class="h-full w-full">
-    <a href="{{ route('front.details', $product->slug) }}"
+    <a
+        @if(config('app.store_mode')==='maintenance' )
+        href="#"
+        onclick="event.preventDefault(); window.dispatchEvent(new CustomEvent('show-maintenance-modal'))"
+        @else
+        href="{{ route('front.details', $product->slug) }}"
+        @endif
         class="group flex flex-col h-full bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200 hover:shadow-lg hover:border-emerald-500 hover:-translate-y-0.5">
 
         {{-- BANNER (h-32) --}}
@@ -80,7 +86,11 @@ $durationValue = $showDetail->duration_value ?? 1;
                 <div class="text-right">
                     <span class="text-sm text-gray-400 block leading-none mb-0.5">Mulai dari</span>
                     <span class="text-xl font-extrabold text-emerald-600 leading-none">
+                        @if(config('app.store_mode') === 'maintenance')
+                        Rp ??
+                        @else
                         Rp {{ number_format($priceToShow, 0, ',', '.') }}
+                        @endif
                     </span>
                 </div>
             </div>
@@ -100,4 +110,23 @@ $durationValue = $showDetail->duration_value ?? 1;
 
         </div>
     </a>
+    @if(config('app.store_mode') === 'maintenance')
+    <script>
+        window.addEventListener('show-maintenance-modal', function() {
+            if (document.getElementById('maintenance-modal')) return;
+            const modal = document.createElement('div');
+            modal.id = 'maintenance-modal';
+            modal.innerHTML = `
+                    <div style="position:fixed;z-index:9999;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">
+                        <div style="background:white;padding:2rem 2.5rem;border-radius:1.5rem;box-shadow:0 8px 32px rgba(0,0,0,0.18);max-width:90vw;text-align:center;">
+                            <h2 style="font-size:1.5rem;font-weight:700;color:#059669;margin-bottom:0.5rem;">Maintenance</h2>
+                            <div style="font-size:1.1rem;color:#444;margin-bottom:1.5rem;">Fitur detail produk sedang tidak tersedia karena maintenance.</div>
+                            <button onclick="document.getElementById('maintenance-modal').remove()" style="background:#059669;color:white;font-weight:600;padding:0.5rem 1.5rem;border-radius:0.75rem;font-size:1rem;">Tutup</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        });
+    </script>
+    @endif
 </div>

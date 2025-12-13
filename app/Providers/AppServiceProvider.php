@@ -26,6 +26,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+
+        // Override store_mode from DB if available, but ignore errors if settings table doesn't exist
+        try {
+            require_once app_path('Support/setting.php');
+            $dbStoreMode = setting('store_mode');
+            if ($dbStoreMode) {
+                config(['app.store_mode' => $dbStoreMode]);
+            }
+        } catch (\Throwable $e) {
+            // Ignore errors (e.g., during migration when table doesn't exist)
+        }
+
         Model::preventLazyLoading(! $this->app->isProduction());
 
         View::composer('navbar', function ($view) {

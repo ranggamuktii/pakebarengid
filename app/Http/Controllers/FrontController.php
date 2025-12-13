@@ -126,6 +126,10 @@ class FrontController extends Controller
 
     public function details(Product $product)
     {
+        if (config('app.store_mode') === 'maintenance') {
+            abort(403, 'Detail produk belum tersedia selama promosi.');
+        }
+
         // load relasi yang dibutuhkan oleh view
         $product->load(['keypoints', 'packages.details']);
 

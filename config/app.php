@@ -53,6 +53,7 @@ return [
     | the application so that it's available within Artisan commands.
     |
     */
+    'store_mode' => env('STORE_MODE', 'maintenance'),
 
     'url' => env('APP_URL', 'http://localhost'),
 
