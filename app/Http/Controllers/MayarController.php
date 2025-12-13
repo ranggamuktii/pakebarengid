@@ -45,16 +45,29 @@ class MayarController extends Controller
      */
     public function notify(Request $r)
     {
-        $payload = $r->all();
 
+        $payload = $r->all();
         Log::info('Mayar webhook received', ['payload' => $payload]);
 
-        // Mayar webhook structure: { "event": "...", "data": {...} }
         $event = $payload['event'] ?? null;
         $data = $payload['data'] ?? [];
 
+        // Simpan log awal webhook
+        $webhookLog = \App\Models\MayarWebhookLog::create([
+            'event' => $event,
+            'transaction_id' => $data['transactionId'] ?? null,
+            'status' => $data['status'] ?? null,
+            'payload' => $payload,
+            'result' => null,
+            'error_message' => null,
+        ]);
+
         if (!$event || !$data) {
             Log::warning('Mayar webhook missing event/data', ['payload' => $payload]);
+            $webhookLog->update([
+                'result' => 'error',
+                'error_message' => 'Invalid webhook structure',
+            ]);
             return response()->json(['ok' => false, 'message' => 'Invalid webhook structure'], 400);
         }
 
@@ -82,8 +95,20 @@ class MayarController extends Controller
         $amount = $data['amount'] ?? 0;
         $customerEmail = $data['customerEmail'] ?? null;
 
+        // Logging webhook log instance
+        $webhookLog = null;
+        if (isset($data['webhook_log_id'])) {
+            $webhookLog = \App\Models\MayarWebhookLog::find($data['webhook_log_id']);
+        }
+
         if (!$transactionId) {
             Log::warning('Mayar webhook missing transaction ID', ['data' => $data]);
+            if ($webhookLog) {
+                $webhookLog->update([
+                    'result' => 'error',
+                    'error_message' => 'Missing transaction ID',
+                ]);
+            }
             return response()->json(['ok' => false, 'message' => 'Missing transaction ID'], 400);
         }
 
@@ -94,24 +119,11 @@ class MayarController extends Controller
             'amount' => $amount,
         ]);
 
-        /** @var ProductSubscription|null $sub */
-        // Try to find subscription by gateway_transaction_id (primary match)
-        $sub = ProductSubscription::where('gateway_transaction_id', $transactionId)->first();
-
-        // Fallback: cari berdasarkan amount + email (jika ada) + recent
-        if (!$sub) {
-            $query = ProductSubscription::where('total_amount', $amount)
-                ->where('is_paid', false)
-                ->where('payment_gateway', 'mayar')
-                ->where('created_at', '>=', now()->subDays(3))
-                ->orderBy('created_at', 'desc');
-
-            if ($customerEmail) {
-                $query->where('email', $customerEmail);
-            }
-
-            $sub = $query->first();
-        }
+        // Gunakan transaction dan locking agar atomic
+        $sub = null;
+        \DB::transaction(function () use ($transactionId, &$sub) {
+            $sub = ProductSubscription::where('gateway_transaction_id', $transactionId)->lockForUpdate()->first();
+        });
 
         if (!$sub) {
             Log::warning('Mayar webhook: subscription not found', [
@@ -119,8 +131,67 @@ class MayarController extends Controller
                 'amount' => $amount,
                 'email' => $customerEmail,
             ]);
+            if ($webhookLog) {
+                $webhookLog->update([
+                    'result' => 'error',
+                    'error_message' => 'Subscription not found',
+                ]);
+            }
             return response()->json(['ok' => false, 'message' => 'Subscription not found'], 404);
         }
+
+        // Bungkus proses update dan finalisasi dalam transaction agar atomic
+        $result = \DB::transaction(function () use ($sub, $transactionId, $status, $transactionStatus, $amount, $data, $webhookLog) {
+            // Update transaction ID jika belum ada
+            if (!$sub->gateway_transaction_id) {
+                $sub->gateway_transaction_id = $transactionId;
+            }
+
+            // Update status dari Mayar sesuai schema webhook
+            $isPaid = $this->mayar->isPaid($status) || ($status === 'SUCCESS' && in_array($transactionStatus, ['paid', 'settled']));
+
+            \Log::info('Mayar webhook debug', [
+                'sub_id' => $sub->id,
+                'is_paid_calc' => $isPaid,
+                'sub_is_paid_db' => $sub->is_paid,
+                'condition' => ($isPaid && !$sub->is_paid)
+            ]);
+
+            $sub->forceFill([
+                'gateway_status' => $isPaid ? 'paid' : 'pending',
+                'gateway_raw' => array_merge($sub->gateway_raw ?? [], $data),
+            ])->save();
+
+            // Finalisasi jika pembayaran berhasil (status: "SUCCESS" && transactionStatus: "paid")
+            try {
+                if ($isPaid && !$sub->is_paid) {
+                    $this->bookingService->finalizePaidSubscription($sub, [
+                        'gateway_payment_type' => $sub->gateway_payment_type ?? 'payment',
+                    ]);
+                    \Log::info('Mayar payment finalized from webhook', [
+                        'booking_trx_id' => $sub->booking_trx_id,
+                        'transaction_id' => $transactionId,
+                        'status' => $status,
+                        'transactionStatus' => $transactionStatus,
+                    ]);
+                }
+                if ($webhookLog) {
+                    $webhookLog->update([
+                        'result' => 'success',
+                        'error_message' => null,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                if ($webhookLog) {
+                    $webhookLog->update([
+                        'result' => 'error',
+                        'error_message' => $e->getMessage(),
+                    ]);
+                }
+                throw $e;
+            }
+            return true;
+        });
 
         // Update transaction ID jika belum ada
         if (!$sub->gateway_transaction_id) {
