@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Models\ProductSubscription;
-use App\Services\MayarService;
+use App\Services\MidtransService;
 use App\Services\BookingService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -15,10 +15,15 @@ class MayarController extends Controller
 {
     use AuthorizesRequests;
 
-    public function __construct(
-        protected MayarService $mayar,
-        protected BookingService $bookingService
-    ) {}
+    protected $mayar;
+    protected BookingService $bookingService;
+
+    public function __construct(BookingService $bookingService)
+    {
+        // Resolve MidtransService from the container at runtime.
+        $this->mayar = app(MidtransService::class);
+        $this->bookingService = $bookingService;
+    }
 
     /**
      * Webhook callback dari Mayar
@@ -45,6 +50,12 @@ class MayarController extends Controller
      */
     public function notify(Request $r)
     {
+
+        // If migration switch is enabled, deprecate Mayar webhooks
+        if (env('MIDTRANS_MIGRATION_ENABLED', false)) {
+            Log::warning('Mayar webhook received but MIDTRANS_MIGRATION_ENABLED=true, ignoring');
+            return response()->json(['ok' => false, 'message' => 'Mayar disabled, use Midtrans'], 410);
+        }
 
         $payload = $r->all();
         Log::info('Mayar webhook received', ['payload' => $payload]);
@@ -321,50 +332,98 @@ class MayarController extends Controller
                 }
             }
 
-            // Fallback: Check dari transactions list (bisa match berdasarkan amount)
+            // Fallback: Try provider-specific status retrieval.
             if (!$productSubscription->is_paid) {
-                $transactions = $this->mayar->getTransactions(1, 50);
+                try {
+                    // If underlying service exposes getTransactions (Mayar), keep old behavior
+                    if (method_exists($this->mayar, 'getTransactions') && is_callable([$this->mayar, 'getTransactions'])) {
+                        try {
+                            $transactions = $this->mayar->getTransactions(1, 50);
 
-                foreach ($transactions as $tx) {
-                    $txId = $tx['id'] ?? null;
-                    $amount = $tx['credit'] ?? 0; // 'credit' adalah amount yang diterima
-                    $status = strtolower($tx['status'] ?? '');
+                            foreach ($transactions as $tx) {
+                                $txId = $tx['id'] ?? null;
+                                $amount = $tx['credit'] ?? 0; // 'credit' adalah amount yang diterima
+                                $status = strtolower($tx['status'] ?? '');
 
-                    // Match by transaction ID only
-                    $isMatch = false;
-                    if ($txId && $txId === $productSubscription->gateway_transaction_id) {
-                        $isMatch = true;
-                    }
-                    /* 
-                    // DANGEROUS FALLBACK: Matching by amount causes false positives for same-price items (e.g. Rp 1 tests)
-                    elseif (
-                        $amount == $productSubscription->total_amount &&
-                        !$productSubscription->is_paid &&
-                        $productSubscription->created_at->diffInHours(now()) < 24
-                    ) {
-                        $isMatch = true;
-                    }
-                    */
+                                // Match by transaction ID only
+                                $isMatch = false;
+                                if ($txId && $txId === $productSubscription->gateway_transaction_id) {
+                                    $isMatch = true;
+                                }
 
-                    if ($isMatch) {
-                        // Found matching transaction!
-                        $this->mayar->syncFromStatus($productSubscription, (object) $tx);
+                                if ($isMatch) {
+                                    // Found matching transaction!
+                                    if (is_callable([$this->mayar, 'syncFromStatus'])) {
+                                        try {
+                                            $this->mayar->syncFromStatus($productSubscription, (object) $tx);
+                                        } catch (\Throwable $e) {
+                                            Log::warning('Provider syncFromStatus failed during fallback', [
+                                                'error' => $e->getMessage(),
+                                                'subscription_id' => $productSubscription->id,
+                                            ]);
+                                        }
+                                    }
 
-                        // Update transaction ID jika belum ada
-                        if (!$productSubscription->gateway_transaction_id && $txId) {
-                            $productSubscription->gateway_transaction_id = $txId;
-                            $productSubscription->save();
-                        }
+                                    // Update transaction ID jika belum ada
+                                    if (!$productSubscription->gateway_transaction_id && $txId) {
+                                        $productSubscription->gateway_transaction_id = $txId;
+                                        $productSubscription->save();
+                                    }
 
-                        // Finalize jika settled
-                        if ($status === 'settled' && !$productSubscription->is_paid) {
-                            $this->bookingService->finalizePaidSubscription($productSubscription, [
-                                'gateway_payment_type' => $productSubscription->gateway_payment_type ?? 'qris',
+                                    // Finalize jika settled
+                                    if ($status === 'settled' && !$productSubscription->is_paid) {
+                                        $this->bookingService->finalizePaidSubscription($productSubscription, [
+                                            'gateway_payment_type' => $productSubscription->gateway_payment_type ?? 'qris',
+                                        ]);
+                                    }
+
+                                    break;
+                                }
+                            }
+                        } catch (\Throwable $e) {
+                            Log::warning('getTransactions call failed or not supported by underlying service', [
+                                'error' => $e->getMessage(),
+                                'subscription_id' => $productSubscription->id,
                             ]);
                         }
-
-                        break;
                     }
+
+                    // If the bound service supports getStatus (e.g., MidtransService), use it
+                    elseif (method_exists($this->mayar, 'getStatus')) {
+                        try {
+                            $orderId = $productSubscription->gateway_order_id ?: $productSubscription->gateway_transaction_id;
+                            if ($orderId) {
+                                $status = $this->mayar->getStatus($orderId);
+                                if (is_callable([$this->mayar, 'syncFromStatus'])) {
+                                    try {
+                                        $this->mayar->syncFromStatus($productSubscription, $status);
+                                    } catch (\Throwable $e) {
+                                        Log::warning('Provider syncFromStatus failed on getStatus fallback', [
+                                            'error' => $e->getMessage(),
+                                            'subscription_id' => $productSubscription->id,
+                                        ]);
+                                    }
+                                }
+
+                                $statusStr = strtolower($status->transaction_status ?? $status->status ?? '');
+                                if ($this->mayar->isPaid($status->transaction_status ?? $status->status ?? '') && !$productSubscription->is_paid) {
+                                    $this->bookingService->finalizePaidSubscription($productSubscription, [
+                                        'gateway_payment_type' => $productSubscription->gateway_payment_type ?? 'qris',
+                                    ]);
+                                }
+                            }
+                        } catch (\Throwable $e) {
+                            Log::warning('Failed to pull provider status during fallback', [
+                                'error' => $e->getMessage(),
+                                'subscription_id' => $productSubscription->id,
+                            ]);
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Provider transaction fallback failed', [
+                        'error' => $e->getMessage(),
+                        'subscription_id' => $productSubscription->id,
+                    ]);
                 }
             }
 

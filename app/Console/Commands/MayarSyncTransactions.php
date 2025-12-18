@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\MayarService;
+use App\Services\MidtransService;
 use Illuminate\Console\Command;
 
 class MayarSyncTransactions extends Command
@@ -27,7 +27,7 @@ class MayarSyncTransactions extends Command
     /**
      * Execute the console command.
      */
-    public function handle(MayarService $mayar): int
+    public function handle(MidtransService $mayar): int
     {
         $this->info('=== MAYAR TRANSACTION SYNC ===');
         $this->newLine();
@@ -36,7 +36,12 @@ class MayarSyncTransactions extends Command
             // Tampilkan balance jika diminta
             if ($this->option('balance')) {
                 $this->info('Mengecek saldo Mayar...');
-                $balance = $mayar->getBalance();
+                try {
+                    $balance = is_callable([$mayar, 'getBalance']) ? $mayar->getBalance() : [];
+                } catch (\Throwable $e) {
+                    $this->error('Failed to fetch balance: ' . $e->getMessage());
+                    $balance = [];
+                }
 
                 $this->table(
                     ['Field', 'Value'],
@@ -52,7 +57,12 @@ class MayarSyncTransactions extends Command
             // Tampilkan unpaid transactions jika diminta
             if ($this->option('unpaid')) {
                 $this->info('Mengecek transaksi unpaid...');
-                $unpaid = $mayar->getUnpaidTransactions(1, 20);
+                try {
+                    $unpaid = is_callable([$mayar, 'getUnpaidTransactions']) ? $mayar->getUnpaidTransactions(1, 20) : [];
+                } catch (\Throwable $e) {
+                    $this->error('Failed to fetch unpaid transactions: ' . $e->getMessage());
+                    $unpaid = [];
+                }
 
                 if (empty($unpaid)) {
                     $this->warn('Tidak ada transaksi unpaid');
@@ -81,7 +91,12 @@ class MayarSyncTransactions extends Command
             // Tampilkan paid transactions jika diminta
             if ($this->option('paid')) {
                 $this->info('Mengecek transaksi paid...');
-                $paid = $mayar->getPaidTransactions(1, 20);
+                try {
+                    $paid = is_callable([$mayar, 'getPaidTransactions']) ? $mayar->getPaidTransactions(1, 20) : [];
+                } catch (\Throwable $e) {
+                    $this->error('Failed to fetch paid transactions: ' . $e->getMessage());
+                    $paid = [];
+                }
 
                 if (empty($paid)) {
                     $this->warn('Tidak ada transaksi paid');
@@ -111,7 +126,12 @@ class MayarSyncTransactions extends Command
             if (!$this->option('balance') && !$this->option('unpaid') && !$this->option('paid')) {
                 $this->info('Mengecek transaksi terbaru dari Mayar...');
 
-                $transactions = $mayar->getTransactions(1, 20);
+                try {
+                    $transactions = is_callable([$mayar, 'getTransactions']) ? $mayar->getTransactions(1, 20) : [];
+                } catch (\Throwable $e) {
+                    $this->error('Failed to fetch transactions: ' . $e->getMessage());
+                    $transactions = [];
+                }
 
                 if (empty($transactions)) {
                     $this->warn('Tidak ada transaksi ditemukan');

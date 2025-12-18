@@ -14,7 +14,7 @@ use App\Services\CouponService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Services\MayarService;
+use App\Services\MidtransService;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
@@ -53,7 +53,7 @@ class BookingController extends Controller
         // BUG-001 FIX: Jika status masih unpaid, verifikasi ke payment gateway
         if (!$subscription->is_paid && $subscription->gateway_transaction_id) {
             try {
-                $mayarService = app(MayarService::class);
+                $mayarService = app(MidtransService::class);
                 $status = $mayarService->getStatus($subscription->gateway_transaction_id);
 
                 // Sync status dari gateway
@@ -304,7 +304,7 @@ class BookingController extends Controller
         ]);
     }
 
-    public function bookingStore(Product $product, Request $request, MayarService $mayar)
+    public function bookingStore(Product $product, Request $request)
     {
         if (! Auth::check()) {
             return redirect()->route('front.index')
@@ -481,6 +481,7 @@ class BookingController extends Controller
         ]);
 
         try {
+            $mayar = app(MidtransService::class);
             $mayar->createQrisCharge($sub);
 
             session([self::RESUME_SESSION_KEY => $sub->id]);
@@ -543,7 +544,13 @@ class BookingController extends Controller
                         'id'              => $sub->id,
                         'qris_url'        => $sub->qris_url,
                         'booking_trx_id'  => $sub->booking_trx_id,
-                        'status_url'      => route('mayar.status', $sub),
+                        'status_url'      => (function () use ($sub) {
+                            try {
+                                return route('midtrans.status', $sub);
+                            } catch (\Throwable $e) {
+                                return url('/midtrans/status/' . ($sub->id ?? ''));
+                            }
+                        })(),
                         'is_paid'         => (bool) $sub->is_paid,
                         'qris_expires_at' => optional($sub->qris_expires_at)->timezone('UTC')->timestamp,
                     ],
@@ -580,12 +587,24 @@ class BookingController extends Controller
             Log::error('Create Mayar transaction failed', [
                 'order_id' => $orderId,
                 'error'    => $e->getMessage(),
+                'trace'    => $e->getTraceAsString(),
             ]);
 
             // Opsional: hapus subscription yg pending jika gagal
             try {
-                $sub->delete();
+                if (isset($sub) && $sub) {
+                    $sub->delete();
+                }
             } catch (\Throwable $ignored) {
+            }
+
+            // Jika ini permintaan AJAX, kembalikan JSON yang terstruktur
+            if ($request->ajax() || $request->boolean('ajax_request')) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Gagal membuat transaksi pembayaran. Silakan coba lagi.',
+                    'debug' => config('app.debug') ? $e->getMessage() : null,
+                ], 500);
             }
 
             return back()->withErrors(['error' => 'Gagal membuat transaksi pembayaran. Silakan coba lagi.']);
@@ -657,7 +676,7 @@ class BookingController extends Controller
         // BUG-001 & BUG-002 FIX: Verifikasi status pembayaran ke gateway jika masih unpaid
         if (!$productSubscription->is_paid && $productSubscription->gateway_transaction_id) {
             try {
-                $mayarService = app(MayarService::class);
+                $mayarService = app(MidtransService::class);
                 $status = $mayarService->getStatus($productSubscription->gateway_transaction_id);
 
                 // Sync status dari gateway
@@ -745,7 +764,7 @@ class BookingController extends Controller
 
             if (!$qrisExpired) {
                 try {
-                    $mayarService = app(MayarService::class);
+                    $mayarService = app(MidtransService::class);
                     $status = $mayarService->getStatus($bookingDetails->gateway_transaction_id);
 
                     // Sync status dari gateway
@@ -840,7 +859,7 @@ class BookingController extends Controller
         // Check payment status via Mayar if not paid yet
         if (!$bookingDetails->is_paid && $bookingDetails->gateway_transaction_id) {
             try {
-                $mayarService = app(\App\Services\MayarService::class);
+                $mayarService = app(\App\Services\MidtransService::class);
                 $status = $mayarService->getStatus($bookingDetails->gateway_transaction_id);
                 $mayarService->syncFromStatus($bookingDetails, $status);
 
