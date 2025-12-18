@@ -12,7 +12,7 @@
     <meta name="keywords" content="rental kamera, sewa kamera, rental lensa, sewa lensa, rental microphone, sewa gear audio, rental peralatan, kamera mirrorless, lensa, lighting, peralatan video, penyewaan peralatan" />
   <meta name="author" content="Pakebareng" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <link rel="canonical" href="http://127.0.0.1:8000/details/netflix" />
+    <link rel="canonical" href="http://127.0.0.1:8000/details/kamera" />
 
   
   
@@ -39,12 +39,12 @@
   <meta property="og:type" content="website" />
     <meta property="og:title" content="Sewa Peralatan Audio & Video - Rental Gear | Pakebareng" />
     <meta property="og:description" content="Sewa peralatan audio & video seperti kamera, lensa, microphone. Pilih durasi sewa harian atau mingguan, jaminan kualitas, dan dukungan 24/7." />
-  <meta property="og:url" content="http://127.0.0.1:8000/details/netflix" />
-  <meta property="og:site_name" content="Pakebareng" />
-  <meta property="og:image" content="http://127.0.0.1:8000/assets/images/logos/square-logo.webp" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Pakebareng - Platform Akun Premium Murah" />
+    <meta property="og:url" content="http://127.0.0.1:8000/details/kamera" />
+    <meta property="og:site_name" content="Pakebareng" />
+    <meta property="og:image" content="http://127.0.0.1:8000/assets/images/logos/square-logo.webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pakebareng - Rental Peralatan Audio & Video" />
 
   
   <meta name="twitter:card" content="summary_large_image" />
@@ -349,7 +349,7 @@
                     d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                     clip-rule="evenodd"></path>
             </svg>
-            <span class="text-gray-900 font-medium">Netflix</span>
+            <span class="text-gray-900 font-medium">Kamera</span>
         </nav>
         <h1 class="text-3xl lg:text-4xl font-bold text-gray-900">Detail Produk</h1>
     </div>
@@ -373,7 +373,7 @@
                                 alt="Ikon produk">
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h2 class="text-2xl font-bold text-gray-900">Netflix</h2>
+                            <h2 class="text-2xl font-bold text-gray-900">Kamera</h2>
                         </div>
                     </div>
 
@@ -437,7 +437,7 @@
                     
                     
                                         <div class="block lg:hidden mt-4 pt-4 border-t border-gray-100">
-                        <h3 class="text-lg font-bold text-gray-900 mb-4">Pilih Durasi Berlangganan</h3>
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Pilih Durasi Sewa</h3>
 
                         
                         <form class="flex flex-col gap-3 js-duration-form">
@@ -816,7 +816,7 @@
 
                     
                     <div class="space-y-4">
-                        <h3 class="text-xl font-bold text-gray-900">Deskripsi Netflix</h3>
+                        <h3 class="text-xl font-bold text-gray-900">Deskripsi Kamera</h3>
                         <div class="prose prose-gray max-w-none">
                             <p class="text-gray-700 leading-relaxed">Platform streaming dengan perpustakaan film, serial, dokumenter, dan konten original pemenang penghargaan.</p>
                         </div>
@@ -883,10 +883,10 @@
                 
                 
                                 <div class="hidden lg:block bg-white rounded-2xl shadow-xs border border-gray-100 p-6">
-                    <h3 class="text-xl font-bold text-gray-900 mb-4">Pilih Durasi Berlangganan</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Pilih Durasi Sewa</h3>
 
                     
-                    <form method="GET" action="http://127.0.0.1:8000/booking/netflix"
+                    <form method="GET" action="http://127.0.0.1:8000/booking/kamera"
                         class="flex flex-col gap-3 js-duration-form">
                                                 
                         
@@ -1626,16 +1626,16 @@
     {
         "@context": "https://schema.org/",
         "@type": "Product",
-        "name": "Netflix",
+        "name": "Sewa Kamera",
         "image": "/storage/products/01K59N6V4Q8Z26XKYA434PYRJ4.png",
-        "description": "Langganan Netflix murah dengan sistem akun sharing aman dan legal. Hemat hingga 70% dari harga normal.",
+        "description": "Sewa kamera dan lensa berkualitas untuk pemotretan dan videografi. Pilih durasi sewa harian atau mingguan, jaminan kondisi barang, dan dukungan 24/7.",
         "brand": {
             "@type": "Brand",
-            "name": "Netflix"
+            "name": "Pakebareng"
         },
         "offers": {
             "@type": "AggregateOffer",
-            "url": "http://127.0.0.1:8000/details/netflix",
+            "url": "http://127.0.0.1:8000/details/kamera",
             "priceCurrency": "IDR",
             "lowPrice": "1",
             "highPrice": "140000",
@@ -1670,7 +1670,7 @@
         }, {
             "@type": "ListItem",
             "position": 3,
-            "name": "Netflix"
+            "name": "Kamera"
         }]
     }
 </script>
@@ -1799,7 +1799,7 @@
             return document.querySelector('input[name="package_detail_id"]:checked');
         }
 
-        const BOOKING_PREPARE_URL = "http://127.0.0.1:8000/booking/netflix/prepare";
+        const BOOKING_PREPARE_URL = "http://127.0.0.1:8000/booking/kamera/prepare";
         const BOOKING_CSRF_TOKEN = 'Fks737qil7K6uFR18eKdmFaGYo0gqViJAc9qI6a2';
 
         async function navigateToBooking() {

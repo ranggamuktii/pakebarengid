@@ -1,9 +1,9 @@
 @extends('layouts.master')
 
 @php
-$pageTitle = 'Kebijakan Privasi - Pakebareng';
-$pageDescription = 'Kebijakan privasi Pakebareng mengenai pengumpulan, penggunaan, dan perlindungan data pribadi pengguna.';
-$keywords = 'kebijakan privasi, privacy policy, pakebareng, perlindungan data';
+$pageTitle = 'Kebijakan Privasi - Rental Peralatan Audio & Video | Pakebareng';
+$pageDescription = 'Kebijakan privasi Pakebareng mengenai pengumpulan, penggunaan, dan perlindungan data pribadi pengguna layanan penyewaan kamera, lensa, microphone, lighting, dan peralatan audio video lainnya.';
+$keywords = 'kebijakan privasi, privacy policy, pakebareng, perlindungan data, rental kamera, sewa peralatan audio video';
 @endphp
 
 @section('content')
@@ -85,8 +85,8 @@ $keywords = 'kebijakan privasi, privacy policy, pakebareng, perlindungan data';
                         Informasi yang kami kumpulkan digunakan untuk tujuan berikut:
                     </p>
                     <ul class="list-disc pl-6 space-y-2 text-patungan-grey">
-                        <li>Memproses dan mengelola pesanan serta pembayaran Anda</li>
-                        <li>Menyediakan akses ke layanan akun sharing yang Anda beli</li>
+                        <li>Memproses dan mengelola pesanan penyewaan peralatan serta pembayaran Anda</li>
+                        <li>Menyediakan akses ke layanan penyewaan peralatan yang Anda pesan</li>
                         <li>Mengirimkan notifikasi terkait pesanan, perpanjangan, atau pembaruan layanan</li>
                         <li>Memberikan dukungan pelanggan dan merespon pertanyaan Anda</li>
                         <li>Meningkatkan kualitas layanan dan pengalaman pengguna</li>

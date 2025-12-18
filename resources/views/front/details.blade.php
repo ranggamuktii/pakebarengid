@@ -2,8 +2,8 @@
 
 @php
 // SEO Meta Tags untuk detail produk
-$pageTitle = $product->name . ' Murah - Akun Premium Sharing Legal | Pakebareng';
-$pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing aman dan terpercaya. Harga mulai dari Rp ' . number_format($packages->min(fn($p) => $p->details->min('price')), 0, ',', '.') . '/bulan. Garansi 100%, anti hold, support 24/7.';
+$pageTitle = 'Sewa ' . $product->name . ' - Rental Peralatan Audio & Video | Pakebareng';
+$pageDescription = 'Sewa ' . $product->name . ' untuk kebutuhan dokumentasi dan produksi konten. Harga mulai dari Rp ' . number_format($packages->min(fn($p) => $p->details->min('price')), 0, ',', '.') . ' per periode sewa. Peralatan terawat dengan dukungan tim support.';
 @endphp
 
 @section('content')
@@ -103,7 +103,7 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                     {{-- ================================================================= --}}
                     @if (($packages ?? collect())->isNotEmpty())
                     <div class="block lg:hidden mt-4 pt-4 border-t border-gray-100">
-                        <h3 class="text-lg font-bold text-gray-900 mb-4">Pilih Durasi Berlangganan</h3>
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Pilih Durasi Sewa</h3>
 
                         {{-- Menggunakan class js-duration-form agar bisa diselect JS --}}
                         <form class="flex flex-col gap-3 js-duration-form">
@@ -238,12 +238,12 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
             </div>
 
             <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-6 lg:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-gray-900">Cara Kerja Layanan</h3>
+                <h3 class="text-xl font-bold text-gray-900">Cara Kerja Penyewaan</h3>
                 <ol class="space-y-4 text-gray-600">
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">1</span>
-                        <span class="pt-1">Pilih layanan dan paket berlangganan yang sesuai dengan kebutuhan Anda.</span>
+                        <span class="pt-1">Pilih peralatan dan paket durasi sewa yang sesuai dengan kebutuhan Anda.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
@@ -253,17 +253,17 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">3</span>
-                        <span class="pt-1">Akun Anda akan diproses dan dikirimkan melalui WhatsApp.</span>
+                        <span class="pt-1">Peralatan akan disiapkan dan kami mengonfirmasi jadwal pengambilan atau pengiriman melalui WhatsApp.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">4</span>
-                        <span class="pt-1">Screenshot akun yang telah diberikan sebagai syarat garansi dan kirim kepada admin Pakebareng.</span>
+                        <span class="pt-1">Saat serah terima, periksa kondisi peralatan dan dokumentasikan jika perlu sebagai dasar garansi.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">5</span>
-                        <span class="pt-1">Akun siap digunakan! Tim support kami siap membantu jika ada kendala.</span>
+                        <span class="pt-1">Peralatan siap digunakan! Tim support kami siap membantu jika ada kendala.</span>
                     </li>
                 </ol>
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
@@ -278,10 +278,10 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                         </div>
                         <div class="text-amber-800">
                             <p class="font-medium mb-2">
-                                Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                                Garansi pengembalian biaya atau penggantian jika peralatan tidak berfungsi sebagaimana mestinya di awal masa sewa.
                             </p>
                             <p class="text-sm">
-                                <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                                <strong>Cara klaim:</strong> Dokumentasikan kondisi peralatan (foto atau video) lalu kirim ke admin Pakebareng untuk pengecekan.
                             </p>
                         </div>
                     </div>
@@ -297,7 +297,7 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
                 {{-- ================================================================= --}}
                 @if (($packages ?? collect())->isNotEmpty())
                 <div class="hidden lg:block bg-white rounded-2xl shadow-xs border border-gray-100 p-6">
-                    <h3 class="text-xl font-bold text-gray-900 mb-4">Pilih Durasi Berlangganan</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Pilih Durasi Sewa</h3>
 
                     {{-- Hapus ID DurationForm, gunakan class js-duration-form --}}
                     <form method="GET" action="{{ route('front.booking', $product->slug) }}"
@@ -484,7 +484,7 @@ $pageDescription = 'Beli ' . $product->name . ' murah dengan sistem akun sharing
         "@type": "Product",
         "name": "{{ $product->name }}",
         "image": "{{ Storage::url($product->thumbnail) }}",
-        "description": "Langganan {{ $product->name }} murah dengan sistem akun sharing aman dan legal. Hemat hingga 70% dari harga normal.",
+        "description": "Sewa {{ $product->name }} sebagai peralatan audio & video untuk kebutuhan dokumentasi dan produksi konten dengan proses pemesanan yang mudah.",
         "brand": {
             "@type": "Brand",
             "name": "{{ $product->name }}"

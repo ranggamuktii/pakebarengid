@@ -1,9 +1,9 @@
 @extends('layouts.master')
 
 @php
-$pageTitle = 'Pakebareng - Platform Akun Premium Murah | Akun Sharing Netflix, Spotify, YouTube';
-$pageDescription = 'Pakebareng adalah platform akun sharing Netflix, Spotify, YouTube Premium, Disney+ murah. Hemat hingga 70% dengan sistem akun sharing aman, terpercaya, dan legal. Langganan premium mulai dari Rp 10.000/bulan.';
-$keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix murah, spotify premium murah, youtube premium murah, disney plus murah, akun sharing netflix, akun sharing spotify, akun sharing premium, langganan netflix murah, langganan spotify murah, share akun premium, beli akun premium, akun bersama, subscription sharing';
+$pageTitle = 'Pakebareng - Sewa Peralatan Audio & Video | Rental Gear';
+$pageDescription = 'Pakebareng menyediakan layanan sewa peralatan audio & video seperti kamera, lensa, microphone, dan lighting. Pilih durasi sewa harian, mingguan, atau bulanan dengan proses pemesanan mudah.';
+$keywords = 'rental kamera, sewa kamera, rental lensa, sewa lensa, rental microphone, sewa gear audio, rental peralatan, kamera mirrorless, lensa, lighting, penyewaan peralatan';
 @endphp
 
 @section('content')
@@ -28,14 +28,14 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
     </h1>
     <p
         class=" text-md md:text-lg text-center mt-2 flex justify-center flex-wrap md:max-w-[70%] text-patungan-grey font-medium">
-        Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu. Temukan partner
-        untuk menghemat pengeluaranmu!</p>
+        Pakebareng adalah layanan sewa peralatan audio & video seperti kamera, lensa, microphone, lighting, dan gear
+        produksi lainnya. Pilih durasi sewa harian hingga bulanan dengan proses yang mudah dan transparan.</p>
 
     {{-- SEO Hidden Content for Better Keyword Coverage --}}
     <div class="sr-only" aria-hidden="true">
-        <h2>Akun Sharing Premium Murah - Akun Sharing Netflix, Spotify, YouTube</h2>
-        <p>Cari akun sharing murah? Pakebareng menyediakan layanan sharing akun premium seperti Netflix, Spotify Premium, YouTube Premium, Disney+, Viu, Apple Music, dan banyak lagi dengan harga terjangkau. Sistem akun sharing aman, terpercaya, dan legal dengan garansi 100%.</p>
-        <p>Keyword: akun sharing netflix, akun sharing spotify, akun sharing netflix murah, akun sharing spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia, akun bersama premium</p>
+        <h2>Sewa Peralatan Audio & Video - Kamera, Lensa, Microphone</h2>
+        <p>Pakebareng menyediakan layanan sewa peralatan audio dan video seperti kamera, lensa, microphone, dan lighting. Tersedia opsi sewa harian, mingguan, dan bulanan dengan jaminan kualitas dan dukungan pelanggan.</p>
+        <p>Keyword: rental kamera, sewa lensa, sewa microphone, rental peralatan video, sewa kamera mirrorless, sewa lighting</p>
     </div>
 
     <div
@@ -128,7 +128,7 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
             <div class="flex flex-col gap-3 md:gap-5">
                 <h2 class="hover-soft-scale text-sm font-bold md:text-xl text-patungan-red">Our Services</h2>
                 <p class="text-2xl font-bold leading-tight font-Grifter sm:text-3xl md:text-4xl">
-                    Beragam Account bisa kamu nikmati 🥳
+                    Beragam Peralatan yang Bisa Disewa 🥳
                 </p>
             </div>
 
@@ -207,8 +207,8 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                     </p>
                 </div>
                 <p class="text-base font-medium md:text-lg text-patungan-grey">
-                    Kami menyediakan layanan akun sharing resmi dengan proses sederhana, aman, dan cepat. Cukup pilih
-                    layanan yang kamu inginkan, lakukan pembayaran, dan akun akan segera diproses oleh tim kami.
+                    Pilih peralatan yang kamu butuhkan, tentukan durasi sewa, lalu lakukan pembayaran. Pengambilan dan
+                    pengembalian diatur di halaman produk; kami juga menyediakan opsi pengiriman bila diperlukan.
                 </p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
@@ -272,8 +272,8 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Pilih Layanan</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
-                    Tentukan layanan premium yang ingin kamu gunakan, seperti Netflix, Spotify, Disney+, atau layanan
-                    lain yang tersedia. Semua layanan adalah akun sharing resmi dengan harga lebih hemat.
+                    Tentukan peralatan yang ingin kamu sewa, seperti kamera, lensa, microphone, lighting, gimbal, atau
+                    gear produksi lainnya. Semua peralatan dalam kondisi terawat dan siap pakai.
                 </p>
             </div>
             <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
@@ -315,8 +315,9 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                     <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Akun Diproses</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
-                    Setelah pembayaran berhasil, tim kami akan memproses akses akun sharing kamu. Detail login atau
-                    instruksi penggunaan akan dikirim melalui chat atau email.
+                    Setelah pembayaran berhasil, tim kami akan menyiapkan peralatan untuk diambil atau dikirim sesuai
+                    kesepakatan. Detail jadwal, titik temu, dan instruksi penggunaan akan dikirim melalui chat atau
+                    email.
                 </p>
             </div>
             <div class="flex w-full h-40 md:h-[232px] overflow-hidden">
@@ -344,7 +345,7 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
 
                 {{-- paragraf pendek biar nggak “kosong” --}}
                 <p class="text-base font-medium md:text-lg text-patungan-grey max-w-xl mx-auto md:mx-0">
-                    Semua transaksi di Pakebareng cukup dengan satu QRIS saja.
+                    Semua transaksi sewa peralatan di Pakebareng cukup dengan satu QRIS saja.
                     Scan sekali, bisa bayar pakai berbagai bank maupun e-wallet favoritmu.
                 </p>
 
@@ -402,52 +403,52 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
     $items = [
     [
     'name' => 'Nabila Reyna',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-1.png',
     'text' =>
-    'Langganan di sini terpercaya, gak nyesel! Netflix dan Disney+ lancar jaya, harga terjangkau pula!',
+    'Sewa kamera dan lensa di sini terpercaya, gak nyesel! Gear dalam kondisi bagus, hasil foto dan video juga mantap, harga tetap terjangkau.',
     ],
     [
     'name' => 'Bapak Budi',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-2.png',
     'text' =>
-    'Hemat banget langganan di sini! Nonton Netflix dan Spotify jadi lebih terjangkau. Proses cepat dan tanpa ribet!',
+    'Hemat banget sewa alat di sini! Kebutuhan kamera dan audio untuk acara jadi lebih terjangkau. Proses cepat dan tanpa ribet!',
     ],
     [
     'name' => 'Ibu Budi',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-3.png',
     'text' =>
-    'Layanan langganan hemat terbaik! Bisa nikmati Netflix dan Disney+ lebih murah. Proses mudah dan aman, rekomendasi banget!',
+    'Layanan rental gear terbaik! Bisa sewa kamera, lensa, dan lighting dengan harga bersahabat. Proses mudah dan aman, rekomendasi banget!',
     ],
     [
     'name' => 'Murayiki Bazz',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-4.png',
     'text' =>
-    'Website ini bikin langganan lebih ringan di kantong. Langsung bisa akses Disney+, Netflix, dan lainnya. Top deh!',
+    'Website ini bikin kebutuhan produksi jadi lebih ringan di kantong. Tinggal pilih kamera, gimbal, sampai lighting, semua lengkap. Top deh!',
     ],
     [
     'name' => 'Bimore Atreidess',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-5.png',
     'text' =>
-    'Layanan top! Dulu nonton Netflix mahal, sekarang lebih hemat dengan paket Pakebareng. Proses gampang dan cepat!',
+    'Layanan top! Dulu tiap acara harus pinjam sana-sini, sekarang cukup rental di Pakebareng. Proses gampang dan cepat!',
     ],
     [
     'name' => 'Unil Utami',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-6.png',
     'text' =>
-    'Bisa nikmatin Spotify dan Disney+ murah banget! Pakebareng bikin semua jadi mudah dan terpercaya.',
+    'Bisa sewa microphone, lighting, dan aksesoris lain dengan harga bersahabat! Pakebareng bikin semua jadi mudah dan terpercaya.',
     ],
     [
     'name' => 'Allison Suzu',
-    'subtitle' => 'Netflix Subscription',
+    'subtitle' => 'Rental Kamera & Gear',
     'photo' => 'photo-7.png',
     'text' =>
-    'Solusi buat yang mau langganan akun premium murah. Proses cepat dan aman, Netflix dan Disney+ lancar!',
+    'Solusi buat yang butuh gear profesional tanpa harus beli. Proses cepat dan aman, kualitas kamera dan audio-nya mantap!',
     ],
     ];
     @endphp
@@ -577,7 +578,7 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Kapan periode langganan saya di Pakebareng mulai aktif?
+                                Kapan periode sewa saya di Pakebareng mulai aktif?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -587,10 +588,10 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Untuk layanan akun sharing, langganan biasanya aktif setelah pembayaran Anda
-                                terverifikasi oleh tim kami. Estimasi aktivasi ada di deskripsi layanan, dan
-                                Anda juga akan menerima informasi detail melalui chat atau email setelah
-                                pesanan diproses.
+                                Periode sewa biasanya dimulai pada jadwal pengambilan atau pengiriman peralatan
+                                yang sudah Anda pilih saat pemesanan. Estimasi waktu dan detail jadwal tertera di
+                                deskripsi produk, dan akan kami konfirmasi kembali melalui chat atau email
+                                setelah pesanan diproses.
                             </p>
                         </div>
                     </div>
@@ -658,7 +659,7 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Bagaimana cara memperpanjang langganan akun sharing?
+                                Bagaimana cara memperpanjang masa sewa peralatan?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -667,9 +668,9 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Untuk perpanjangan, Anda cukup melakukan pemesanan ulang sebelum masa langganan
-                                berakhir. Biasanya kami juga akan mengirimkan pengingat melalui chat atau email
-                                agar Anda tidak ketinggalan jadwal perpanjangan.
+                                Untuk perpanjangan, Anda cukup melakukan pemesanan ulang sebelum masa sewa
+                                berakhir. Kami menyarankan untuk menghubungi tim kami lebih awal agar ketersediaan
+                                peralatan tetap terjamin pada tanggal yang Anda butuhkan.
                             </p>
                         </div>
                     </div>
@@ -683,7 +684,7 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <label class="flex items-center gap-4 justify-between min-h-[38px] cursor-pointer">
                             <input type="checkbox" class="hidden" checked>
                             <h3 class="font-Grifter text-base md:text-lg leading-[22px] md:leading-[25px] break-words">
-                                Apa yang harus dilakukan jika ada masalah dengan akun langganan?
+                                Apa yang harus dilakukan jika ada masalah dengan peralatan sewaan?
                             </h3>
                             <img loading="lazy" src="{{ asset('assets/images/icons/arrow-head-down-black.svg') }}"
                                 class="w-5 md:w-6 flex shrink-0 group-has-[:checked]:-rotate-180 transition-all duration-300"
@@ -692,9 +693,10 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
                         <div
                             class="mt-3 md:mt-4 overflow-hidden max-h-0 group-has-[:checked]:max-h-[600px] transition-[max-height] duration-300">
                             <p class="font-semibold text-sm md:text-base leading-[22px] md:leading-[25px]">
-                                Jika Anda tidak bisa login, akses tiba-tiba hilang, atau menemukan kendala lain,
-                                segera hubungi tim support kami. Sertakan detail kendala (screenshot jika ada),
-                                nama layanan, serta email/akun yang digunakan agar proses pengecekan bisa lebih cepat.
+                                Jika Anda menemukan kerusakan, fungsi peralatan tidak normal, atau kendala teknis
+                                lainnya, segera hubungi tim support kami. Sertakan detail kendala (foto/video jika
+                                ada), nama produk yang disewa, serta jadwal sewa agar proses pengecekan dan
+                                penyelesaiannya bisa lebih cepat.
                             </p>
                         </div>
                     </div>
@@ -838,9 +840,9 @@ $keywords = 'akun sharing, akun sharing netflix, akun premium murah, netflix mur
         // Opsi untuk animasi ketik
         var options = {
             strings: [
-                'Streaming,',
-                'Education,',
-                'Music,'
+                'Rental Kamera,',
+                'Rental Audio,',
+                'Rental Video,'
             ],
             typeSpeed: 60, // Kecepatan mengetik
             backSpeed: 40, // Kecepatan menghapus

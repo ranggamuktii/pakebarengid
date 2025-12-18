@@ -1,9 +1,9 @@
 @extends('layouts.master')
 
 @php
-$pageTitle = 'Syarat dan Ketentuan - Pakebareng';
-$pageDescription = 'Syarat dan ketentuan penggunaan layanan Pakebareng - platform akun sharing premium murah.';
-$keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layanan';
+$pageTitle = 'Syarat dan Ketentuan - Rental Peralatan Audio & Video | Pakebareng';
+$pageDescription = 'Syarat dan ketentuan penggunaan layanan Pakebareng sebagai platform penyewaan peralatan audio & video seperti kamera, lensa, microphone, lighting, dan gear produksi lainnya.';
+$keywords = 'syarat ketentuan, terms and conditions, pakebareng, rental kamera, sewa peralatan audio video, kebijakan layanan';
 @endphp
 
 @section('content')
@@ -39,8 +39,9 @@ $keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layan
                         ini, mohon untuk tidak menggunakan layanan kami.
                     </p>
                     <p class="text-patungan-grey leading-relaxed">
-                        Pakebareng adalah platform penyedia layanan akun sharing premium yang legal dan resmi. Kami berkomitmen
-                        untuk memberikan layanan terbaik dengan harga terjangkau kepada seluruh pelanggan kami.
+                        Pakebareng adalah platform penyewaan peralatan audio & video yang legal dan resmi. Kami menyediakan
+                        layanan sewa kamera, lensa, microphone, lighting, gimbal, dan berbagai gear produksi lainnya dengan
+                        proses yang mudah dan harga yang transparan.
                     </p>
                 </div>
 
@@ -50,10 +51,10 @@ $keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layan
                         2. Definisi
                     </h2>
                     <ul class="list-disc pl-6 space-y-2 text-patungan-grey">
-                        <li><strong>"Layanan"</strong> mengacu pada semua produk dan layanan yang ditawarkan oleh Pakebareng.id</li>
+                        <li><strong>"Layanan"</strong> mengacu pada semua produk dan jasa penyewaan peralatan yang ditawarkan oleh Pakebareng.id</li>
                         <li><strong>"Pengguna"</strong> adalah setiap individu atau entitas yang menggunakan layanan kami</li>
-                        <li><strong>"Akun Sharing"</strong> adalah layanan berbagi akun premium dari berbagai platform streaming dan digital</li>
-                        <li><strong>"Produk"</strong> adalah layanan langganan yang tersedia di platform Pakebareng</li>
+                        <li><strong>"Peralatan"</strong> adalah seluruh barang yang dapat disewa melalui platform Pakebareng, termasuk namun tidak terbatas pada kamera, lensa, microphone, lighting, dan aksesoris pendukung</li>
+                        <li><strong>"Produk"</strong> adalah paket penyewaan peralatan yang tersedia di platform Pakebareng</li>
                     </ul>
                 </div>
 
@@ -95,10 +96,10 @@ $keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layan
                     </div>
                 </div>
 
-                <!-- 4. Pembelian dan Pembayaran -->
+                <!-- 4. Pemesanan dan Pembayaran -->
                 <div class="mb-8">
                     <h2 class="font-Grifter font-bold text-2xl md:text-3xl mb-4 text-patungan-black">
-                        4. Pembelian dan Pembayaran
+                        4. Pemesanan dan Pembayaran
                     </h2>
                     <div class="space-y-4 text-patungan-grey">
                         <div>
@@ -115,7 +116,8 @@ $keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layan
                             <h3 class="font-bold text-lg mb-2 text-patungan-black">4.2 Konfirmasi Pemesanan</h3>
                             <p class="leading-relaxed">
                                 Setelah pembayaran berhasil diverifikasi, Anda akan menerima konfirmasi melalui email atau
-                                WhatsApp. Akses akun akan diberikan sesuai dengan estimasi waktu yang tercantum pada produk.
+                                WhatsApp. Detail pemesanan, jadwal pengambilan/pengembalian, serta informasi penggunaan
+                                peralatan akan diberikan sesuai dengan estimasi waktu yang tercantum pada produk.
                             </p>
                         </div>
 
@@ -131,22 +133,22 @@ $keywords = 'syarat ketentuan, terms and conditions, pakebareng, kebijakan layan
                     </div>
                 </div>
 
-                <!-- 5. Layanan Akun Sharing -->
+                <!-- 5. Layanan Rental Peralatan -->
                 <div class="mb-8">
                     <h2 class="font-Grifter font-bold text-2xl md:text-3xl mb-4 text-patungan-black">
-                        5. Layanan Akun Sharing
+                        5. Layanan Rental Peralatan
                     </h2>
                     <div class="space-y-4 text-patungan-grey">
                         <p class="leading-relaxed">
-                            Layanan akun sharing yang kami sediakan adalah layanan resmi dan legal. Setiap akun yang dibagikan
-                            telah memenuhi ketentuan dari platform penyedia layanan.
+                            Layanan rental peralatan yang kami sediakan adalah layanan resmi dan legal. Setiap peralatan yang
+                            disewakan dirawat secara berkala dan diupayakan agar selalu dalam kondisi layak pakai.
                         </p>
                         <ul class="list-disc pl-6 space-y-2">
-                            <li>Akun sharing tidak boleh digunakan untuk tujuan komersial</li>
-                            <li>Pengguna harus mengikuti aturan penggunaan dari platform penyedia</li>
-                            <li>Kami tidak bertanggung jawab atas perubahan kebijakan dari platform penyedia</li>
-                            <li>Masa aktif layanan sesuai dengan paket yang dipilih saat pembelian</li>
-                            <li>Perpanjangan layanan harus dilakukan sebelum masa aktif berakhir</li>
+                            <li>Peralatan tidak boleh digunakan untuk aktivitas yang melanggar hukum</li>
+                            <li>Pengguna wajib menggunakan peralatan secara wajar sesuai fungsi dan petunjuk penggunaan</li>
+                            <li>Kami tidak bertanggung jawab atas kerusakan yang timbul akibat kelalaian atau kesalahan penggunaan oleh penyewa</li>
+                            <li>Masa sewa mengikuti paket yang dipilih saat pemesanan</li>
+                            <li>Perpanjangan masa sewa harus diajukan sebelum masa sewa berakhir dan bergantung pada ketersediaan peralatan</li>
                         </ul>
                     </div>
                 </div>

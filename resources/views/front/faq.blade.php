@@ -1,8 +1,8 @@
 @extends('layouts.master')
 
 @php
-$pageTitle = 'FAQ - Pertanyaan Seputar Akun Sharing Premium | Pakebareng';
-$pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun sharing Netflix, Spotify, YouTube Premium. Panduan lengkap cara beli, garansi, keamanan, dan legalitas akun premium murah di Pakebareng.';
+$pageTitle = 'FAQ - Pertanyaan Seputar Rental Peralatan Audio & Video | Pakebareng';
+$pageDescription = 'Temukan jawaban untuk pertanyaan seputar penyewaan kamera, lensa, microphone, lighting, gimbal, dan peralatan audio video lainnya di Pakebareng. Panduan lengkap cara sewa, garansi, keamanan, dan legalitas layanan rental gear.';
 @endphp
 
 @section('content')
@@ -24,7 +24,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                 Frequently Asked Questions
             </h1>
             <p class="text-lg md:text-xl text-green-50 leading-relaxed">
-                Temukan jawaban untuk pertanyaan seputar akun sharing premium di Pakebareng
+                Temukan jawaban untuk pertanyaan seputar penyewaan kamera dan peralatan audio video di Pakebareng
             </p>
         </div>
     </div>
@@ -52,7 +52,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Pakebareng adalah platform pembelian akun premium terpercaya di Indonesia. Kami menyediakan akun premium pribadi untuk Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, CapCut, ChatGPT, Zoom, Drakor.id, Alight Motion, Picsart, dan berbagai layanan premium lainnya dengan harga terjangkau. Setiap akun adalah untuk penggunaan pribadi Anda sendiri, bukan sistem patungan.
+                            Pakebareng adalah platform penyewaan peralatan audio & video di Indonesia. Kami menyediakan layanan rental kamera, lensa, microphone, lighting, gimbal, dan berbagai gear produksi lainnya dengan harga terjangkau. Semua peralatan disiapkan dalam kondisi layak pakai untuk kebutuhan dokumentasi, produksi konten, hingga acara profesional.
                         </p>
                     </div>
                 </details>
@@ -66,33 +66,33 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya, Pakebareng 100% legal dan aman. Semua akun dibeli secara resmi dan ditangani oleh tim profesional. Anda mendapatkan akun premium pribadi untuk penggunaan sendiri. Data pribadi Anda aman dan tidak akan dibagikan ke pihak lain.
+                            Ya, Pakebareng 100% legal dan aman. Kami beroperasi sebagai penyedia jasa penyewaan peralatan yang tercatat dan mematuhi regulasi yang berlaku. Data pribadi Anda kami kelola dengan aman dan tidak dibagikan ke pihak lain tanpa persetujuan.
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Bagaimana cara kerja pembelian di Pakebareng?</span>
+                        <span class="pr-4">Bagaimana cara kerja penyewaan di Pakebareng?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Di Pakebareng, Anda membeli akun premium pribadi untuk diri sendiri, bukan sistem patungan. Prosesnya sangat mudah:<br><br>
-                            1. Pilih produk yang Anda inginkan<br>
-                            2. Pilih durasi pembelian<br>
-                            3. Bayar via QRIS<br>
-                            4. Akun dikirim ke WhatsApp/Email Anda<br>
-                            5. Langsung bisa digunakan untuk kebutuhan pribadi Anda
+                            Di Pakebareng, Anda menyewa peralatan untuk kebutuhan Anda, bukan membeli putus. Prosesnya sangat mudah:<br><br>
+                            1. Pilih peralatan yang ingin disewa (kamera, lensa, audio, lighting, dll.)<br>
+                            2. Pilih durasi sewa (harian, mingguan, atau sesuai paket yang tersedia)<br>
+                            3. Lengkapi data pemesanan dan bayar via QRIS<br>
+                            4. Tim kami menyiapkan peralatan sesuai jadwal pengambilan/pengiriman<br>
+                            5. Setelah selesai masa sewa, kembalikan peralatan sesuai ketentuan
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Apa keuntungan menggunakan Pakebareng dibanding platform lain?</span>
+                        <span class="pr-4">Apa keuntungan menggunakan Pakebareng dibanding sewa di tempat lain?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
@@ -100,13 +100,12 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
                             Keuntungan menggunakan Pakebareng:<br><br>
-                            • Harga lebih terjangkau dibanding beli langsung<br>
-                            • Customer support 24/7 via WhatsApp<br>
-                            • Garansi 100% selama masa aktif<br>
-                            • Pembayaran mudah via QRIS tanpa kartu kredit<br>
-                            • Akun dikirim cepat maksimal 24 jam<br>
-                            • Proses pembelian cepat tanpa perlu daftar akun<br>
-                            • Semua akun dijamin original dan legal
+                            • Harga sewa transparan dan kompetitif<br>
+                            • Variasi peralatan lengkap untuk berbagai kebutuhan produksi<br>
+                            • Customer support siap membantu via WhatsApp<br>
+                            • Proses pemesanan dan pembayaran via QRIS yang mudah<br>
+                            • Jadwal sewa fleksibel (harian hingga jangka lebih panjang, mengikuti paket yang tersedia)<br>
+                            • Peralatan dirawat secara berkala sehingga siap pakai saat Anda ambil
                         </p>
                     </div>
                 </details>
@@ -120,14 +119,14 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            TIDAK perlu! Ini adalah salah satu keunggulan Pakebareng. Anda bisa langsung melakukan pembelian tanpa harus mendaftar akun terlebih dahulu. Cukup pilih produk, bayar via QRIS, dan akun premium akan langsung dikirim ke WhatsApp atau email Anda. Proses cepat dan praktis!
+                            Tidak wajib. Anda dapat melakukan pemesanan penyewaan peralatan tanpa harus membuat akun terlebih dahulu. Cukup pilih produk, isi data pemesanan, bayar via QRIS, dan detail pemesanan akan dikirim ke WhatsApp atau email Anda.
                         </p>
                     </div>
                 </details>
             </div>
         </div>
 
-        {{-- Pembelian & Pembayaran --}}
+        {{-- Pemesanan & Pembayaran --}}
         <div class="mb-16">
             <div class="flex items-center gap-3 mb-8">
                 <h2 class="text-2xl md:text-3xl font-bold text-gray-900">
@@ -138,20 +137,20 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
             <div class="space-y-4">
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Bagaimana cara membeli akun premium di Pakebareng?</span>
+                        <span class="pr-4">Bagaimana cara menyewa peralatan di Pakebareng?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Cara membeli sangat mudah:<br><br>
-                            1. Pilih produk yang diinginkan (Netflix, Spotify, dll)<br>
-                            2. Pilih durasi pembelian<br>
+                            Cara menyewa sangat mudah:<br><br>
+                            1. Pilih peralatan yang diinginkan (kamera, lensa, audio, lighting, dll.)<br>
+                            2. Pilih durasi sewa atau paket yang tersedia<br>
                             3. Isi data diri, email, dan nomor WhatsApp<br>
                             4. Bayar via QRIS<br>
-                            5. Akun akan dikirim ke WhatsApp/Email Anda dalam 1-24 jam<br><br>
-                            Tidak perlu mendaftar akun, langsung checkout dan bayar!
+                            5. Tim kami akan mengonfirmasi jadwal pengambilan/pengembalian atau pengiriman peralatan<br><br>
+                            Tidak wajib mendaftar akun; Anda bisa langsung checkout dan bayar.
                         </p>
                     </div>
                 </details>
@@ -165,7 +164,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Pembayaran di Pakebareng hanya melalui QRIS. Dengan satu kode QRIS, Anda bisa bayar menggunakan berbagai aplikasi seperti:<br><br>
+                            Pembayaran di Pakebareng dilakukan melalui QRIS. Dengan satu kode QRIS, Anda bisa bayar menggunakan berbagai aplikasi seperti:<br><br>
                             • E-wallet: GoPay, OVO, DANA, ShopeePay, LinkAja<br>
                             • Mobile Banking: BCA Mobile, Livin by Mandiri, BRImo, dll<br>
                             • Aplikasi lainnya yang support QRIS<br><br>
@@ -176,14 +175,14 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Apakah bisa beli tanpa kartu kredit?</span>
+                        <span class="pr-4">Apakah bisa bayar tanpa kartu kredit?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Tentu! Anda TIDAK perlu kartu kredit untuk membeli di Pakebareng. Pembayaran via QRIS bisa menggunakan e-wallet atau mobile banking yang Anda miliki. Sangat cocok untuk pelajar, mahasiswa, atau siapa saja yang tidak memiliki kartu kredit.
+                            Tentu! Anda tidak perlu kartu kredit untuk menyewa di Pakebareng. Pembayaran via QRIS bisa menggunakan e-wallet atau mobile banking yang Anda miliki. Sangat cocok untuk pelajar, mahasiswa, content creator, atau siapa saja yang tidak memiliki kartu kredit.
                         </p>
                     </div>
                 </details>
@@ -243,45 +242,38 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
             <div class="space-y-4">
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Produk apa saja yang tersedia?</span>
+                        <span class="pr-4">Peralatan apa saja yang tersedia?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Produk yang tersedia di Pakebareng:<br><br>
-                            • Netflix<br>
-                            • Spotify Premium<br>
-                            • YouTube Premium<br>
-                            • Disney+ Hotstar<br>
-                            • Canva Pro<br>
-                            • ChatGPT Plus<br>
-                            • Zoom Meet<br>
-                            • CapCut Pro<br>
-                            • Drakor.id<br>
-                            • Alight Motion<br>
-                            • Picsart<br><br>
-                            Semua produk premium original dengan harga terjangkau dan bergaransi.
+                            Beberapa kategori peralatan yang tersedia di Pakebareng:<br><br>
+                            • Kamera mirrorless & DSLR<br>
+                            • Lensa berbagai focal length<br>
+                            • Microphone (clip on, shotgun, podcast, dll.)<br>
+                            • Lighting (continuous light, LED panel, ring light, dll.)<br>
+                            • Gimbal & stabilizer<br>
+                            • Aksesoris pendukung produksi lainnya (tripod, monopod, dll.)<br><br>
+                            Ketersediaan peralatan dapat berbeda di tiap periode, silakan cek halaman produk untuk detail terbaru.
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Apakah ada garansi jika akun bermasalah?</span>
+                        <span class="pr-4">Apakah ada garansi jika peralatan bermasalah?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya, kami memberikan garansi 100% selama masa aktif. Jika akun bermasalah selama masa aktif, caranya:<br><br>
-                            1. Screenshot halaman profil akun yang bermasalah<br>
-                            2. Kirim screenshot ke email admin kami<br>
-                            3. Jelaskan masalah yang terjadi<br>
-                            4. Tim kami akan merespon dan mengganti akun maksimal 24 jam<br><br>
-                            Garansi 100% selama masa aktif!
+                            Kami berupaya memastikan peralatan dalam kondisi layak pakai saat diserahkan. Jika peralatan bermasalah saat awal masa sewa, langkahnya:<br><br>
+                            1. Dokumentasikan masalah (foto/video) segera setelah peralatan diterima<br>
+                            2. Kirim dokumentasi tersebut ke admin kami beserta penjelasan masalahnya<br>
+                            3. Tim kami akan melakukan pengecekan dan menawarkan solusi terbaik seperti penggantian unit (jika tersedia) atau penyesuaian biaya sewa sesuai kebijakan yang berlaku
                         </p>
                     </div>
                 </details>
@@ -295,7 +287,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya! Kami sering menyediakan paket bundling (misal Netflix + Spotify), diskon untuk durasi langganan lebih lama (3 bulan, 6 bulan, 12 bulan), dan voucher promo khusus untuk member baru atau event tertentu. Follow Instagram dan subscribe newsletter kami untuk update promo terbaru.
+                            Ya! Kami sering menyediakan paket bundling penyewaan peralatan (misalnya kamera + lensa + microphone), diskon untuk durasi sewa lebih lama (paket harian ke mingguan atau bulanan), dan voucher promo khusus untuk member baru atau event tertentu. Follow Instagram dan subscribe newsletter kami untuk update promo terbaru.
                         </p>
                     </div>
                 </details>
@@ -327,61 +319,60 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
             <div class="space-y-4">
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Kapan periode langganan saya di Pakebareng mulai aktif?</span>
+                        <span class="pr-4">Kapan periode sewa saya di Pakebareng mulai aktif?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Periode pembelian dimulai sejak akun dikirimkan ke WhatsApp/Email Anda. Informasi detail tanggal mulai dan berakhirnya akan tertera dalam pesan pengiriman akun yang kami kirimkan.
+                            Periode sewa biasanya dimulai pada saat peralatan diambil atau dikirim sesuai jadwal yang disepakati. Informasi detail tanggal mulai dan berakhirnya masa sewa akan tercantum dalam ringkasan pemesanan yang kami kirimkan.
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Berapa lama akun dikirim setelah pembayaran?</span>
+                        <span class="pr-4">Berapa lama proses setelah pembayaran?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Setelah pembayaran terverifikasi, akun akan dikirim ke WhatsApp dan Email Anda dalam waktu maksimal 1x24 jam. Untuk pemesanan di jam kerja, biasanya akun dikirim lebih cepat, sekitar 1-6 jam saja.
+                            Setelah pembayaran terverifikasi, tim kami akan memproses pemesanan Anda. Untuk pemesanan di jam kerja, konfirmasi jadwal pengambilan/pengembalian atau pengiriman peralatan biasanya dikirim dalam waktu 1–6 jam, dan maksimal 1x24 jam.
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Bagaimana jika lupa password atau email akun?</span>
+                        <span class="pr-4">Apakah saya mendapat bantuan teknis penggunaan peralatan?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Jika lupa password akun premium yang Anda beli, coba cek terlebih dahulu di halaman profil akun tersebut (biasanya ada menu pengaturan/settings). Jika masih bermasalah, hubungi customer support kami via WhatsApp atau email dengan data pembelian Anda.
+                            Jika Anda membutuhkan panduan dasar penggunaan peralatan (misal cara menyalakan, mengganti mode, atau memasang aksesoris), Anda dapat menghubungi customer support kami. Kami akan berusaha memberikan panduan singkat melalui chat atau referensi materi yang relevan.
                         </p>
                     </div>
                 </details>
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Bagaimana cara melaporkan akun yang bermasalah?</span>
+                        <span class="pr-4">Bagaimana cara melaporkan peralatan yang bermasalah?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Jika akun bermasalah, hubungi customer support kami dengan langkah berikut:<br><br>
-                            1. Screenshot halaman profil akun yang bermasalah<br>
-                            2. Kirim screenshot ke email admin kami<br>
-                            3. Sertakan deskripsi masalah yang dialami<br>
-                            4. Sertakan screenshot error jika ada<br><br>
-                            Tim kami akan segera membantu pengecekan dan solusi maksimal 24 jam.
+                            Jika peralatan bermasalah saat digunakan, segera hubungi customer support kami dengan langkah berikut:<br><br>
+                            1. Dokumentasikan kendala (foto/video) dan catat waktu kejadian<br>
+                            2. Kirim dokumentasi ke admin kami melalui WhatsApp/email<br>
+                            3. Sertakan deskripsi masalah dan jenis peralatan yang disewa<br><br>
+                            Tim kami akan membantu pengecekan dan memberikan solusi maksimal 24 jam sesuai kebijakan yang berlaku.
                         </p>
                     </div>
                 </details>
@@ -413,14 +404,14 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Apakah akun sharing aman dari hack atau pencurian?</span>
+                        <span class="pr-4">Apakah data dan transaksi saya aman di Pakebareng?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Akun yang kami berikan sangat aman. Untuk keamanan maksimal, JANGAN PERNAH ganti password atau ubah data akun yang kami berikan. Jangan share kredensial akun ke orang lain. Jika ada aktivitas mencurigakan, segera hubungi CS kami.
+                            Kami menggunakan sistem pembayaran QRIS dan infrastruktur yang aman untuk melindungi data dan transaksi Anda. Data pribadi tidak dibagikan ke pihak ketiga tanpa persetujuan, dan kami menganjurkan Anda untuk tidak membagikan bukti pembayaran atau data sensitif ke pihak lain yang tidak berkepentingan.
                         </p>
                     </div>
                 </details>
@@ -441,14 +432,14 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
 
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Bagaimana jika ada yang menggunakan akun saya tanpa izin?</span>
+                        <span class="pr-4">Bagaimana jika ada penyalahgunaan data pemesanan saya?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Jika ada aktivitas mencurigakan pada akun premium yang Anda beli, segera hubungi customer support kami via WhatsApp atau email dengan data pembelian Anda. Kami akan membantu mengamankan akun Anda dan melakukan investigasi.
+                            Jika Anda menduga ada penyalahgunaan data pemesanan atau komunikasi yang mengatasnamakan Pakebareng, segera hubungi customer support resmi kami. Kami akan membantu melakukan verifikasi dan tindakan lanjutan bila diperlukan.
                         </p>
                     </div>
                 </details>
@@ -466,14 +457,14 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
             <div class="space-y-4">
                 <details class="group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm transform transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-md">
                     <summary class="px-6 py-5 cursor-pointer font-semibold text-gray-900 transition-all duration-300 ease-in-out hover:bg-green-50 flex justify-between items-center list-none">
-                        <span class="pr-4">Apakah pembelian akun premium di Pakebareng legal?</span>
+                        <span class="pr-4">Apakah layanan rental peralatan di Pakebareng legal?</span>
                         <svg class="w-5 h-5 text-green-600 transform transition-transform duration-300 ease-in-out group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya, 100% legal. Semua akun premium yang kami jual dibeli secara resmi dari penyedia layanan. Kami adalah platform pembelian akun premium terpercaya yang beroperasi sesuai hukum yang berlaku di Indonesia.
+                            Ya, 100% legal. Layanan rental peralatan yang kami jalankan mengikuti ketentuan hukum yang berlaku di Indonesia. Kami menyediakan jasa penyewaan peralatan untuk kebutuhan dokumentasi dan produksi konten secara sah.
                         </p>
                     </div>
                 </details>
@@ -487,7 +478,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya, Pakebareng adalah platform legal yang beroperasi sesuai hukum yang berlaku di Indonesia. Kami menyediakan layanan intermediary untuk memfasilitasi akun sharing yang diperbolehkan oleh penyedia layanan premium. Semua transaksi tercatat dan transparan.
+                            Pakebareng adalah platform yang beroperasi secara legal di Indonesia. Kami menyediakan layanan penyewaan peralatan dan mencatat transaksi secara transparan sesuai ketentuan yang berlaku.
                         </p>
                     </div>
                 </details>
@@ -554,63 +545,63 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar akun sharing, akun 
             "name": "Apa itu Pakebareng?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Pakebareng adalah platform pembelian akun premium terpercaya di Indonesia. Kami menyediakan akun premium pribadi untuk Netflix, Spotify, YouTube Premium, Disney+, Canva Pro, CapCut, ChatGPT, Zoom, Drakor.id, Alight Motion, Picsart, dan berbagai layanan premium lainnya dengan harga terjangkau. Setiap akun adalah untuk penggunaan pribadi Anda sendiri, bukan sistem patungan."
+                "text": "Pakebareng adalah platform penyewaan peralatan audio & video di Indonesia. Kami menyediakan layanan rental kamera, lensa, microphone, lighting, gimbal, dan berbagai gear produksi lainnya dengan harga terjangkau untuk kebutuhan dokumentasi dan produksi konten."
             }
         }, {
             "@type": "Question",
             "name": "Apakah Pakebareng legal dan aman?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Ya, Pakebareng 100% legal dan aman. Semua akun dibeli secara resmi dan ditangani oleh tim profesional. Anda mendapatkan akun premium pribadi untuk penggunaan sendiri. Data pribadi Anda aman dan tidak akan dibagikan ke pihak lain."
+                "text": "Ya, Pakebareng 100% legal dan aman. Kami beroperasi sebagai penyedia jasa penyewaan peralatan yang mematuhi regulasi yang berlaku. Data pribadi pelanggan dikelola dengan aman dan tidak dibagikan ke pihak ketiga tanpa persetujuan."
             }
         }, {
             "@type": "Question",
-            "name": "Bagaimana cara membeli akun premium di Pakebareng?",
+            "name": "Bagaimana cara menyewa peralatan di Pakebareng?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Cara membeli sangat mudah: 1) Pilih produk yang diinginkan, 2) Pilih durasi pembelian, 3) Isi data diri, email, dan nomor WhatsApp, 4) Bayar via QRIS, 5) Akun akan dikirim ke WhatsApp/Email Anda dalam 1-24 jam. Tidak perlu mendaftar akun, langsung checkout dan bayar!"
+                "text": "Cara menyewa sangat mudah: 1) Pilih peralatan yang diinginkan, 2) Pilih durasi sewa atau paket yang tersedia, 3) Isi data diri, email, dan nomor WhatsApp, 4) Bayar via QRIS, 5) Tim kami mengonfirmasi jadwal pengambilan/pengembalian atau pengiriman peralatan sesuai ketentuan."
             }
         }, {
             "@type": "Question",
             "name": "Metode pembayaran apa saja yang tersedia?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Pembayaran di Pakebareng hanya melalui QRIS. Dengan satu kode QRIS, Anda bisa bayar menggunakan berbagai aplikasi seperti GoPay, OVO, DANA, ShopeePay, LinkAja, BCA Mobile, Livin by Mandiri, BRImo, dan aplikasi lainnya yang support QRIS. Sangat mudah, cepat, dan aman!"
+                "text": "Pembayaran di Pakebareng dilakukan melalui QRIS. Dengan satu kode QRIS, Anda bisa membayar menggunakan berbagai aplikasi seperti GoPay, OVO, DANA, ShopeePay, LinkAja, BCA Mobile, Livin by Mandiri, BRImo, dan aplikasi lain yang mendukung QRIS. Sangat mudah, cepat, dan aman."
             }
         }, {
             "@type": "Question",
-            "name": "Apakah bisa beli tanpa kartu kredit?",
+            "name": "Apakah bisa bayar tanpa kartu kredit?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Tentu! Anda TIDAK perlu kartu kredit untuk membeli di Pakebareng. Pembayaran via QRIS bisa menggunakan e-wallet atau mobile banking yang Anda miliki. Sangat cocok untuk pelajar, mahasiswa, atau siapa saja yang tidak memiliki kartu kredit."
+                "text": "Tentu! Anda tidak perlu kartu kredit untuk menyewa di Pakebareng. Pembayaran via QRIS bisa menggunakan e-wallet atau mobile banking yang Anda miliki, sehingga tetap praktis meski tanpa kartu kredit."
             }
         }, {
             "@type": "Question",
-            "name": "Produk apa saja yang tersedia?",
+            "name": "Peralatan apa saja yang tersedia?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Produk yang tersedia di Pakebareng: Netflix, Spotify Premium, YouTube Premium, Disney+ Hotstar, Canva Pro, ChatGPT Plus, Zoom Meet, CapCut Pro, Drakor.id, Alight Motion, dan Picsart. Semua produk premium original dengan harga terjangkau dan bergaransi."
+                "text": "Peralatan yang tersedia di Pakebareng meliputi berbagai kategori seperti kamera mirrorless & DSLR, lensa dengan berbagai focal length, microphone (clip on, shotgun, podcast, dll.), lighting (continuous light, LED panel, ring light, dll.), gimbal & stabilizer, serta aksesoris pendukung produksi lainnya. Ketersediaan peralatan dapat berubah mengikuti stok yang ada."
             }
         }, {
             "@type": "Question",
-            "name": "Apakah ada garansi jika akun bermasalah?",
+            "name": "Apakah ada garansi jika peralatan bermasalah?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Ya, kami memberikan garansi 100% selama masa aktif. Jika akun bermasalah, screenshot halaman profil akun dan kirim ke email admin kami beserta penjelasan masalahnya. Tim kami akan merespon dan mengganti akun maksimal 24 jam."
+                "text": "Jika peralatan bermasalah saat awal masa sewa, pelanggan dapat menghubungi tim Pakebareng dengan melampirkan foto atau video kendala yang terjadi. Tim kami akan melakukan pengecekan dan memberikan solusi sesuai kebijakan, seperti penggantian unit (jika tersedia) atau penyesuaian biaya sewa."
             }
         }, {
             "@type": "Question",
-            "name": "Berapa lama akun dikirim setelah pembayaran?",
+            "name": "Berapa lama proses setelah pembayaran?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Setelah pembayaran terverifikasi, akun akan dikirim ke WhatsApp dan Email Anda dalam waktu maksimal 1x24 jam. Untuk pemesanan di jam kerja, biasanya akun dikirim lebih cepat, sekitar 1-6 jam saja."
+                "text": "Setelah pembayaran terverifikasi, tim Pakebareng akan memproses pemesanan dan mengonfirmasi jadwal pengambilan/pengembalian atau pengiriman peralatan. Untuk pemesanan di jam kerja, konfirmasi biasanya dikirim dalam waktu 16 jam dan maksimal 124 jam."
             }
         }, {
             "@type": "Question",
-            "name": "Apakah perlu mendaftar akun untuk membeli?",
+            "name": "Apakah perlu mendaftar akun untuk menyewa?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "TIDAK perlu! Ini adalah salah satu keunggulan Pakebareng. Anda bisa langsung melakukan pembelian tanpa harus mendaftar akun terlebih dahulu. Cukup pilih produk, bayar via QRIS, dan akun premium akan langsung dikirim ke WhatsApp atau email Anda. Proses cepat dan praktis!"
+                "text": "Tidak wajib. Pelanggan dapat melakukan pemesanan penyewaan peralatan tanpa harus membuat akun terlebih dahulu. Cukup pilih produk, isi data pemesanan, bayar via QRIS, dan detail pemesanan akan dikirim ke WhatsApp atau email yang didaftarkan."
             }
         }]
     }

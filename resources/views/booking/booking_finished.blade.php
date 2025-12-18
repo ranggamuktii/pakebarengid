@@ -61,10 +61,10 @@
                     </div>
                     <div class="text-amber-800 text-left">
                       <p class="font-medium text-sm mb-1">
-                        Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                        Garansi pengembalian biaya atau penggantian jika peralatan tidak berfungsi sebagaimana mestinya di awal masa sewa.
                       </p>
                       <p class="text-xs">
-                        <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                        <strong>Cara klaim:</strong> Dokumentasikan kondisi peralatan (foto atau video) lalu kirim ke admin Pakebareng untuk pengecekan.
                       </p>
                     </div>
                   </div>

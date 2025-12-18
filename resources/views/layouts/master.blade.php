@@ -7,9 +7,9 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
   {{-- SEO Meta Tags --}}
-  <title>{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah | Netflix, Spotify, YouTube Premium' }}</title>
-  <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium, Disney+, dan banyak lagi. Hemat hingga 70% dengan sistem akun sharing aman dan terpercaya.' }}" />
-  <meta name="keywords" content="{{ implode(', ', config('search-keywords.seo_keywords', ['akun premium murah', 'netflix murah', 'spotify premium murah', 'youtube premium murah', 'disney plus murah', 'akun sharing netflix', 'akun sharing spotify', 'jual akun netflix', 'beli spotify murah', 'akun sharing legal'])) }}" />
+  <title>{{ $pageTitle ?? 'Pakebareng - Rental Peralatan Audio & Video Murah | Kamera, Lensa, Microphone' }}</title>
+  <meta name="description" content="{{ $pageDescription ?? 'Pakebareng adalah platform rental peralatan audio & video seperti kamera, lensa, microphone, lighting, gimbal, dan gear produksi lainnya. Sewa harian, mingguan, atau bulanan dengan peralatan terawat dan proses pemesanan yang mudah.' }}" />
+  <meta name="keywords" content="{{ implode(', ', config('search-keywords.seo_keywords', ['rental kamera', 'sewa kamera murah', 'rental lensa', 'sewa alat audio video', 'rental lighting', 'sewa gimbal', 'sewa peralatan produksi', 'rental gear konten', 'sewa kamera harian', 'sewa kamera bulanan'])) }}" />
   <meta name="author" content="Pakebareng" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="{{ url()->current() }}" />
@@ -33,19 +33,19 @@
   {{-- Open Graph Meta Tags --}}
   <meta property="og:locale" content="id_ID" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah' }}" />
-  <meta property="og:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70% dengan sistem akun sharing aman.' }}" />
+  <meta property="og:title" content="{{ $pageTitle ?? 'Pakebareng - Rental Peralatan Audio & Video Murah' }}" />
+  <meta property="og:description" content="{{ $pageDescription ?? 'Platform rental peralatan audio & video seperti kamera, lensa, microphone, dan lighting dengan proses pemesanan yang mudah.' }}" />
   <meta property="og:url" content="{{ url()->current() }}" />
   <meta property="og:site_name" content="Pakebareng" />
   <meta property="og:image" content="{{ asset('assets/images/logos/square-logo.webp') }}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Pakebareng - Platform Akun Premium Murah" />
+  <meta property="og:image:alt" content="Pakebareng - Rental Peralatan Audio & Video" />
 
   {{-- Twitter Card Meta Tags --}}
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{{ $pageTitle ?? 'Pakebareng - Platform Akun Premium Murah' }}" />
-  <meta name="twitter:description" content="{{ $pageDescription ?? 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium. Hemat hingga 70%.' }}" />
+  <meta name="twitter:title" content="{{ $pageTitle ?? 'Pakebareng - Rental Peralatan Audio & Video Murah' }}" />
+  <meta name="twitter:description" content="{{ $pageDescription ?? 'Platform rental peralatan audio & video seperti kamera, lensa, microphone, dan lighting. Sewa fleksibel dengan harga terjangkau.' }}" />
   <meta name="twitter:image" content="{{ asset('assets/images/logos/square-logo.webp') }}" />
   <meta name="twitter:site" content="@pakebareng" />
 
@@ -85,7 +85,7 @@
       "name": "Pakebareng",
       "url": "{{ url('/') }}",
       "logo": "{{ asset('assets/images/logos/square-logo.webp') }}",
-      "description": "Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem akun sharing aman dan terpercaya.",
+      "description": "Platform rental peralatan audio & video seperti kamera, lensa, microphone, lighting, gimbal, dan gear produksi lainnya untuk kebutuhan dokumentasi dan produksi konten.",
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "ID"

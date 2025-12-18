@@ -56,7 +56,7 @@ $durationValue = $showDetail->duration_value ?? 1;
                         {{ $product->name }}
                     </h3>
                     <p class="text-sm text-gray-500 truncate mt-0.5">
-                        {{ $product->tagline ?? ($product->keypoints->first()->name ?? 'Layanan Premium') }}
+                        {{ $product->tagline ?? ($product->keypoints->first()->name ?? 'Peralatan Unggulan') }}
                     </p>
                 </div>
             </div>
