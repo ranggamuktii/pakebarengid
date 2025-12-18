@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Models\ProductSubscription;
+use App\Models\MayarWebhookLog;
 use App\Services\MidtransService;
 use App\Services\BookingService;
 use Illuminate\Support\Facades\Log;
@@ -27,38 +28,30 @@ class MidtransController extends Controller
         $grossAmount = (string)($payload['gross_amount'] ?? '');
         $signature   = (string)($payload['signature_key'] ?? '');
 
-        if (!$this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
+        // save log quickly (will be updated by queued job)
+        $log = MayarWebhookLog::create([
+            'event' => 'midtrans.notification',
+            'transaction_id' => $payload['transaction_id'] ?? $orderId,
+            'status' => $payload['transaction_status'] ?? $statusCode,
+            'payload' => $payload,
+            'result' => 'queued',
+        ]);
+
+        // Verify signature quickly; reject if invalid
+        if ($signature && ! $this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
             Log::warning('Midtrans signature mismatch', ['order_id' => $orderId]);
+            $log->update(['result' => 'error', 'error_message' => 'Invalid signature']);
             return response()->json(['ok' => false], 403);
         }
 
-        /** @var ProductSubscription|null $sub */
-        $sub = ProductSubscription::where('gateway_order_id', $orderId)->first();
-        if (!$sub) {
-            return response()->json(['ok' => false], 404);
-        }
-
-        $this->midtrans->syncFromStatus($sub, (object) $payload);
-
-        // Opsional: log-kan jika gross_amount berbeda dengan total_amount lokal (tidak menggagalkan)
-        if (is_numeric($grossAmount)) {
-            $webhookAmount = (int)round((float)$grossAmount);
-            if ($sub->total_amount !== null && $webhookAmount !== (int)$sub->total_amount) {
-                Log::warning('Midtrans gross amount mismatch', [
-                    'order_id'       => $orderId,
-                    'webhook_amount' => $webhookAmount,
-                    'local_amount'   => (int)$sub->total_amount,
-                ]);
-            }
-        }
-
-        $txStatus = (string)($payload['transaction_status'] ?? '');
-        if (in_array($txStatus, ['settlement', 'capture'], true) && !$sub->is_paid) {
-            // Finalisasi satu pintu (idempotent)
-            $this->bookingService->finalizePaidSubscription($sub, [
-                // atribut tambahan jika mau menimpa/menyimpan sesuatu dari webhook
-                'gateway_payment_type' => $payload['payment_type'] ?? null,
-            ]);
+        // Dispatch processing to queue and return immediately
+        try {
+            \App\Jobs\ProcessMidtransNotification::dispatch($log->id, $payload)->onQueue('midtrans');
+        } catch (\Throwable $e) {
+            Log::error('Failed to dispatch Midtrans notification job', ['error' => $e->getMessage()]);
+            $log->update(['result' => 'error', 'error_message' => 'dispatch_failed']);
+            // Still return 200 to acknowledge webhook (Midtrans will retry); we log the failure for manual review
+            return response()->json(['ok' => true]);
         }
 
         return response()->json(['ok' => true]);
@@ -82,14 +75,12 @@ class MidtransController extends Controller
         $status  = $this->midtrans->getStatus($orderId);
         $txStat  = (string)($status->transaction_status ?? '');
         $payType = (string)($status->payment_type ?? '');
-        $gross   = (string)($status->gross_amount ?? '');
-        $txId    = (string)($status->transaction_id ?? '');
 
         // Simpan jejak terbaru
         $this->midtrans->syncFromStatus($sub, $status);
 
         // Finalisasi satu pintu (idempotent)
-        if (in_array($txStat, ['settlement', 'capture'], true) && !$sub->is_paid) {
+        if (in_array($txStat, ['settlement', 'capture', 'success'], true) && !$sub->is_paid) {
             $this->bookingService->finalizePaidSubscription($sub, [
                 'gateway_payment_type' => $payType,
             ]);
@@ -124,7 +115,7 @@ class MidtransController extends Controller
         $this->midtrans->syncFromStatus($productSubscription, $status);
 
         $txStatus = (string) ($status->transaction_status ?? '');
-        if (in_array($txStatus, ['settlement', 'capture'], true) && !$productSubscription->is_paid) {
+        if (in_array($txStatus, ['settlement', 'capture', 'success'], true) && !$productSubscription->is_paid) {
             $this->bookingService->finalizePaidSubscription($productSubscription, [
                 'gateway_payment_type' => $status->payment_type ?? $productSubscription->gateway_payment_type,
             ]);

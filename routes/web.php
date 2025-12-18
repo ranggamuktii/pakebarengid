@@ -98,7 +98,11 @@ Route::post('/mayar/notify', [MayarController::class, 'notify'])
     ->name('mayar.notify')
     ->withoutMiddleware([VerifyCsrfToken::class]); // penting untuk endpoint callback
 
-Route::get('/mayar/finish', [MayarController::class, 'finish'])->name('mayar.finish');
+Route::post('/midtrans/notify', [\App\Http\Controllers\MidtransController::class, 'notify'])
+    ->name('midtrans.notify')
+    ->withoutMiddleware([VerifyCsrfToken::class]);
+
+Route::get('/midtrans/finish', [MayarController::class, 'finish'])->name('midtrans.finish');
 
 /*
 |--------------------------------------------------------------------------
@@ -166,8 +170,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
         ->name('coupons.validate');
 
-    Route::get('/mayar/status/{productSubscription}', [MayarController::class, 'status'])
-        ->name('mayar.status')
+    Route::get('/midtrans/status/{productSubscription}', [MayarController::class, 'status'])
+        ->name('midtrans.status')
         ->middleware('can:view,productSubscription');
 });
 

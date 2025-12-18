@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 use Midtrans\Config as MidtransConfig;
 use Midtrans\CoreApi;
 use Midtrans\Transaction;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MidtransService
 {
@@ -77,9 +79,50 @@ class MidtransService
         ];
     }
 
+    /**
+     * Backward-compatible createInvoice wrapper used by application
+     */
+    public function createInvoice(ProductSubscription $subscription): array
+    {
+        return $this->createQrisCharge($subscription);
+    }
+
+    /**
+     * Check status string to determine paid state (compatible with existing usage)
+     */
+    public function isPaid(string $status): bool
+    {
+        $s = strtolower($status);
+        return in_array($s, ['settlement', 'capture', 'success']);
+    }
+
     public function getStatus(string $orderId): object
     {
-        return (object) Transaction::status($orderId);
+        try {
+            // Try SDK first (fast path)
+            return (object) Transaction::status($orderId);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans Transaction::status failed, falling back to HTTP', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+        }
+
+        try {
+            $serverKey = config('services.midtrans.server_key');
+            $base = MidtransConfig::$isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+
+            $response = Http::withBasicAuth($serverKey, '')
+                ->retry(2, 100)
+                ->timeout(4)
+                ->get($base . '/v2/' . urlencode($orderId) . '/status');
+
+            if (!$response->successful()) {
+                throw new \Exception('Midtrans HTTP status failed: ' . $response->status());
+            }
+
+            return (object) $response->json();
+        } catch (\Throwable $e) {
+            Log::error('Midtrans getStatus fallback failed', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+            throw $e;
+        }
     }
 
     public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool

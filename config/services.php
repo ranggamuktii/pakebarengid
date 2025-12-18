@@ -56,5 +56,11 @@ return [
         'is_production' => env('MAYAR_IS_PRODUCTION', true),
         'base_url'      => env('MAYAR_BASE_URL', 'https://api.mayar.id'),
     ],
+    'midtrans' => [
+        'server_key'    => env('MIDTRANS_SERVER_KEY'),
+        'client_key'    => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        'base_url'      => env('MIDTRANS_BASE_URL', 'https://api.midtrans.com'),
+    ],
 
 ];
