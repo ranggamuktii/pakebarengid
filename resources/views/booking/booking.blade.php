@@ -492,7 +492,7 @@
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-emerald-500 mt-0.5">•</span>
-                                <span>Kami akan kirim detail akun ke WhatsApp {{ $subscription->phone ?? ($prefill['phone'] ?? 'kamu') }}.</span>
+                                <span>Kami akan kirim detail pemesanan dan instruksi pengambilan ke WhatsApp {{ $subscription->phone ?? ($prefill['phone'] ?? 'kamu') }}.</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="text-emerald-500 mt-0.5">•</span>

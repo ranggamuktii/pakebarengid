@@ -43,7 +43,7 @@ Route::get('/site.webmanifest', function () {
         ->json([
             'name' => 'Pakebareng',
             'short_name' => 'Pakebareng',
-            'description' => 'Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem akun sharing aman dan terpercaya',
+            'description' => 'Platform rental peralatan audio & video seperti kamera, lensa, microphone dengan sistem sewa yang mudah dan terpercaya',
             'start_url' => '/',
             'display' => 'standalone',
             'background_color' => '#ffffff',

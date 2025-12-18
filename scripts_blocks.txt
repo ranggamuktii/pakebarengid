@@ -7,9 +7,9 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
   
-  <title>Netflix Murah - Akun Premium Sharing Legal | Pakebareng</title>
-  <meta name="description" content="Beli Netflix murah dengan sistem akun sharing aman dan terpercaya. Harga mulai dari Rp 1/bulan. Garansi 100%, anti hold, support 24/7." />
-  <meta name="keywords" content="akun sharing, akun premium, jual akun netflix, beli spotify murah, canva pro, youtube premium, jual akun premium, beli akun premium, website jual beli akun premium, reseller akun premium terpercaya, supplier akun premium, distributor akun digital, netflix murah, jual netflix, jual akun netflix sharing, netflix anti hold, akun sharing netflix, akun sharing netflix murah, langganan netflix murah, cara beli netflix tanpa kartu kredit, spotify premium murah, jual spotify, akun sharing spotify, spotify premium selamanya, spotify garansi selamanya, cara beli spotify tanpa kartu, youtube premium murah, youtube premium family, upgrade youtube premium murah, youtube premium via invite, canva pro lifetime, jual canva pro legal, canva pro tim, jasa upgrade canva pro, disney hotstar, disney plus murah, harga disney hotstar setahun, jual chatgpt plus, akun zoom pro, viu premium murah, microsoft 365, google drive unlimited, vpn premium murah, prime video support tv, grammarly premium mahasiswa, akun sharing legal, akun premium terpercaya, garansi selamanya, anti hold, share akun premium, akun bersama, subscription sharing, pakebareng" />
+    <title>Sewa Peralatan Audio & Video - Rental Gear | Pakebareng</title>
+    <meta name="description" content="Sewa peralatan audio & video seperti kamera, lensa, microphone dengan proses pemesanan mudah. Opsi sewa harian atau mingguan, jaminan kualitas, dan dukungan 24/7." />
+    <meta name="keywords" content="rental kamera, sewa kamera, rental lensa, sewa lensa, rental microphone, sewa gear audio, rental peralatan, kamera mirrorless, lensa, lighting, peralatan video, penyewaan peralatan" />
   <meta name="author" content="Pakebareng" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="http://127.0.0.1:8000/details/netflix" />
@@ -37,8 +37,8 @@
   
   <meta property="og:locale" content="id_ID" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Netflix Murah - Akun Premium Sharing Legal | Pakebareng" />
-  <meta property="og:description" content="Beli Netflix murah dengan sistem akun sharing aman dan terpercaya. Harga mulai dari Rp 1/bulan. Garansi 100%, anti hold, support 24/7." />
+    <meta property="og:title" content="Sewa Peralatan Audio & Video - Rental Gear | Pakebareng" />
+    <meta property="og:description" content="Sewa peralatan audio & video seperti kamera, lensa, microphone. Pilih durasi sewa harian atau mingguan, jaminan kualitas, dan dukungan 24/7." />
   <meta property="og:url" content="http://127.0.0.1:8000/details/netflix" />
   <meta property="og:site_name" content="Pakebareng" />
   <meta property="og:image" content="http://127.0.0.1:8000/assets/images/logos/square-logo.webp" />
@@ -48,8 +48,8 @@
 
   
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Netflix Murah - Akun Premium Sharing Legal | Pakebareng" />
-  <meta name="twitter:description" content="Beli Netflix murah dengan sistem akun sharing aman dan terpercaya. Harga mulai dari Rp 1/bulan. Garansi 100%, anti hold, support 24/7." />
+    <meta name="twitter:title" content="Sewa Peralatan Audio & Video - Rental Gear | Pakebareng" />
+    <meta name="twitter:description" content="Sewa peralatan audio & video seperti kamera, lensa, microphone. Pilih durasi sewa harian atau mingguan, jaminan kualitas, dan dukungan 24/7." />
   <meta name="twitter:image" content="http://127.0.0.1:8000/assets/images/logos/square-logo.webp" />
   <meta name="twitter:site" content="@pakebareng" />
 
@@ -87,7 +87,7 @@
       "name": "Pakebareng",
       "url": "http://127.0.0.1:8000",
       "logo": "http://127.0.0.1:8000/assets/images/logos/square-logo.webp",
-      "description": "Platform langganan akun premium murah seperti Netflix, Spotify, YouTube Premium dengan sistem akun sharing aman dan terpercaya.",
+    "description": "Platform rental peralatan audio & video seperti kamera, lensa, microphone dengan sistem sewa yang mudah dan terpercaya.",
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "ID"
@@ -830,7 +830,7 @@
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">1</span>
-                        <span class="pt-1">Pilih layanan dan paket berlangganan yang sesuai dengan kebutuhan Anda.</span>
+                        <span class="pt-1">Pilih peralatan dan durasi sewa yang sesuai dengan kebutuhan Anda.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
@@ -840,12 +840,12 @@
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">3</span>
-                        <span class="pt-1">Akun Anda akan diproses dan dikirimkan melalui WhatsApp.</span>
+                        <span class="pt-1">Pemesanan Anda akan diproses; detail pemesanan dan instruksi pengambilan akan dikirimkan melalui WhatsApp.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
                             class="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">4</span>
-                        <span class="pt-1">Screenshot akun yang telah diberikan sebagai syarat garansi dan kirim kepada admin Pakebareng.</span>
+                        <span class="pt-1">Foto kondisi peralatan yang disewakan sebagai syarat garansi dan kirimkan kepada admin Pakebareng.</span>
                     </li>
                     <li class="flex gap-4">
                         <span
@@ -865,10 +865,10 @@
                         </div>
                         <div class="text-amber-800">
                             <p class="font-medium mb-2">
-                                Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                                Garansi refund 100% jika peralatan rusak saat diterima atau tidak sesuai deskripsi.
                             </p>
                             <p class="text-sm">
-                                <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                                <strong>Cara klaim:</strong> Foto kondisi peralatan yang diterima dan kirimkan ke admin Pakebareng.
                             </p>
                         </div>
                     </div>
