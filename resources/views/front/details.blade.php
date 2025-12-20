@@ -29,22 +29,15 @@ $pageDescription = 'Sewa ' . $product->name . ' untuk kebutuhan dokumentasi dan 
         <div class="lg:col-span-2 space-y-8">
             {{-- Hero --}}
             <div class="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
-                <div class="h-64  w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
-                    <img src="{{ Storage::url($product->thumbnail) }}"
+                <div class="w-full max-w-md lg:max-w-lg mx-auto aspect-square overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+                    <img src="{{ $product->photo ? Storage::url($product->photo) : asset('assets/images/thumbnails/select-product.png') }}"
                         class="w-full h-full object-center object-cover hover:scale-105 transition-transform duration-300"
                         alt="Foto produk">
                 </div>
                 <div class="p-6 lg:p-8 space-y-6">
                     {{-- Header tanpa rating --}}
-                    <div class="flex items-start gap-4">
-                        <div
-                            class="w-12 h-12 rounded-xl overflow-hidden bg-white shadow-xs border border-gray-100 flex-shrink-0">
-                            <img src="{{ Storage::url($product->photo) }}" class="w-full h-full object-contain"
-                                alt="Ikon produk">
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h2 class="text-2xl font-bold text-gray-900">{{ $product->name }}</h2>
-                        </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">{{ $product->name }}</h2>
                     </div>
 
                     {{-- Paket (nama paket saja) --}}
