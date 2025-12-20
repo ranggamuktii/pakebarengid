@@ -78,7 +78,7 @@
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200">
                     <div class="p-4 sm:p-5 pb-0">
                         <div class="relative w-full max-w-[18rem] sm:max-w-[20rem] mx-auto aspect-square overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200">
-                            <img src="{{ $product->photo ? Storage::url($product->photo) : asset('assets/images/thumbnails/select-product.png') }}"
+                            <img src="{{ $product->thumbnail ? Storage::url($product->thumbnail) : asset('assets/images/thumbnails/select-product.png') }}"
                                 class="w-full h-full object-cover object-center"
                                 alt="Foto produk" loading="lazy">
                         </div>

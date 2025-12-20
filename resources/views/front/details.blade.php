@@ -31,7 +31,7 @@ $pageDescription = 'Sewa ' . $product->name . ' untuk kebutuhan dokumentasi dan 
             <div class="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
                 <div class="p-6 lg:p-8 pb-0">
                     <div class="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 ring-1 ring-gray-200">
-                        <img src="{{ $product->photo ? Storage::url($product->photo) : asset('assets/images/thumbnails/select-product.png') }}"
+                        <img src="{{ $product->thumbnail ? Storage::url($product->thumbnail) : asset('assets/images/thumbnails/select-product.png') }}"
                             class="w-full h-full object-center object-cover hover:scale-105 transition-transform duration-300"
                             alt="Foto produk">
                     </div>
