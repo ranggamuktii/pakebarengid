@@ -22,43 +22,39 @@ $durationValue = $showDetail->duration_value ?? 1;
         @endif
         class="group flex flex-col h-full bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200 hover:shadow-lg hover:border-emerald-500 hover:-translate-y-0.5">
 
-        {{-- BANNER (h-32) --}}
-        <div class="relative h-32 w-full overflow-hidden bg-gray-100">
-            <img src="{{ $product->thumbnail ? asset('storage/' . ltrim($product->thumbnail, '/')) : asset('assets/images/thumbnails/select-product.png') }}" alt="{{ $product->name }}"
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
+        {{-- BANNER (square) --}}
+        <div class="p-4 pb-0">
+            <div class="relative w-full aspect-square overflow-hidden rounded-2xl bg-gray-100">
+                <img src="{{ $product->thumbnail ? asset('storage/' . ltrim($product->thumbnail, '/')) : asset('assets/images/thumbnails/select-product.png') }}" alt="{{ $product->name }}"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
 
-            <div class="absolute inset-0 bg-gradient-to-t from-emerald-900/40 to-transparent opacity-60"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-emerald-900/40 to-transparent opacity-60"></div>
 
-            {{-- BADGE: Menggunakan kata "Mulai" agar user tahu ada opsi lain --}}
-            <div class="absolute top-2 right-2">
-                <span
-                    class="inline-flex items-center gap-1 rounded-xl bg-white/95 backdrop-blur-sm px-2.5 py-1.5 text-sm font-bold text-emerald-700 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Mulai {{ $durationValue }} {{ \App\Support\LocaleHelper::durationUnit($unitToShow) }}
-                </span>
+                {{-- BADGE: Menggunakan kata "Mulai" agar user tahu ada opsi lain --}}
+                <div class="absolute top-2 right-2">
+                    <span
+                        class="inline-flex items-center gap-1 rounded-xl bg-white/95 backdrop-blur-sm px-2.5 py-1.5 text-sm font-bold text-emerald-700 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Mulai {{ $durationValue }} {{ \App\Support\LocaleHelper::durationUnit($unitToShow) }}
+                    </span>
+                </div>
             </div>
         </div>
 
         {{-- CONTENT --}}
         <div class="p-4 flex flex-col flex-1 gap-2.5">
 
-            <div class="flex items-center gap-2">
-                <div
-                    class="h-10 w-10 shrink-0 rounded-xl bg-gray-50 border border-gray-100 p-1 flex items-center justify-center">
-                    <img src="{{ $product->photo ? asset('storage/' . ltrim($product->photo, '/')) : asset('assets/images/icons/Star.svg') }}" class="h-full w-full object-contain" alt="icon">
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h3
-                        class="font-bold text-gray-900 truncate text-lg leading-tight group-hover:text-emerald-600 transition-colors">
-                        {{ $product->name }}
-                    </h3>
-                    <p class="text-sm text-gray-500 truncate mt-0.5">
-                        {{ $product->tagline ?? ($product->keypoints->first()->name ?? 'Peralatan Unggulan') }}
-                    </p>
-                </div>
+            <div class="min-w-0">
+                <h3
+                    class="font-bold text-gray-900 truncate text-lg leading-tight group-hover:text-emerald-600 transition-colors">
+                    {{ $product->name }}
+                </h3>
+                <p class="text-sm text-gray-500 truncate mt-0.5">
+                    {{ $product->tagline ?? ($product->keypoints->first()->name ?? 'Peralatan Unggulan') }}
+                </p>
             </div>
 
             <div class="border-t border-dashed border-gray-200 my-0.5"></div>
