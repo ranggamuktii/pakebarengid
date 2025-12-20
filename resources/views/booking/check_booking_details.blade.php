@@ -287,10 +287,10 @@ if ($cap < 1) $cap=1;
                                         </div>
                                         <div class="text-amber-800">
                                             <p class="font-medium text-sm mb-1">
-                                                Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                                                Garansi pengembalian biaya atau penggantian jika peralatan tidak berfungsi sebagaimana mestinya di awal masa sewa.
                                             </p>
                                             <p class="text-xs">
-                                                <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                                                <strong>Cara klaim:</strong> Dokumentasikan kondisi peralatan (foto atau video) lalu kirim ke admin Pakebareng untuk pengecekan.
                                             </p>
                                         </div>
                                     </div>
@@ -339,7 +339,7 @@ if ($cap < 1) $cap=1;
                                             <div class="p-3 rounded-xl bg-white border border-slate-200">
                                                 <div class="flex items-center gap-2 mb-2">
                                                     <x-heroicon-s-clock class="w-5 h-5 text-emerald-600" />
-                                                    <span class="text-xs font-medium text-slate-600">Durasi Langganan</span>
+                                                    <span class="text-xs font-medium text-slate-600">Durasi Sewa</span>
                                                 </div>
                                                 <p class="font-semibold text-base text-slate-900">{{ $durValue }} {{ \App\Support\LocaleHelper::durationUnit($durUnit) }}</p>
                                             </div>
@@ -531,10 +531,10 @@ if ($cap < 1) $cap=1;
                     </div>
                     <div class="text-amber-800">
                         <p class="font-medium text-sm mb-1">
-                            Garansi refund 100% jika akses tidak sesuai atau gagal aktif.
+                            Garansi pengembalian biaya atau penggantian jika peralatan tidak berfungsi sebagaimana mestinya di awal masa sewa.
                         </p>
                         <p class="text-xs">
-                            <strong>Cara klaim:</strong> Screenshot akun yang diberikan dan kirim ke admin Pakebareng.
+                            <strong>Cara klaim:</strong> Dokumentasikan kondisi peralatan (foto atau video) lalu kirim ke admin Pakebareng untuk pengecekan.
                         </p>
                     </div>
                 </div>
@@ -716,7 +716,7 @@ if ($cap < 1) $cap=1;
                     <x-heroicon-s-exclamation-triangle class="w-5 h-5 text-red-600 shrink-0 mt-0.5 mx-auto sm:mx-0" />
                     <div class="space-y-1 text-center sm:text-left">
                         <p class="font-bold text-base text-red-900">QR Code Pembayaran Telah Expired</p>
-                        <p class="text-sm text-red-700">Waktu pembayaran telah habis. Silakan buat pesanan baru untuk melanjutkan langganan.</p>
+                        <p class="text-sm text-red-700">Waktu pembayaran telah habis. Silakan buat pesanan baru untuk melanjutkan penyewaan peralatan.</p>
                     </div>
                 </div>
                 @else
@@ -724,7 +724,7 @@ if ($cap < 1) $cap=1;
                     <x-heroicon-s-information-circle class="w-5 h-5 text-amber-600 shrink-0 mt-0.5 mx-auto sm:mx-0" />
                     <div class="space-y-1 text-center sm:text-left">
                         <p class="font-bold text-base text-amber-900">Menunggu Pembayaran</p>
-                        <p class="text-sm text-amber-700">Selesaikan pembayaran sebelum {{ optional($bookingDetails->qris_expires_at)->locale('id')->isoFormat('D MMM Y, HH:mm') ?? 'waktu habis' }} untuk mengaktifkan langganan.</p>
+                        <p class="text-sm text-amber-700">Selesaikan pembayaran sebelum {{ optional($bookingDetails->qris_expires_at)->locale('id')->isoFormat('D MMM Y, HH:mm') ?? 'waktu habis' }} untuk mengaktifkan pesanan sewa peralatan.</p>
                     </div>
                 </div>
                 @endif
@@ -832,13 +832,13 @@ if ($cap < 1) $cap=1;
                                     Rp {{ number_format((int)(optional($bookingDetails)->total_amount ?? 0), 0, ',', '.') }}
                                 </p>
 
-                                {{-- Garansi Akun Trust Badge --}}
+                                {{-- Garansi Peralatan Trust Badge --}}
                                 <div class="flex items-center gap-1.5 mt-2">
                                     <svg class="w-3.5 h-3.5 text-emerald-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                     </svg>
-                                    <span class="text-[11px] font-semibold text-emerald-100 tracking-wide">GARANSI AKUN</span>
+                                    <span class="text-[11px] font-semibold text-emerald-100 tracking-wide">GARANSI PERALATAN</span>
                                 </div>
                             </div>
 

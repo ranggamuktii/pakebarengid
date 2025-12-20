@@ -16,13 +16,13 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold font-Grifter mb-1">Langganan Saya</h1>
-                <p class="text-white/80 text-base sm:text-lg">Kelola semua transaksi dan langganan Anda di sini.</p>
+                <h1 class="text-2xl sm:text-3xl font-bold font-Grifter mb-1">Pesanan Sewa Saya</h1>
+                <p class="text-white/80 text-base sm:text-lg">Kelola semua transaksi dan penyewaan peralatan Anda di sini.</p>
             </div>
         </div>
     </div>
 
-    {{-- Daftar langganan --}}
+    {{-- Daftar pesanan sewa --}}
     <div class="bg-white rounded-3xl border border-patungan-border shadow-sm overflow-hidden">
         @if(isset($subscriptions) && $subscriptions->isNotEmpty())
         <div class="p-4 sm:p-6 lg:p-8">
@@ -36,7 +36,7 @@
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="expired">Expired</button>
                     <button type="button" class="sub-filter px-3 py-1.5 rounded-lg transition-colors" data-filter="cancelled">Dibatalkan</button>
                 </div>
-                <span class="text-sm text-patungan-grey font-medium">{{ $subscriptions->count() }} langganan ditemukan</span>
+                <span class="text-sm text-patungan-grey font-medium">{{ $subscriptions->count() }} pesanan sewa ditemukan</span>
             </div>
 
             <div class="space-y-4" id="subscription-list">
@@ -132,8 +132,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3.375m-3.375 2.25h10.5m-10.5 2.25h10.5m4.5-16.5a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5h16.5a1.5 1.5 0 001.5-1.5V6z" />
                 </svg>
             </div>
-            <h3 class="text-xl font-bold text-patungan-black font-Grifter mb-2">Belum Ada Langganan</h3>
-            <p class="text-patungan-grey mb-6 max-w-md mx-auto">Anda belum melakukan transaksi apapun. Ayo mulai berlangganan sekarang!</p>
+            <h3 class="text-xl font-bold text-patungan-black font-Grifter mb-2">Belum Ada Pesanan Sewa</h3>
+            <p class="text-patungan-grey mb-6 max-w-md mx-auto">Anda belum melakukan transaksi apapun. Ayo mulai menyewa peralatan sekarang!</p>
             <a href="{{ route('front.index') }}#Products" class="inline-flex items-center gap-2 bg-patungan-green text-white px-6 py-3 rounded-xl font-semibold hover:bg-patungan-green/90 transition-colors duration-200">
                 Lihat Semua Produk
             </a>

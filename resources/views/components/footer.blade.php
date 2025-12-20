@@ -16,8 +16,9 @@
                                 class="h-10 md:h-12" alt="Pakebareng.id logo">
                         </a>
                         <p class="text-base leading-relaxed text-patungan-grey max-w-md">
-                            Pakebareng adalah layanan untuk mengurangi beban biaya langganan premium pada platform tertentu.
-                            Temukan partner untuk menghemat pengeluaranmu!
+                            Pakebareng adalah layanan sewa peralatan audio & video seperti kamera, lensa, microphone,
+                            lighting, gimbal, dan gear produksi lainnya. Bantu kebutuhan produksi konten dan dokumentasi
+                            kamu dengan peralatan yang terawat dan harga yang tetap ramah di kantong.
                         </p>
 
                         {{-- Social Media --}}

@@ -70,7 +70,7 @@ $tab = in_array($rawTab, ['subscriptions','settings'], true) ? $rawTab : 'subscr
               <div>
                 <h3 class="font-semibold text-patungan-black text-sm mb-1">Tips</h3>
                 <p class="text-sm text-patungan-grey leading-relaxed">
-                  Gunakan menu untuk mengelola akun, langganan, dan pengaturan kamu dengan mudah.
+                  Gunakan menu untuk mengelola akun, pesanan sewa, dan pengaturan kamu dengan mudah.
                 </p>
               </div>
             </div>
@@ -106,7 +106,7 @@ $tab = in_array($rawTab, ['subscriptions','settings'], true) ? $rawTab : 'subscr
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-patungan-green/20 via-patungan-green to-patungan-green/20"></div>
 
     <ul class="grid grid-cols-3 px-2 py-1">
-      
+
       <li>
         <a href="{{ route('subscriptions.index') }}"
           aria-current="{{ $tab==='subscriptions' ? 'page' : 'false' }}"

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Pakebareng | Platform akun premium murah</title>
+    <title>Pakebareng | Platform rental peralatan audio &amp; video</title>
     <link rel="icon" href="{{ asset('assets/images/logos/square-logo.webp') }}">
 
     <!-- Fonts -->

@@ -6,17 +6,18 @@
 {{-- Hero Section --}}
 <header class="flex flex-col items-center w-full max-w-[1280px] mx-auto px-6 pb-8 pt-16 sm:pt-20 md:px-16 md:pb-12 md:pt-[25px]">
     <h1 class="font-Grifter text-2xl sm:text-3xl md:text-6xl text-center mt-4 md:mt-[42px] leading-tight md:leading-[60px]">
-        Semua Layanan Premium
+        Semua Peralatan &amp; Paket Sewa
     </h1>
     <p class="text-md md:text-lg text-center mt-2 md:max-w-[70%] text-patungan-grey font-medium">
-        Temukan berbagai layanan premium dengan harga lebih hemat. Filter sesuai kebutuhanmu!
+        Temukan berbagai peralatan audio &amp; video seperti kamera, lensa, microphone, lighting, gimbal, dan gear produksi
+        lainnya. Pilih paket dan durasi sewa sesuai kebutuhanmu.
     </p>
 
     {{-- SEO Hidden Content for Better Indexing --}}
     <div class="sr-only" aria-hidden="true">
-        <h2>Katalog Lengkap Akun Sharing Premium Murah</h2>
-        <p>Daftar produk akun sharing: Netflix murah, Spotify Premium murah, YouTube Premium murah, Disney+ Hotstar murah, Viu Premium, Canva Pro, Grammarly Premium, Apple Music, Amazon Prime Video, HBO GO, WeTV, iQIYI, dan layanan premium lainnya dengan sistem akun sharing aman.</p>
-        <p>Keyword: akun sharing netflix, akun sharing spotify, akun sharing netflix murah, akun sharing spotify premium, beli akun premium murah, langganan netflix murah, langganan spotify murah, share akun premium, subscription sharing indonesia</p>
+        <h2>Katalog Lengkap Rental Peralatan Audio &amp; Video</h2>
+        <p>Daftar peralatan yang dapat disewa di Pakebareng mencakup kamera mirrorless dan DSLR, berbagai jenis lensa, microphone untuk recording dan podcast, lighting studio, gimbal, serta aksesoris pendukung produksi konten.</p>
+        <p>Keyword: rental kamera, sewa kamera murah, rental lensa, sewa alat audio video, sewa lighting, rental gimbal, sewa gear produksi, rental peralatan konten, sewa kamera harian, sewa kamera bulanan</p>
     </div>
 </header>
 
