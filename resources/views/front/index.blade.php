@@ -70,7 +70,7 @@ $keywords = 'rental kamera, sewa kamera, rental lensa, sewa lensa, rental microp
                 <p
                     class="stats-number font-Grifter font-bold text-4xl leading-[42px] md:text-[42px] md:leading-[44px] text-white">
                     2.209+</p>
-                <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total User
+                <p class="font-medium text-base leading-5 md:text-xl md:leading-[25px] text-patungan-violet">Total Penyewa
                 </p>
             </div>
 
@@ -227,7 +227,7 @@ $keywords = 'rental kamera, sewa kamera, rental lensa, sewa lensa, rental microp
                     <div class="flex items-center gap-2">
                         <img loading="lazy" src="{{ asset('assets/images/icons/verify-green.svg') }}"
                             class="w-4 md:w-[18px] flex shrink-0" alt="icon">
-                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Akun Resmi &
+                        <p class="font-medium text-base md:text-lg leading-[22px] text-patungan-grey">Mitra Resmi &
                             Legal</p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -312,7 +312,7 @@ $keywords = 'rental kamera, sewa kamera, rental lensa, sewa lensa, rental microp
                         class="flex w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-patungan-orange/10 justify-center items-center font-bold text-2xl md:text-[32px] leading-[40px] text-patungan-green">
                         3
                     </span>
-                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Akun Diproses</p>
+                    <p class="font-Grifter font-bold text-xl md:text-2xl leading-6 md:leading-[25px]">Pesanan Diproses</p>
                 </div>
                 <p class="text-base font-medium md:text-lg md:leading-8 text-patungan-grey">
                     Setelah pembayaran berhasil, tim kami akan menyiapkan peralatan untuk diambil atau dikirim sesuai

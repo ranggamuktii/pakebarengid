@@ -210,7 +210,7 @@ if ($cap < 1) $cap=1;
                                     </span>
                                     @else
                                     <span class="px-4 py-2 rounded-full bg-amber-500 text-white font-semibold text-sm">
-                                        Menunggu Member
+                                        Menunggu Anggota
                                     </span>
                                     @endif
                                 </div>
@@ -245,7 +245,7 @@ if ($cap < 1) $cap=1;
                                 </span>
                                 @else
                                 <span class="px-4 py-2 rounded-full bg-amber-500 text-white font-semibold text-sm">
-                                    Menunggu Member
+                                    Menunggu Anggota
                                 </span>
                                 @endif
                             </div>
@@ -414,7 +414,7 @@ if ($cap < 1) $cap=1;
                     </div>
                 </div>
 
-                {{-- RIGHT: Members Sidebar (1 col) --}}
+                {{-- RIGHT: Anggota Sidebar (1 col) --}}
                 <div class="lg:col-span-1">
                     <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden sticky top-6">
                         {{-- Header --}}
@@ -430,7 +430,7 @@ if ($cap < 1) $cap=1;
                             </div>
                         </div>
 
-                        {{-- Members List --}}
+                        {{-- Anggota List --}}
                         <div class="p-6 space-y-4">
                             <h2 class="font-bold text-base sm:text-lg text-slate-900">
                                 Anggota Grup {{ $participants->count() }}/{{ $cap }}
@@ -445,7 +445,7 @@ if ($cap < 1) $cap=1;
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <p class="font-semibold text-base text-slate-900 truncate">
-                                            {{ $p->name ?? 'Member' }}
+                                            {{ $p->name ?? 'Anggota' }}
                                         </p>
                                         <p class="text-xs text-slate-500">
                                             Bergabung {{ optional($p->created_at) ? \Carbon\Carbon::parse($p->created_at)->locale('id')->isoFormat('ddd, D MMM Y') : '-' }}
@@ -460,7 +460,7 @@ if ($cap < 1) $cap=1;
                                         <img src="{{ asset('assets/images/icons/waiting-member.svg') }}" class="w-full h-full object-cover" alt="icon">
                                     </div>
                                     <p class="text-sm italic text-slate-500">
-                                        Menunggu member lain...
+                                        Menunggu anggota lain...
                                     </p>
                             </div>
                             @endfor

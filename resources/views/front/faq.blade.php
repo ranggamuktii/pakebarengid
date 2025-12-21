@@ -287,7 +287,7 @@ $pageDescription = 'Temukan jawaban untuk pertanyaan seputar penyewaan kamera, l
                     </summary>
                     <div class="px-6 py-5 bg-gray-50 border-t border-gray-200">
                         <p class="text-gray-700 leading-relaxed">
-                            Ya! Kami sering menyediakan paket bundling penyewaan peralatan (misalnya kamera + lensa + microphone), diskon untuk durasi sewa lebih lama (paket harian ke mingguan atau bulanan), dan voucher promo khusus untuk member baru atau event tertentu. Follow Instagram dan subscribe newsletter kami untuk update promo terbaru.
+                            Ya! Kami sering menyediakan paket bundling penyewaan peralatan (misalnya kamera + lensa + microphone), diskon untuk durasi sewa lebih lama (paket harian ke mingguan atau bulanan), dan voucher promo khusus untuk pelanggan baru atau event tertentu. Follow Instagram dan subscribe newsletter kami untuk update promo terbaru.
                         </p>
                     </div>
                 </details>
