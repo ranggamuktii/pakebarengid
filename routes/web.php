@@ -13,7 +13,6 @@ use App\Http\Controllers\UserSubscriptionsController;
 use App\Http\Controllers\ProfileMenuController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\CouponController;
-use App\Http\Controllers\MayarController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use App\Http\Controllers\AdminTwoFactorController;
 use App\Http\Controllers\AdminSecretController;
@@ -83,7 +82,7 @@ Route::get('/api/products', [FrontController::class, 'apiIndex'])->name('api.pro
 
 /*
 |--------------------------------------------------------------------------
-| OAuth & Payment Gateway (Mayar)
+| OAuth & Payment Gateway (Midtrans)
 |--------------------------------------------------------------------------
 */
 
@@ -94,15 +93,12 @@ Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
     ->name('oauth.google.callback');
 
-Route::post('/mayar/notify', [MayarController::class, 'notify'])
-    ->name('mayar.notify')
-    ->withoutMiddleware([VerifyCsrfToken::class]); // penting untuk endpoint callback
-
 Route::post('/midtrans/notify', [\App\Http\Controllers\MidtransController::class, 'notify'])
     ->name('midtrans.notify')
     ->withoutMiddleware([VerifyCsrfToken::class]);
 
-Route::get('/midtrans/finish', [MayarController::class, 'finish'])->name('midtrans.finish');
+Route::get('/midtrans/finish', [\App\Http\Controllers\MidtransController::class, 'finish'])
+    ->name('midtrans.finish');
 
 /*
 |--------------------------------------------------------------------------
@@ -170,7 +166,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/coupons/validate', [CouponController::class, 'validateAndPrice'])
         ->name('coupons.validate');
 
-    Route::get('/midtrans/status/{productSubscription}', [MayarController::class, 'status'])
+    Route::get('/midtrans/status/{productSubscription}', [\App\Http\Controllers\MidtransController::class, 'status'])
         ->name('midtrans.status')
         ->middleware('can:view,productSubscription');
 });
