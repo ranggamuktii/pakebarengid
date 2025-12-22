@@ -59,8 +59,11 @@ return [
     'midtrans' => [
         'server_key'    => env('MIDTRANS_SERVER_KEY'),
         'client_key'    => env('MIDTRANS_CLIENT_KEY'),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
-        'base_url'      => env('MIDTRANS_BASE_URL', 'https://api.midtrans.com'),
+        'merchant_id'   => env('MIDTRANS_MERCHANT_ID'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', true),
+        'is_sanitized'  => env('MIDTRANS_IS_SANITIZED', true),
+        'is_3ds'        => env('MIDTRANS_IS_3DS', true),
+        'qris_acquirer' => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
     ],
 
 ];

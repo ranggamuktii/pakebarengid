@@ -16,9 +16,9 @@ class MidtransService
     public function __construct()
     {
         MidtransConfig::$serverKey    = config('services.midtrans.server_key');
-        MidtransConfig::$isProduction = (bool) config('services.midtrans.is_production', false);
-        MidtransConfig::$isSanitized  = true;
-        MidtransConfig::$is3ds        = true;
+        MidtransConfig::$isProduction = (bool) config('services.midtrans.is_production', true);
+        MidtransConfig::$isSanitized  = (bool) config('services.midtrans.is_sanitized', true);
+        MidtransConfig::$is3ds        = (bool) config('services.midtrans.is_3ds', true);
     }
 
     public function createQrisCharge(ProductSubscription $subscription): array
