@@ -586,6 +586,11 @@ class BookingController extends Controller
         } catch (\Throwable $e) {
             Log::error('Create Midtrans transaction failed', [
                 'order_id' => $orderId,
+                'midtrans' => [
+                    'merchant_id'   => config('services.midtrans.merchant_id'),
+                    'is_production' => (bool) config('services.midtrans.is_production', true),
+                    'qris_acquirer' => (string) config('services.midtrans.qris_acquirer', ''),
+                ],
                 'error'    => $e->getMessage(),
                 'trace'    => $e->getTraceAsString(),
             ]);

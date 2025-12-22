@@ -23,6 +23,8 @@ class MidtransService
 
     public function createQrisCharge(ProductSubscription $subscription): array
     {
+        $acquirer = trim((string) config('services.midtrans.qris_acquirer', ''));
+
         $params = [
             'payment_type' => 'qris',
             'transaction_details' => [
@@ -40,14 +42,17 @@ class MidtransService
                 'email'      => $subscription->email,
                 'phone'      => $subscription->phone,
             ],
-            'qris' => [
-                'acquirer' => config('services.midtrans.qris_acquirer', 'gopay'),
-            ],
             'expiry' => [
                 'unit'     => 'minute',
                 'duration' => 15,
             ],
         ];
+
+        if ($acquirer !== '') {
+            $params['qris'] = [
+                'acquirer' => $acquirer,
+            ];
+        }
 
         $response = CoreApi::charge($params);
         $actions  = collect(data_get($response, 'actions', []))
