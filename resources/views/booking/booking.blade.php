@@ -1314,12 +1314,30 @@
                         cache: 'no-store'
                     });
 
-                    if (!resp.ok) {
-                        throw new Error('Response not OK: ' + resp.status);
+                    let json = null;
+                    try {
+                        json = await resp.json();
+                    } catch (parseErr) {
+                        // no-op; handled below
                     }
 
-                    const json = await resp.json();
-                    if (!json || !json.ok || !json.subscription) {
+                    // Handle non-2xx without throwing generic errors
+                    if (!resp.ok) {
+                        hideLoading();
+                        const msg = (json && json.message) ? json.message : ('Terjadi kesalahan (HTTP ' + resp.status + ').');
+                        showToast('error', 'Gagal membuat QR Code', msg);
+                        return null;
+                    }
+
+                    // Handle app-level errors (ok=false)
+                    if (!json || !json.ok) {
+                        hideLoading();
+                        const msg = (json && json.message) ? json.message : 'Gagal membuat transaksi pembayaran. Silakan coba lagi.';
+                        showToast('error', 'Gagal membuat QR Code', msg);
+                        return null;
+                    }
+
+                    if (!json.subscription) {
                         throw new Error('Invalid JSON from server');
                     }
 
@@ -1467,7 +1485,7 @@
                     console.error('createQrisAjax error', err);
                     hideLoading();
                     showToast('error', 'Gagal membuat QR Code',
-                        'Terjadi kesalahan. Mengalihkan ke proses biasa...');
+                        (err && err.message) ? err.message : 'Terjadi kesalahan.');
 
                     // Fallback: submit the original form to let server handle creation.
                     try {

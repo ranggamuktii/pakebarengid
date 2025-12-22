@@ -96,6 +96,28 @@ class MidtransService
         return in_array($s, ['settlement', 'capture', 'success']);
     }
 
+    /**
+     * Backward-compatible status mapping helper.
+     *
+     * Returns normalized transaction status keywords used elsewhere in the app.
+     */
+    public function mapStatusToTransactionStatus(string $status): string
+    {
+        $s = strtolower(trim($status));
+
+        if ($this->isPaid($s)) {
+            return 'paid';
+        }
+
+        return match ($s) {
+            'expired' => 'expire',
+            'expire'  => 'expire',
+            'cancelled' => 'cancel',
+            'cancel'    => 'cancel',
+            default     => $s,
+        };
+    }
+
     public function getStatus(string $orderId): object
     {
         try {

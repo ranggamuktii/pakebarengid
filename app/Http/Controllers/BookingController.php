@@ -470,7 +470,7 @@ class BookingController extends Controller
             'customer_bank_number'       => null,
             'customer_bank_account'      => null,
             'payment_method'             => 'qris',
-            'payment_gateway'            => 'mayar',
+            'payment_gateway'            => 'midtrans',
             // booking_trx_id akan di-generate otomatis oleh Observer
             'is_paid'                    => false,
             'gateway_order_id'           => $orderId,
@@ -481,8 +481,8 @@ class BookingController extends Controller
         ]);
 
         try {
-            $mayar = app(MidtransService::class);
-            $mayar->createQrisCharge($sub);
+            $midtrans = app(MidtransService::class);
+            $midtrans->createQrisCharge($sub);
 
             session([self::RESUME_SESSION_KEY => $sub->id]);
 
@@ -584,7 +584,7 @@ class BookingController extends Controller
                 'startNewBookingUrl'   => null,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Create Mayar transaction failed', [
+            Log::error('Create Midtrans transaction failed', [
                 'order_id' => $orderId,
                 'error'    => $e->getMessage(),
                 'trace'    => $e->getTraceAsString(),
@@ -600,11 +600,32 @@ class BookingController extends Controller
 
             // Jika ini permintaan AJAX, kembalikan JSON yang terstruktur
             if ($request->ajax() || $request->boolean('ajax_request')) {
+                $rawMessage = (string) $e->getMessage();
+                $providerMessage = null;
+
+                // Midtrans SDK sering menyisipkan JSON response dalam pesan exception:
+                // "... API response: {...}"
+                if (preg_match('/API response:\s*(\{.*\})/s', $rawMessage, $m)) {
+                    $decoded = json_decode($m[1], true);
+                    if (is_array($decoded)) {
+                        $providerMessage = (string) ($decoded['status_message'] ?? ($decoded['message'] ?? ''));
+                        $providerMessage = $providerMessage !== '' ? $providerMessage : null;
+                    }
+                }
+
+                // Pesan yang aman untuk user
+                $userMessage = 'Gagal membuat transaksi pembayaran. Silakan coba lagi.';
+                if ($providerMessage) {
+                    // Prefer provider message jika ada (lebih informatif untuk case aktivasi channel)
+                    $userMessage = $providerMessage;
+                }
+
                 return response()->json([
                     'ok' => false,
-                    'message' => 'Gagal membuat transaksi pembayaran. Silakan coba lagi.',
+                    'message' => $userMessage,
+                    'provider_message' => $providerMessage,
                     'debug' => config('app.debug') ? $e->getMessage() : null,
-                ], 500);
+                ], 200);
             }
 
             return back()->withErrors(['error' => 'Gagal membuat transaksi pembayaran. Silakan coba lagi.']);
@@ -764,16 +785,17 @@ class BookingController extends Controller
 
             if (!$qrisExpired) {
                 try {
-                    $mayarService = app(MidtransService::class);
-                    $status = $mayarService->getStatus($bookingDetails->gateway_transaction_id);
+                    $midtransService = app(MidtransService::class);
+                    $statusTargetId = $bookingDetails->gateway_order_id ?: $bookingDetails->gateway_transaction_id;
+                    $status = $midtransService->getStatus((string) $statusTargetId);
 
                     // Sync status dari gateway
-                    $mayarService->syncFromStatus($bookingDetails, $status);
+                    $midtransService->syncFromStatus($bookingDetails, $status);
 
-                    $mayarStatus = (string)($status->status ?? '');
+                    $gatewayStatus = (string)($status->transaction_status ?? ($status->status ?? ''));
 
                     // Jika ternyata sudah paid, finalisasi pembayaran
-                    if ($mayarService->isPaid($mayarStatus)) {
+                    if ($midtransService->isPaid($gatewayStatus)) {
                         $this->bookingService->finalizePaidSubscription($bookingDetails, [
                             'gateway_payment_type' => 'qris',
                         ]);
@@ -788,8 +810,8 @@ class BookingController extends Controller
                             'message' => 'Transaksi Anda telah dikonfirmasi. Terima kasih!'
                         ]);
                     }
-                    // Jika expired/cancelled dari Mayar, tandai sebagai expired
-                    elseif (in_array($mayarService->mapStatusToTransactionStatus($mayarStatus), ['expire', 'cancel'], true)) {
+                    // Jika expired/cancelled dari gateway, tandai sebagai cancelled
+                    elseif (in_array($midtransService->mapStatusToTransactionStatus($gatewayStatus), ['expire', 'cancel'], true)) {
                         $bookingDetails->update(['status' => 'cancelled']);
                         $bookingDetails->refresh();
 
