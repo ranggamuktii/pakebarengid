@@ -106,8 +106,6 @@ class MidtransService
                 'email'      => $subscription->email,
                 'phone'      => $subscription->phone,
             ],
-            // Restrict to QRIS only
-            'enabled_payments' => ['qris'],
             // Keep similar expiry window
             'expiry' => [
                 'unit'     => 'minute',
