@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Midtrans\Config as MidtransConfig;
 use Midtrans\CoreApi;
+use Midtrans\Snap;
 use Midtrans\Transaction;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -85,11 +86,72 @@ class MidtransService
     }
 
     /**
+     * Temporary alternative flow: Midtrans Snap with QRIS only (no Core API charge).
+     */
+    public function createSnapQrisTransaction(ProductSubscription $subscription): array
+    {
+        $params = [
+            'transaction_details' => [
+                'order_id'     => $subscription->gateway_order_id,
+                'gross_amount' => (int) $subscription->total_amount,
+            ],
+            'item_details' => [[
+                'id'       => (string) $subscription->product_id,
+                'price'    => (int) $subscription->total_amount,
+                'quantity' => 1,
+                'name'     => Str::limit($subscription->product?->name ?? 'Paket', 50, ''),
+            ]],
+            'customer_details' => [
+                'first_name' => $subscription->name,
+                'email'      => $subscription->email,
+                'phone'      => $subscription->phone,
+            ],
+            // Restrict to QRIS only
+            'enabled_payments' => ['qris'],
+            // Keep similar expiry window
+            'expiry' => [
+                'unit'     => 'minute',
+                'duration' => 15,
+            ],
+            'callbacks' => [
+                'finish' => route('midtrans.finish'),
+            ],
+        ];
+
+        $tx = Snap::createTransaction($params);
+        $snapToken = (string) (data_get($tx, 'token') ?? '');
+        $redirectUrl = (string) (data_get($tx, 'redirect_url') ?? '');
+
+        $subscription->forceFill([
+            'payment_gateway'        => 'midtrans-snap',
+            'gateway_payment_type'   => 'qris',
+            'gateway_status'         => 'pending',
+            'gateway_transaction_id' => null,
+            'gateway_gross_amount'   => (int) $subscription->total_amount,
+            'snap_token'             => $snapToken !== '' ? $snapToken : null,
+            'snap_redirect_url'      => $redirectUrl !== '' ? $redirectUrl : null,
+            // Keep old QR fields empty; Snap handles the QR UI
+            'qris_url'               => null,
+            'qris_actions'           => null,
+            'qris_expires_at'        => now()->addMinutes(15),
+            'gateway_raw'            => [
+                'snap' => json_decode(json_encode($tx), true) ?? [],
+            ],
+        ])->save();
+
+        return [
+            'token'        => $snapToken,
+            'redirect_url' => $redirectUrl,
+            'raw'          => $tx,
+        ];
+    }
+
+    /**
      * Backward-compatible createInvoice wrapper used by application
      */
     public function createInvoice(ProductSubscription $subscription): array
     {
-        return $this->createQrisCharge($subscription);
+        return $this->createSnapQrisTransaction($subscription);
     }
 
     /**

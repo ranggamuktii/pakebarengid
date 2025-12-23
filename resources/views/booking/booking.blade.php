@@ -619,6 +619,14 @@
 @push('after-scripts')
 <script src="{{ asset('js/whatsapp-number.js') }}"></script>
 
+@php
+$midtransIsProd = (bool) config('services.midtrans.is_production', true);
+$midtransSnapSrc = $midtransIsProd
+? 'https://app.midtrans.com/snap/snap.js'
+: 'https://app.sandbox.midtrans.com/snap/snap.js';
+@endphp
+<script src="{{ $midtransSnapSrc }}" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+
 <style>
     @keyframes fade-in {
         from {
@@ -1341,6 +1349,9 @@
                         throw new Error('Invalid JSON from server');
                     }
 
+                    const snapToken = json.snap_token || '';
+                    const isSnap = !!snapToken;
+
                     // Update QR image and payment meta data. If the page did not include
                     // a QR area initially, inject the required markup into `qris-root`.
                     const qrisImage = document.getElementById('qris-image');
@@ -1351,7 +1362,30 @@
 
                     const newUrl = json.subscription.qris_url || '';
 
-                    if (qrisImage) {
+                    if (isSnap) {
+                        // Ensure payment-data exists for polling even when we don't render QR image.
+                        if (!paymentData) {
+                            const root = document.getElementById('qris-root');
+                            if (root) {
+                                root.innerHTML = `
+    <div class="mx-auto w-full max-w-[16rem] aspect-square rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-4 space-y-2 text-center">
+        <p class="text-sm font-semibold text-slate-700">Pembayaran dibuka via Midtrans</p>
+        <p class="text-[10px] sm:text-xs text-slate-500 leading-relaxed">Selesaikan pembayaran di popup, lalu status akan ter-update otomatis.</p>
+    </div>
+    <div class="flex flex-wrap justify-center gap-3 mt-4">
+        <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
+            Cek Status Pembayaran
+        </button>
+    </div>
+    <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap detik.</p>
+    <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
+`;
+                            }
+                        }
+                    }
+
+                    if (!isSnap && qrisImage) {
                         qrisImage.onload = function() {
                             const fb = document.getElementById('qris-fallback');
                             if (fb) fb.style.display = 'none';
@@ -1367,7 +1401,7 @@
                             }
                         };
                         qrisImage.src = newUrl;
-                    } else {
+                    } else if (!isSnap) {
                         // Inject markup into qris-root (placeholder area)
                         const root = document.getElementById('qris-root');
                         if (root) {
@@ -1477,8 +1511,39 @@
                     } catch (e) {}
 
                     hideLoading();
-                    showToast('success', 'QR Code dibuat',
-                        'Silakan scan QR di atas untuk menyelesaikan pembayaran.');
+
+                    if (isSnap) {
+                        if (!window.snap || typeof window.snap.pay !== 'function') {
+                            showToast('error', 'Midtrans Snap belum siap', 'Coba refresh halaman lalu ulangi.');
+                            return null;
+                        }
+
+                        showToast('success', 'Pembayaran dimulai', 'Silakan selesaikan pembayaran di popup Midtrans.');
+                        window.snap.pay(snapToken, {
+                            onSuccess: function() {
+                                try {
+                                    document.getElementById('payment-data')?.__paymentPoller?.checkNow?.();
+                                } catch (e) {}
+                            },
+                            onPending: function() {
+                                try {
+                                    document.getElementById('payment-data')?.__paymentPoller?.checkNow?.();
+                                } catch (e) {}
+                            },
+                            onError: function(result) {
+                                console.error('snap.pay onError', result);
+                                showToast('error', 'Pembayaran gagal', result?.status_message || 'Silakan coba lagi.');
+                            },
+                            onClose: function() {
+                                try {
+                                    document.getElementById('payment-data')?.__paymentPoller?.checkNow?.();
+                                } catch (e) {}
+                            }
+                        });
+                    } else {
+                        showToast('success', 'QR Code dibuat',
+                            'Silakan scan QR di atas untuk menyelesaikan pembayaran.');
+                    }
 
                     return json;
                 } catch (err) {

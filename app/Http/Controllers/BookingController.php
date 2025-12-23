@@ -482,7 +482,7 @@ class BookingController extends Controller
 
         try {
             $midtrans = app(MidtransService::class);
-            $midtrans->createQrisCharge($sub);
+            $snap = $midtrans->createSnapQrisTransaction($sub);
 
             session([self::RESUME_SESSION_KEY => $sub->id]);
 
@@ -540,6 +540,8 @@ class BookingController extends Controller
             if ($request->ajax() || $request->boolean('ajax_request')) {
                 return response()->json([
                     'ok'             => true,
+                    'snap_token'     => $sub->snap_token,
+                    'snap_redirect_url' => $sub->snap_redirect_url,
                     'subscription'   => [
                         'id'              => $sub->id,
                         'qris_url'        => $sub->qris_url,
@@ -563,6 +565,11 @@ class BookingController extends Controller
                         'code' => $couponApplied?->code,
                     ],
                 ]);
+            }
+
+            // Non-AJAX fallback: redirect to Snap payment page
+            if (!empty($sub->snap_redirect_url)) {
+                return redirect()->away($sub->snap_redirect_url);
             }
 
             // Default: kembali ke halaman booking dengan subscription (tanpa tombol Bayar Sekarang)
@@ -647,6 +654,10 @@ class BookingController extends Controller
         }
 
         $productSubscription->loadMissing(['product', 'packageDetail.package']);
+
+        if (empty($productSubscription->qris_url) && !empty($productSubscription->snap_redirect_url)) {
+            return redirect()->away($productSubscription->snap_redirect_url);
+        }
 
         if (empty($productSubscription->qris_url)) {
             return redirect()->route('front.details', $productSubscription->product?->slug)
