@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Midtrans\Config as MidtransConfig;
 use Midtrans\CoreApi;
+use Midtrans\Snap;
 use Midtrans\Transaction;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -81,6 +82,66 @@ class MidtransService
             'qr_url'     => $qrUrl,
             'actions'    => $actions,
             'expires_at' => $expires,
+        ];
+    }
+
+    public function createSnapTransaction(ProductSubscription $subscription): array
+    {
+        $subscription->loadMissing(['product']);
+
+        $params = [
+            'transaction_details' => [
+                'order_id'     => $subscription->gateway_order_id,
+                'gross_amount' => (int) $subscription->total_amount,
+            ],
+            'item_details' => [[
+                'id'       => (string) $subscription->product_id,
+                'price'    => (int) $subscription->total_amount,
+                'quantity' => 1,
+                'name'     => Str::limit($subscription->product?->name ?? 'Paket', 50, ''),
+            ]],
+            'customer_details' => [
+                'first_name' => $subscription->name,
+                'email'      => $subscription->email,
+                'phone'      => $subscription->phone,
+            ],
+            // Finish/unfinish/error URL sebaiknya juga di-set di Dashboard Midtrans.
+            // Di sisi aplikasi, kita tetap sediakan endpoint redirect handler.
+            'callbacks' => [
+                'finish' => route('midtrans.finish'),
+            ],
+            // Tetap batasi window pembayaran agar UX konsisten dengan timer checkout.
+            'expiry' => [
+                'unit'     => 'minute',
+                'duration' => 15,
+            ],
+        ];
+
+        $response = Snap::createTransaction($params);
+        $rawArray = json_decode(json_encode($response), true) ?? [];
+
+        $token = (string) ($rawArray['token'] ?? '');
+        $redirectUrl = (string) ($rawArray['redirect_url'] ?? '');
+
+        $subscription->forceFill([
+            'payment_gateway'        => 'midtrans-snap',
+            'gateway_payment_type'   => null,
+            'gateway_status'         => $subscription->gateway_status ?? 'pending',
+            'gateway_gross_amount'   => (int) $subscription->total_amount,
+            'snap_token'             => $token !== '' ? $token : null,
+            'snap_redirect_url'      => $redirectUrl !== '' ? $redirectUrl : null,
+            // Reuse qris_expires_at sebagai payment window expiry (tanpa tambah kolom baru)
+            'qris_expires_at'        => now()->addMinutes(15),
+            // Clear QRIS artifacts
+            'qris_url'               => null,
+            'qris_actions'           => null,
+            'gateway_raw'            => $rawArray,
+        ])->save();
+
+        return [
+            'response' => $response,
+            'token' => $token,
+            'redirect_url' => $redirectUrl,
         ];
     }
 

@@ -100,6 +100,12 @@ Route::post('/midtrans/notify', [\App\Http\Controllers\MidtransController::class
 Route::get('/midtrans/finish', [\App\Http\Controllers\MidtransController::class, 'finish'])
     ->name('midtrans.finish');
 
+Route::get('/midtrans/unfinish', [\App\Http\Controllers\MidtransController::class, 'unfinish'])
+    ->name('midtrans.unfinish');
+
+Route::get('/midtrans/error', [\App\Http\Controllers\MidtransController::class, 'error'])
+    ->name('midtrans.error');
+
 /*
 |--------------------------------------------------------------------------
 | User Authenticated Routes

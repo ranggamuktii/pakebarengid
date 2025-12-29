@@ -231,15 +231,15 @@
                             <h2 class="text-lg font-bold text-slate-900">Metode Pembayaran</h2>
                             <div class="w-16 h-1 bg-emerald-600 rounded-full"></div>
 
-                            <input type="hidden" name="payment_method" id="payment_method" value="qris">
+                            <input type="hidden" name="payment_method" id="payment_method" value="snap">
                             <input type="hidden" name="applied_coupon_code" id="applied_coupon_code"
                                 value="{{ old('coupon', $prefill['coupon'] ?? '') }}">
 
-                            <!-- QRIS Payment Box -->
+                            <!-- Payment Box -->
                             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                                 <div class="text-center space-y-1">
-                                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">SCAN KODE
-                                        QRIS</p>
+                                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">PEMBAYARAN
+                                        MIDTRANS</p>
                                 </div>
 
                                 <!-- Payment status (updated by JS polling) -->
@@ -258,7 +258,7 @@
                                 $initialStatusLabel =
                                 [
                                 'success' => 'Pembayaran diterima',
-                                'expired' => 'Kode QR kadaluarsa',
+                                'expired' => 'Waktu pembayaran habis',
                                 'pending' => 'Menunggu pembayaran',
                                 ][$initialStatusState] ?? 'Menunggu pembayaran';
                                 $statusClassMap = [
@@ -287,26 +287,24 @@
                                     $expiresTimestamp = $expiresAt?->timezone('UTC')?->timestamp;
                                     @endphp
 
-                                    <div
-                                        class="mx-auto w-full max-w-[16rem] aspect-square rounded-2xl bg-white p-1 shadow-sm relative">
-                                        <img id="qris-image" src="{{ $subscription->qris_url }}" alt="QRIS"
-                                            class="w-full h-full object-contain rounded-lg">
+                                    <div class="mx-auto w-full max-w-[18rem] rounded-2xl bg-white p-5 shadow-sm border border-slate-200 text-center">
+                                        <p class="text-sm font-semibold text-slate-900">Pembayaran Midtrans</p>
+                                        <p class="mt-1 text-xs text-slate-500">Klik <span class="font-semibold text-emerald-700">Bayar Sekarang</span> untuk membuka popup pembayaran.</p>
 
-                                        <div id="qris-fallback" style="display:none"
-                                            class="absolute inset-0 w-full h-full rounded-lg flex flex-col items-center justify-center text-sm text-slate-600 bg-slate-100">
-                                            <p class="text-sm mb-2">Gagal memuat QR.</p>
-                                            <div class="flex gap-2">
-                                                <a id="qris-link" href="{{ $subscription->qris_url }}"
-                                                    target="_blank"
-                                                    class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs">Buka</a>
-                                                <a href="{{ $subscription->qris_url }}"
-                                                    download="qris-{{ $subscription->booking_trx_id }}.png"
-                                                    class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs">Unduh</a>
-                                            </div>
+                                        <div class="mt-4 flex flex-col gap-2">
+                                            <button id="btn-snap-pay" type="button"
+                                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+                                                Bayar Sekarang
+                                            </button>
+                                            @if(!empty($subscription->snap_redirect_url))
+                                            <a href="{{ $subscription->snap_redirect_url }}" target="_blank" rel="noopener"
+                                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
+                                                Buka Halaman Pembayaran
+                                            </a>
+                                            @endif
                                         </div>
                                     </div>
 
-                                    <!-- Action Buttons -->
                                     <div class="flex flex-wrap justify-center gap-3 mt-4">
                                         <button id="btn-refresh" type="button"
                                             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
@@ -316,21 +314,18 @@
                                             </svg>
                                             Cek Status Pembayaran
                                         </button>
-                                        <a href="{{ $subscription->qris_url }}"
-                                            download="qris-{{ $subscription->booking_trx_id }}.png"
-                                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
-                                            Unduh QR
-                                        </a>
                                     </div>
 
-                                    <p class="text-xs text-slate-500 text-center">Status dicek otomatis setiap detik.
-                                    </p>
+                                    <p class="text-xs text-slate-500 text-center">Status dicek otomatis setiap detik.</p>
 
                                     <div id="payment-data"
                                         data-status-url="{{ isset($subscription) ? route('midtrans.status', $subscription) : '' }}"
                                         data-is-paid="{{ isset($subscription) && $subscription->is_paid ? '1' : '0' }}"
                                         data-exp="{{ $expiresTimestamp ?? '' }}"
-                                        data-booking-trx-id="{{ isset($subscription) ? $subscription->booking_trx_id : '' }}">
+                                        data-booking-trx-id="{{ isset($subscription) ? $subscription->booking_trx_id : '' }}"
+                                        data-snap-token="{{ $subscription->snap_token ? '1' : '0' }}"
+                                        data-snap-token-value="{{ $subscription->snap_token ?? '' }}"
+                                        data-snap-redirect-url="{{ $subscription->snap_redirect_url ?? '' }}">
                                     </div>
                                     @else
                                     <div
@@ -345,10 +340,9 @@
                                             </svg>
                                         </div>
                                         <div class="space-y-1">
-                                            <p class="text-sm font-semibold text-slate-700">Kode QR Belum Tersedia</p>
+                                            <p class="text-sm font-semibold text-slate-700">Pembayaran Belum Dibuat</p>
                                             <p class="text-[10px] sm:text-xs text-slate-500 leading-relaxed">Klik <span
-                                                    class="font-semibold text-emerald-600">Bayar Sekarang</span> untuk
-                                                menampilkan QR.</p>
+                                                    class="font-semibold text-emerald-600">Bayar Sekarang</span> untuk membuka pembayaran Midtrans.</p>
                                         </div>
                                     </div>
                                     @endisset
@@ -574,7 +568,7 @@
                         WIB</span></div>
                 @endif
             </div>
-            <p class="text-sm text-slate-600">Kami menemukan transaksi QRIS yang sudah dibuat sebelumnya. Kamu bisa
+            <p class="text-sm text-slate-600">Kami menemukan transaksi pembayaran yang sudah dibuat sebelumnya. Kamu bisa
                 melanjutkan pembayaran itu atau memulai pesanan baru (pesanan lama akan dibatalkan).</p>
             <div class="grid gap-3 sm:grid-cols-2">
                 <button id="resume-order-btn" data-resume-url="{{ $resumePaymentUrl }}"
@@ -1090,7 +1084,7 @@
             whatsappDisplay.textContent = cleaned.length ? cleaned : '-';
         }
 
-        const DEFAULT_METHOD = 'qris';
+        const DEFAULT_METHOD = 'snap';
         if (hiddenMethod && !hiddenMethod.value) {
             hiddenMethod.value = DEFAULT_METHOD;
         }
@@ -1127,25 +1121,41 @@
             });
         }
 
-        // Attach initial QR image error handler (if image exists on page)
-        (function attachInitialQrisHandlers() {
-            const initialQris = document.getElementById('qris-image');
-            if (!initialQris) return;
-            initialQris.onload = function() {
-                const fb = document.getElementById('qris-fallback');
-                if (fb) fb.style.display = 'none';
-                initialQris.style.display = '';
-            };
-            initialQris.onerror = function() {
-                initialQris.style.display = 'none';
-                const fb = document.getElementById('qris-fallback');
-                if (fb) {
-                    fb.style.display = 'flex';
-                    const link = document.getElementById('qris-link');
-                    if (link) link.href = initialQris.src || link.href;
+        function openSnapPayment(token) {
+            if (!token) {
+                showToast('error', 'Transaksi belum siap', 'Token pembayaran tidak tersedia. Silakan coba lagi.');
+                return;
+            }
+            if (!window.snap || typeof window.snap.pay !== 'function') {
+                showToast('error', 'Midtrans belum siap', 'Gagal memuat Snap.js. Silakan refresh halaman.');
+                return;
+            }
+
+            const finishUrl = window.__MIDTRANS_FINISH_URL || '';
+            const unfinishUrl = window.__MIDTRANS_UNFINISH_URL || '';
+            const errorUrl = window.__MIDTRANS_ERROR_URL || '';
+
+            window.snap.pay(token, {
+                onSuccess: function(result) {
+                    const oid = encodeURIComponent(result?.order_id || '');
+                    if (finishUrl && oid) return window.location.href = `${finishUrl}?order_id=${oid}`;
+                    showToast('success', 'Pembayaran berhasil', 'Status pembayaran sedang diproses.');
+                },
+                onPending: function(result) {
+                    const oid = encodeURIComponent(result?.order_id || '');
+                    if (unfinishUrl && oid) return window.location.href = `${unfinishUrl}?order_id=${oid}`;
+                    showToast('info', 'Pembayaran tertunda', 'Silakan selesaikan pembayaran di halaman Midtrans.');
+                },
+                onError: function(result) {
+                    const oid = encodeURIComponent(result?.order_id || '');
+                    if (errorUrl && oid) return window.location.href = `${errorUrl}?order_id=${oid}`;
+                    showToast('error', 'Pembayaran gagal', 'Silakan coba lagi.');
+                },
+                onClose: function() {
+                    showToast('info', 'Pembayaran belum selesai', 'Kamu bisa lanjutkan kapan saja dengan tombol Bayar Sekarang.');
                 }
-            };
-        })();
+            });
+        }
 
         function refreshButtons() {
             const hasMethod = (hiddenMethod?.value || '').length > 0;
@@ -1186,12 +1196,15 @@
 
             const target = e.currentTarget;
 
-            // Jika tombol disabled (mis. QRIS sudah ada), jangan kirim form lagi
-            if (target && target.disabled) {
-                showToast('info', 'QR Code Sudah Dibuat',
-                    'Silakan scan QR Code di atas untuk melanjutkan pembayaran.');
-                return;
-            }
+            // Jika subscription sudah ada, langsung buka Snap tanpa membuat transaksi baru
+            try {
+                const holder = document.getElementById('payment-data');
+                const hasSnap = (holder?.dataset.snapToken || '') === '1';
+                if (hasSnap && window.__CURRENT_SNAP_TOKEN) {
+                    openSnapPayment(window.__CURRENT_SNAP_TOKEN);
+                    return;
+                }
+            } catch (e) {}
 
             // Validate Full Name
             const nameInput = document.getElementById('fullname');
@@ -1289,7 +1302,7 @@
             // the QR + pricing in-place. This avoids a full page refresh which
             // previously caused the price/details panel to re-render without
             // showing the newly-applied discount.
-            showLoading('Memproses Pembayaran...', 'Sedang membuat QR Code pembayaran Anda');
+            showLoading('Memproses Pembayaran...', 'Sedang menyiapkan pembayaran Midtrans');
 
             // Make sure coupon code is included in form data
             const appliedCoupon = document.getElementById('applied_coupon_code');
@@ -1298,8 +1311,8 @@
                 appliedCoupon.value = couponInput.value;
             }
 
-            // Perform AJAX POST to create QR (bookingStore supports AJAX via ajax_request)
-            async function createQrisAjax() {
+            // Perform AJAX POST to create Snap transaction (bookingStore supports AJAX via ajax_request)
+            async function createSnapAjax() {
                 try {
                     const formEl = document.getElementById('checkout-form');
                     const fd = new FormData(formEl);
@@ -1325,7 +1338,7 @@
                     if (!resp.ok) {
                         hideLoading();
                         const msg = (json && json.message) ? json.message : ('Terjadi kesalahan (HTTP ' + resp.status + ').');
-                        showToast('error', 'Gagal membuat QR Code', msg);
+                        showToast('error', 'Gagal menyiapkan pembayaran', msg);
                         return null;
                     }
 
@@ -1333,7 +1346,7 @@
                     if (!json || !json.ok) {
                         hideLoading();
                         const msg = (json && json.message) ? json.message : 'Gagal membuat transaksi pembayaran. Silakan coba lagi.';
-                        showToast('error', 'Gagal membuat QR Code', msg);
+                        showToast('error', 'Gagal menyiapkan pembayaran', msg);
                         return null;
                     }
 
@@ -1341,104 +1354,22 @@
                         throw new Error('Invalid JSON from server');
                     }
 
-                    // Update QR image and payment meta data. If the page did not include
-                    // a QR area initially, inject the required markup into `qris-root`.
-                    const qrisImage = document.getElementById('qris-image');
                     const paymentData = document.getElementById('payment-data');
                     const discEl = document.getElementById('discount-amount');
                     const totalEl = document.getElementById('total-price');
                     const rowDiscount = document.getElementById('row-discount');
 
-                    const newUrl = json.subscription.qris_url || '';
-
-                    if (qrisImage) {
-                        qrisImage.onload = function() {
-                            const fb = document.getElementById('qris-fallback');
-                            if (fb) fb.style.display = 'none';
-                            qrisImage.style.display = '';
-                        };
-                        qrisImage.onerror = function() {
-                            qrisImage.style.display = 'none';
-                            const fb = document.getElementById('qris-fallback');
-                            if (fb) {
-                                fb.style.display = 'flex';
-                                const link = document.getElementById('qris-link');
-                                if (link) link.href = newUrl;
-                            }
-                        };
-                        qrisImage.src = newUrl;
-                    } else {
-                        // Inject markup into qris-root (placeholder area)
-                        const root = document.getElementById('qris-root');
-                        if (root) {
-                            root.innerHTML = `
-    <div class="mx-auto w-full max-w-[16rem] aspect-square rounded-2xl bg-white p-1 shadow-sm relative">
-        <img id="qris-image" src="${newUrl}" alt="QRIS" class="w-full h-full object-contain rounded-lg">
-        
-        <div id="qris-fallback" style="display:none" class="absolute inset-0 w-full h-full rounded-lg flex flex-col items-center justify-center text-sm text-slate-600 bg-slate-100">
-            <p class="text-sm mb-2">Gagal memuat QR.</p>
-             <div class="flex gap-2">
-                <a id="qris-link" href="${newUrl}" target="_blank" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs">Buka</a>
-                <a href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs">Unduh</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="flex flex-wrap justify-center gap-3 mt-4">
-        <button id="btn-refresh" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:border-emerald-300 hover:text-emerald-700 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9a7 7 0 00-12-3" /></svg>
-            Cek Status Pembayaran
-        </button>
-        <a id="btn-download-qris" href="${newUrl}" download="qris-${json.subscription.booking_trx_id || ''}.png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">Unduh QR</a>
-    </div>
-    <p class="text-xs text-slate-500 text-center mt-2">Status dicek otomatis setiap detik.</p>
-    <div id="payment-data" data-status-url="${json.subscription.status_url || ''}" data-is-paid="${json.subscription.is_paid ? '1' : '0'}" data-exp="${json.subscription.qris_expires_at || ''}" data-booking-trx-id="${json.subscription.booking_trx_id || ''}"></div>
-`;
-
-                            // Attach a minimal poller and refresh handler to the injected elements
-                            const injectedPaymentData = document.getElementById('payment-data');
-                            const injectedRefresh = document.getElementById('btn-refresh');
-                            const injectedImage = document.getElementById('qris-image');
-
-                            if (injectedImage) {
-                                injectedImage.onerror = function() {
-                                    injectedImage.style.display = 'none';
-                                    const fb = document.getElementById('qris-fallback');
-                                    if (fb) fb.style.display = 'flex';
-                                };
-                            }
-
-                            if (injectedPaymentData) {
-                                // Use shared poller utility to avoid aggressive duplicate polling
-                                // and to manage backoff/stop conditions.
-                                try {
-                                    // If poller already exists on this element, reuse it
-                                    if (!injectedPaymentData.__paymentPoller) {
-                                        startPaymentPoller(injectedPaymentData, {
-                                            statusElId: 'payment-status'
-                                        });
-                                    }
-
-                                    if (injectedRefresh) {
-                                        injectedRefresh.addEventListener('click', (ev) => {
-                                            ev.preventDefault();
-                                            injectedPaymentData.__paymentPoller?.checkNow?.();
-                                        });
-                                    }
-                                } catch (e) {
-                                    console.error('attach poller error', e);
-                                }
-                            }
-                        }
-                    }
+                    const snapToken = json.subscription.snap_token || '';
+                    window.__CURRENT_SNAP_TOKEN = snapToken;
 
                     if (paymentData) {
                         paymentData.setAttribute('data-status-url', json.subscription.status_url || '');
                         paymentData.setAttribute('data-is-paid', json.subscription.is_paid ? '1' : '0');
-                        if (json.subscription.qris_expires_at) paymentData.setAttribute('data-exp', json
-                            .subscription.qris_expires_at);
+                        if (json.subscription.expires_at) paymentData.setAttribute('data-exp', json.subscription.expires_at);
                         if (json.subscription.booking_trx_id) paymentData.setAttribute(
                             'data-booking-trx-id', json.subscription.booking_trx_id);
+                        paymentData.setAttribute('data-snap-token', snapToken ? '1' : '0');
+                        paymentData.setAttribute('data-snap-redirect-url', json.subscription.snap_redirect_url || '');
                     }
 
                     updateOrderIdDisplay(json.subscription.booking_trx_id);
@@ -1460,31 +1391,17 @@
                         totalEl.textContent = 'Rp ' + (new Intl.NumberFormat('id-ID').format(newTotal));
                     }
 
-                    // Disable pay buttons since QR is now created
-                    try {
-                        if (sideButton) {
-                            sideButton.disabled = true;
-                            sideButton.style.pointerEvents = 'none';
-                            sideButton.classList.remove('bg-emerald-600');
-                            sideButton.classList.add('bg-slate-400', 'cursor-not-allowed');
-                        }
-                        if (mobileButton) {
-                            mobileButton.disabled = true;
-                            mobileButton.style.pointerEvents = 'none';
-                            mobileButton.classList.remove('bg-emerald-600');
-                            mobileButton.classList.add('bg-slate-400', 'cursor-not-allowed');
-                        }
-                    } catch (e) {}
-
                     hideLoading();
-                    showToast('success', 'QR Code dibuat',
-                        'Silakan scan QR di atas untuk menyelesaikan pembayaran.');
+                    showToast('success', 'Pembayaran siap', 'Popup pembayaran akan dibuka.');
+
+                    // Open Snap popup immediately
+                    openSnapPayment(snapToken);
 
                     return json;
                 } catch (err) {
-                    console.error('createQrisAjax error', err);
+                    console.error('createSnapAjax error', err);
                     hideLoading();
-                    showToast('error', 'Gagal membuat QR Code',
+                    showToast('error', 'Gagal menyiapkan pembayaran',
                         (err && err.message) ? err.message : 'Terjadi kesalahan.');
 
                     // Fallback: submit the original form to let server handle creation.
@@ -1507,7 +1424,7 @@
                 }
             }
 
-            await createQrisAjax();
+            await createSnapAjax();
         }
 
         sideButton?.addEventListener('click', handlePayClick);
@@ -1520,6 +1437,18 @@
         });
 
         refreshButtons();
+
+        // Wire the explicit Snap pay button (inside payment card)
+        const snapBtn = document.getElementById('btn-snap-pay');
+        snapBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.__CURRENT_SNAP_TOKEN) {
+                openSnapPayment(window.__CURRENT_SNAP_TOKEN);
+                return;
+            }
+            // Fallback to main pay flow if token not available yet
+            handlePayClick(e);
+        });
 
         (function initResumeModal() {
             const modal = document.getElementById('pending-order-modal');
@@ -1617,7 +1546,6 @@
         const rowDiscount = document.getElementById('row-discount');
         const discAmountEl = document.getElementById('discount-amount');
         const totalEl = document.getElementById('total-price');
-        const qrisImage = document.getElementById('qris-image');
         const paymentData = document.getElementById('payment-data');
 
         const nf = new Intl.NumberFormat('id-ID');
@@ -1648,6 +1576,12 @@
         // Server-side discount is rendered in the HTML; no JS init required here.
 
         async function applyCoupon() {
+            // Prevent coupon changes after transaction created (to avoid mismatch between UI total and gateway amount)
+            if (paymentData && (paymentData.getAttribute('data-status-url') || paymentData.dataset.statusUrl)) {
+                showToast('warning', 'Kupon tidak bisa diubah', 'Kupon tidak dapat diubah setelah transaksi dibuat. Silakan buat pesanan baru.');
+                return;
+            }
+
             const code = (couponInput.value || '').trim();
             if (!code) {
                 render(0, UNIT_PRICE);
@@ -1703,17 +1637,7 @@
                     const hidden = document.getElementById('applied_coupon_code');
                     if (hidden) hidden.value = couponInput.value;
 
-                    // Jika QRIS sudah ada, tampilkan modal dan setelah "Mengerti" baru refresh QR secara partial
-                    if (qrisImage) {
-                        showCouponSuccessModal(data.coupon?.code || code, rp(disc), {
-                            onClose: () => {
-                                regenerateQrisWithCoupon(data.coupon?.code || code);
-                            }
-                        });
-                    } else {
-                        // Jika belum ada QR, cukup tampilkan modal info biasa
-                        showCouponSuccessModal(data.coupon?.code || code, rp(disc));
-                    }
+                    showCouponSuccessModal(data.coupon?.code || code, rp(disc));
 
                 } else {
                     render(0, UNIT_PRICE);
@@ -1764,85 +1688,28 @@
             }
         });
 
-        // Function to regenerate QRIS with new coupon (via AJAX, partial update only)
-        async function regenerateQrisWithCoupon(couponCode) {
-            if (!qrisImage) return;
-
-            showLoading('Memperbarui QR Code...', 'Sedang membuat QR Code dengan harga diskon baru');
-
-            try {
-                const formEl = document.getElementById('checkout-form');
-                const formData = new FormData(formEl);
-                formData.set('applied_coupon_code', couponCode);
-                formData.set('ajax_request', '1');
-
-                const response = await fetch(formEl.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error('Response not OK');
-                }
-
-                const json = await response.json();
-                if (!json.ok || !json.subscription) {
-                    throw new Error('Invalid JSON');
-                }
-
-                // Update QR image and payment meta data
-                if (qrisImage) {
-                    const newUrl = json.subscription.qris_url || qrisImage.src;
-                    qrisImage.onload = function() {
-                        const fb = document.getElementById('qris-fallback');
-                        if (fb) fb.style.display = 'none';
-                        qrisImage.style.display = '';
-                    };
-                    qrisImage.onerror = function() {
-                        qrisImage.style.display = 'none';
-                        const fb = document.getElementById('qris-fallback');
-                        if (fb) {
-                            fb.style.display = 'flex';
-                            const link = document.getElementById('qris-link');
-                            if (link) link.href = newUrl;
-                        }
-                    };
-                    qrisImage.src = newUrl;
-                }
-
-                if (paymentData) {
-                    paymentData.setAttribute('data-status-url', json.subscription.status_url || '');
-                    paymentData.setAttribute('data-is-paid', json.subscription.is_paid ? '1' : '0');
-                    if (json.subscription.qris_expires_at) {
-                        paymentData.setAttribute('data-exp', json.subscription.qris_expires_at);
-                    }
-                    // Ensure booking trx id is kept so client can redirect if needed
-                    if (json.subscription.booking_trx_id) {
-                        paymentData.setAttribute('data-booking-trx-id', json.subscription.booking_trx_id);
-                    }
-                }
-
-                updateOrderIdDisplay(json.subscription.booking_trx_id);
-                updateWhatsappDisplay(json.subscription.phone || phoneInput?.value);
-
-                // Update pricing UI
-                const newDisc = parseInt(json.pricing?.discount_amount || 0, 10);
-                const newTotal = parseInt(json.pricing?.total || UNIT_PRICE, 10);
-                render(newDisc, newTotal);
-
-                hideLoading();
-                showToast('success', 'QR Code diperbarui',
-                    'Silakan scan QR baru untuk melanjutkan pembayaran.');
-            } catch (error) {
-                console.error('Regenerate QRIS error:', error);
-                hideLoading();
-                showToast('error', 'Gagal memperbarui QR Code', 'Terjadi kesalahan. Silakan coba lagi.');
-            }
-        }
     });
+</script>
+
+@php
+$snapJs = (bool) config('services.midtrans.is_production', true)
+? 'https://app.midtrans.com/snap/snap.js'
+: 'https://app.sandbox.midtrans.com/snap/snap.js';
+@endphp
+<script src="{{ $snapJs }}" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+<script>
+    window.__MIDTRANS_FINISH_URL = "{{ route('midtrans.finish') }}";
+    window.__MIDTRANS_UNFINISH_URL = "{{ route('midtrans.unfinish') }}";
+    window.__MIDTRANS_ERROR_URL = "{{ route('midtrans.error') }}";
+    // If subscription is already present, set current token so pay button can reopen popup.
+    (function() {
+        try {
+            const holder = document.getElementById('payment-data');
+            window.__CURRENT_SNAP_TOKEN = holder?.dataset?.snapTokenValue || '';
+        } catch (e) {
+            window.__CURRENT_SNAP_TOKEN = '';
+        }
+    })();
 </script>
 
 @isset($subscription)

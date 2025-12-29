@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Models\ProductSubscription;
-use App\Models\MayarWebhookLog;
+use App\Models\MidtransWebhookLog;
 use App\Services\MidtransService;
 use App\Services\BookingService;
 use Illuminate\Support\Facades\Log;
@@ -29,7 +29,7 @@ class MidtransController extends Controller
         $signature   = (string)($payload['signature_key'] ?? '');
 
         // save log quickly (will be updated by queued job)
-        $log = MayarWebhookLog::create([
+        $log = MidtransWebhookLog::create([
             'event' => 'midtrans.notification',
             'transaction_id' => $payload['transaction_id'] ?? $orderId,
             'status' => $payload['transaction_status'] ?? $statusCode,
@@ -71,6 +71,8 @@ class MidtransController extends Controller
                 ]);
         }
 
+        $sub->loadMissing(['product']);
+
         // Tarik status terbaru dari Midtrans
         $status  = $this->midtrans->getStatus($orderId);
         $txStat  = (string)($status->transaction_status ?? '');
@@ -98,6 +100,69 @@ class MidtransController extends Controller
             ->with('bookingTrxId', $bookingTrxId)
             ->with('autoUrl', $autoUrl)
             ->with('phone', $phone);
+    }
+
+    public function unfinish(Request $r)
+    {
+        $orderId = (string)$r->get('order_id', '');
+        $sub = ProductSubscription::where('gateway_order_id', $orderId)->first();
+
+        if (!$sub) {
+            return redirect()->route('front.index')
+                ->with('toast', [
+                    'type' => 'warning',
+                    'title' => 'Transaksi tidak ditemukan',
+                    'message' => 'Silakan coba lagi.'
+                ]);
+        }
+
+        $sub->loadMissing(['product']);
+
+        // Tarik status terbaru (jika bisa) untuk update snapshot
+        try {
+            $status = $this->midtrans->getStatus($orderId);
+            $this->midtrans->syncFromStatus($sub, $status);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans unfinish: status fetch failed', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+        }
+
+        return redirect()->route('front.booking', $sub->product?->slug ?? '')
+            ->with('toast', [
+                'type' => 'info',
+                'title' => 'Pembayaran belum selesai',
+                'message' => 'Kamu bisa lanjutkan pembayaran dari halaman checkout.'
+            ]);
+    }
+
+    public function error(Request $r)
+    {
+        $orderId = (string)$r->get('order_id', '');
+        $sub = ProductSubscription::where('gateway_order_id', $orderId)->first();
+
+        if (!$sub) {
+            return redirect()->route('front.index')
+                ->with('toast', [
+                    'type' => 'error',
+                    'title' => 'Pembayaran gagal',
+                    'message' => 'Transaksi tidak ditemukan. Silakan coba lagi.'
+                ]);
+        }
+
+        $sub->loadMissing(['product']);
+
+        try {
+            $status = $this->midtrans->getStatus($orderId);
+            $this->midtrans->syncFromStatus($sub, $status);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans error: status fetch failed', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+        }
+
+        return redirect()->route('front.booking', $sub->product?->slug ?? '')
+            ->with('toast', [
+                'type' => 'error',
+                'title' => 'Pembayaran gagal',
+                'message' => 'Silakan coba lagi atau gunakan metode pembayaran lain.'
+            ]);
     }
 
     public function status(ProductSubscription $productSubscription)
